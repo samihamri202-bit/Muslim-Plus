@@ -1,0 +1,177 @@
+"use client";
+
+import { useEffect, useState, useMemo } from 'react';
+import { useAudio } from '../../../context/AudioContext';
+import { getRadios, Radio } from '../../../lib/api';
+import { useParams } from 'next/navigation';
+
+export default function RadioPage() {
+  const { locale } = useParams();
+  const { playTrack, currentTrack, isPlaying, pauseTrack, resumeTrack } = useAudio();
+  const [radios, setRadios] = useState<Radio[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const data = await getRadios(locale as string);
+        setRadios(data);
+      } catch (error) {
+        console.error("Error fetching radios:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, [locale]);
+
+  const filteredRadios = useMemo(() => {
+    return radios.filter((radio) =>
+      radio.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery, radios]);
+
+  // FIX: Create a proper playlist for the AudioContext
+  const radioPlaylist = useMemo(() => {
+    return filteredRadios.map(r => ({
+      name: r.name,
+      url: r.url
+    }));
+  }, [filteredRadios]);
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-white">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent"></div>
+      </div>
+    );
+  }
+
+  const isRtl = locale === 'ar';
+
+  return (
+    <main className="min-h-screen bg-[#F8FAFC] pb-40">
+      {/* Header Section */}
+      <div className="bg-white border-b border-slate-200/60 pt-12 pb-8 mb-12 shadow-sm">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-8 ${isRtl ? 'lg:flex-row-reverse' : ''}`}>
+            <div className={`space-y-2 ${isRtl ? 'text-right' : 'text-left'}`}>
+              <div className={`flex items-center gap-2 ${isRtl ? 'flex-row-reverse' : ''}`}>
+                <span className="h-1 w-8 bg-emerald-600 rounded-full"></span>
+                <span className="text-xs font-bold uppercase tracking-widest text-emerald-600">
+                  {isRtl ? 'البث المباشر' : 'Live Streaming'}
+                </span>
+              </div>
+              <h1 className="text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">
+                {isRtl ? 'إذاعات القرآن' : 'Quran Stations'}
+              </h1>
+              <p className="text-slate-500 font-medium">
+                {radios.length} {isRtl ? 'محطة إذاعية متاحة' : 'stations available'}
+              </p>
+            </div>
+
+            {/* Premium Search Bar */}
+            <div className="relative w-full lg:w-[400px]">
+              <input
+                type="text"
+                placeholder={isRtl ? "ابحث عن قارئ أو إذاعة..." : "Search by reciter or station..."}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className={`w-full ${isRtl ? 'text-right pr-6 pl-12' : 'pl-12 pr-6'} py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all shadow-inner text-slate-900 font-medium`}
+              />
+              <div className={`absolute ${isRtl ? 'left-4' : 'left-4'} top-1/2 -translate-y-1/2 text-slate-400`}>
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {filteredRadios.map((radio, index) => {
+            const isThisTrack = currentTrack?.url === radio.url;
+            const isThisPlaying = isThisTrack && isPlaying;
+
+            return (
+              <div
+                key={radio.id}
+                className={`group relative overflow-hidden rounded-[32px] border p-6 transition-all duration-500 
+                  ${isThisPlaying
+                  ? 'bg-white border-emerald-500 shadow-[0_20px_50px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500 scale-[1.02]'
+                  : 'bg-white border-slate-200/60 hover:shadow-xl hover:border-emerald-200'
+                }`}
+              >
+                <div className="relative z-10">
+                  <div className={`flex items-start justify-between mb-8 ${isRtl ? 'flex-row-reverse' : ''}`}>
+                    <div className={`flex h-16 w-16 items-center justify-center rounded-2xl shadow-sm transition-all duration-700 
+                      ${isThisPlaying
+                      ? 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rotate-3'
+                      : 'bg-slate-100 text-slate-500 group-hover:bg-emerald-50 group-hover:text-emerald-600'
+                    }`}
+                    >
+                      {isThisPlaying ? (
+                        <div className="flex gap-1 items-end h-5">
+                          <div className="w-1.5 bg-white rounded-full animate-[bounce_1s_infinite]"></div>
+                          <div className="w-1.5 bg-white rounded-full animate-[bounce_1.2s_infinite]"></div>
+                          <div className="w-1.5 bg-white rounded-full animate-[bounce_0.8s_infinite]"></div>
+                        </div>
+                      ) : (
+                        <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2zm12-3c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2z" />
+                        </svg>
+                      )}
+                    </div>
+
+                    {/* Live Badge */}
+                    <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full border transition-colors 
+                      ${isThisPlaying ? 'bg-emerald-500 border-emerald-400' : 'bg-emerald-50 border-emerald-100'}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${isThisPlaying ? 'bg-white' : 'bg-emerald-500'} animate-pulse`}></span>
+                      <span className={`text-[10px] font-black uppercase tracking-tighter ${isThisPlaying ? 'text-white' : 'text-emerald-700'}`}>
+                        {isThisPlaying ? (isRtl ? 'يعمل' : 'Playing') : (isRtl ? 'مباشر' : 'Live')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <h3 className={`text-xl font-bold mb-6 leading-tight transition-colors line-clamp-1 ${isRtl ? 'text-right' : 'text-left'}
+                    ${isThisPlaying ? 'text-emerald-800' : 'text-slate-900 group-hover:text-emerald-700'}`}>
+                    {radio.name}
+                  </h3>
+
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => {
+                        if (isThisPlaying) {
+                          pauseTrack();
+                        } else if (isThisTrack && !isPlaying) {
+                          resumeTrack();
+                        } else {
+                          // FIXED: Passing the correct 3 arguments
+                          playTrack({ name: radio.name, url: radio.url }, index, radioPlaylist);
+                        }
+                      }}
+                      className={`flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all active:scale-95 shadow-lg
+                        ${isThisPlaying
+                        ? 'bg-emerald-950 text-white shadow-emerald-200 ring-2 ring-emerald-500/20'
+                        : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-100'
+                      }`}
+                    >
+                      {isThisPlaying ? (
+                        <><span className="text-lg">⏸</span> {isRtl ? 'إيقاف' : 'Pause'}</>
+                      ) : (
+                        <><span className="text-lg">▶</span> {isRtl ? 'استماع' : 'Listen'}</>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </main>
+  );
+}

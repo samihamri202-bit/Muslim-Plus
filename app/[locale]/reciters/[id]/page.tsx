@@ -1,0 +1,128 @@
+"use client";
+
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { getReciterById, getSurahs, Reciter, Surah } from '../../../../lib/api';
+import SurahListClient from "@/app/[locale]/reciters/SurahListClient";
+
+export default function ReciterDetailPage() {
+  const { id, locale } = useParams();
+  const router = useRouter();
+
+  const [reciter, setReciter] = useState<Reciter | null>(null);
+  const [allSurahs, setAllSurahs] = useState<Surah[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedMoshafIndex, setSelectedMoshafIndex] = useState(0);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const [reciterData, surahsData] = await Promise.all([
+          getReciterById(id as string, locale as string),
+          getSurahs(locale as string)
+        ]);
+        setReciter(reciterData);
+        setAllSurahs(surahsData);
+      } catch (error) {
+        console.error("Error loading reciter details:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, [id, locale]);
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-white">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent"></div>
+      </div>
+    );
+  }
+
+  if (!reciter) return <div className="text-center py-20">Reciter not found</div>;
+
+  // Logic to handle multiple Rewayas (Moshafs)
+  const currentMoshaf = reciter.moshaf[selectedMoshafIndex];
+  const availableSurahIds = currentMoshaf.surah_list.split(',');
+
+  // Map the IDs from the reciter to the actual Surah objects (names, types, etc.)
+  const reciterSurahs = allSurahs.filter(s => availableSurahIds.includes(s.id.toString()));
+
+  return (
+    <main className="min-h-screen bg-[#FBFDFF] pb-40">
+      {/* 1. Profile Header with Back Button */}
+      <div className="bg-white border-b border-slate-200/50 pt-8 pb-12 shadow-sm">
+        <div className="mx-auto max-w-7xl px-6">
+
+          {/* Back Navigation */}
+          <button
+            onClick={() => router.back()}
+            className="mb-8 flex items-center gap-2 text-slate-500 hover:text-emerald-600 transition-all font-bold text-sm group"
+          >
+            <span className="group-hover:-translate-x-1 transition-transform inline-block">
+              {locale === 'ar' ? '←' : '←'}
+            </span>
+            {locale === 'ar' ? 'العودة للقائمة' : 'Back to Reciters'}
+          </button>
+
+          <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+            {/* 3D Avatar */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-emerald-500 rounded-[45px] blur-2xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+              <div className="relative h-32 w-32 md:h-44 md:w-44 rounded-[45px] bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center text-6xl md:text-7xl font-black shadow-2xl border-4 border-white">
+                {reciter.letter}
+              </div>
+            </div>
+
+            <div className="text-center md:text-start flex-1">
+              {/* Rewaya Switcher Tabs */}
+              {reciter.moshaf.length > 1 && (
+                <div className="flex flex-wrap justify-center md:justify-start gap-2 mb-6">
+                  {reciter.moshaf.map((m, idx) => (
+                    <button
+                      key={m.id}
+                      onClick={() => setSelectedMoshafIndex(idx)}
+                      className={`px-5 py-2 rounded-2xl text-xs font-black uppercase tracking-wider transition-all shadow-sm ${
+                        selectedMoshafIndex === idx
+                          ? 'bg-emerald-600 text-white ring-4 ring-emerald-50'
+                          : 'bg-white border border-slate-200 text-slate-500 hover:border-emerald-300'
+                      }`}
+                    >
+                      {m.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <h1 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tight mb-3">
+                {reciter.name}
+              </h1>
+
+              <div className="flex items-center justify-center md:justify-start gap-4">
+                <span className="px-4 py-1.5 bg-slate-100 text-slate-600 rounded-full text-xs font-bold border border-slate-200">
+                  {reciterSurahs.length} {locale === 'ar' ? 'سورة' : 'Surahs'}
+                </span >
+                <span className="h-1.5 w-1.5 rounded-full bg-slate-300"></span>
+                <span className="text-sm font-medium text-emerald-600 italic">
+                  {currentMoshaf.name}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Surahs List Component */}
+      <div className="mx-auto max-w-5xl px-6 mt-12">
+        <SurahListClient
+          surahs={reciterSurahs}
+          serverUrl={currentMoshaf.server}
+          reciterName={reciter.name}
+          locale={locale as string}
+          reciterId={Number(id)}
+        />
+      </div>
+    </main>
+  );
+}
