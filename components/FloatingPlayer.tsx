@@ -13,12 +13,12 @@ export default function FloatingPlayer() {
 
   if (!currentTrack) return null;
 
-  // Logic to determine if this is a downloadable track (Recitations)
-  // vs a Live Stream (Radio)
-  const isLiveStream = !currentTrack.surahId;
+  const isTafsir = currentTrack.url.toLowerCase().includes('tafsir');
+  const isLiveStream = !currentTrack.surahId && !isTafsir;
 
   const formatTime = (time: number) => {
-    if (isNaN(time)) return "0:00";
+    // Handle Infinity or NaN which can happen with external streaming files
+    if (isNaN(time) || time === Infinity) return "0:00";
     const mins = Math.floor(time / 60);
     const secs = Math.floor(time % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
@@ -48,13 +48,14 @@ export default function FloatingPlayer() {
       <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-4xl">
         <div className="bg-slate-900/95 backdrop-blur-2xl border border-white/10 shadow-2xl rounded-[32px] p-6 text-white">
 
-          {/* Progress Bar - Only useful for recordings, but we keep it for UI consistency */}
+          {/* Progress Bar - Enabled for Tafsir, Disabled for Radio */}
           <div className={`flex items-center gap-4 mb-4 ${isLiveStream ? 'opacity-20 pointer-events-none' : ''}`}>
             <span className="text-[10px] font-bold text-slate-500 w-10 text-right">{formatTime(progress)}</span>
             <input
               type="range"
               min="0"
-              max={duration || 0}
+              // If duration is 0 (loading), we use progress or a small buffer to keep the slider active
+              max={duration > 0 ? duration : (progress > 0 ? progress : 1)}
               value={progress}
               onChange={(e) => seek(Number(e.target.value))}
               className="flex-1 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500"
@@ -65,12 +66,13 @@ export default function FloatingPlayer() {
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4 flex-1 min-w-0">
               <div className="h-10 w-10 bg-emerald-500 rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/20 text-xl">
+                {/* Show Radio icon for Radio, Book icon for Surahs AND Tafsir */}
                 {isLiveStream ? '📻' : '📖'}
               </div>
               <div className="truncate">
                 <p className="text-sm font-bold truncate pr-4">{currentTrack.name}</p>
                 <div className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span className={`h-1.5 w-1.5 rounded-full bg-emerald-500 ${isPlaying ? 'animate-pulse' : ''}`}></span>
                   <p className="text-[9px] text-emerald-400 font-black uppercase tracking-widest">
                     {isLiveStream ? 'Live Broadcast' : 'Playing Now'}
                   </p>
@@ -90,7 +92,6 @@ export default function FloatingPlayer() {
             </div>
 
             <div className="flex items-center justify-end flex-1 gap-2">
-              {/* 📖 Mushaf Read Button - Only show if track supports timing */}
               {currentTrack.readId && currentTrack.surahId && (
                 <button
                   onClick={() => setShowMushaf(true)}
@@ -101,7 +102,7 @@ export default function FloatingPlayer() {
                 </button>
               )}
 
-              {/* FIX: Download Button - Hidden for Radio (Live Streams) */}
+              {/* Download allowed for both Surahs and Tafsir */}
               {!isLiveStream && (
                 <button
                   onClick={(e) => handleDownload(e, currentTrack.url, currentTrack.name)}

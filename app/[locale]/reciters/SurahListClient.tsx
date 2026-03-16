@@ -161,7 +161,7 @@ function TafsirPanel({ surahId, locale, surahName }: { surahId: number, locale: 
         </select>
         {audioUrl && (
           <button
-            onClick={() => isActuallyPlaying ? pauseTrack() : (isActive && !isPlaying ? resumeTrack() : playTrack({ name: `Tafsir - ${surahName}`, url: audioUrl }, 0, [{ name: `Tafsir - ${surahName}`, url: audioUrl }]))}
+            onClick={() => isActuallyPlaying ? pauseTrack() : (isActive && !isPlaying ? resumeTrack() : playTrack({ name: `Tafsir - ${surahName}`, url: audioUrl ,surahId: surahId }, 0, [{ name: `Tafsir - ${surahName}`, url: audioUrl }]))}
             className="flex items-center justify-center gap-3 w-full py-3 bg-amber-600 text-white rounded-xl font-bold shadow-md active:scale-95 transition-all"
           >
             <span>{isActuallyPlaying ? "⏸" : "▶"}</span>
