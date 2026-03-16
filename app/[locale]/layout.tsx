@@ -8,6 +8,7 @@ import Footer from '../../components/Footer'; // Import Footer
 import "../globals.css";
 import FloatingPlayer from "@/components/FloatingPlayer";
 import {AudioProvider} from "@/context/AudioContext";
+import { Analytics } from '@vercel/analytics/next';
 
 const inter = Inter({ subsets: ['latin'] });
 const cairo = Cairo({ subsets: ['arabic'] });
@@ -23,7 +24,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
 
   // Validate locale
-  if (!routing.locales.includes(locale as any)) {
+  if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }
 
@@ -43,6 +44,7 @@ export default async function LocaleLayout({
         <Footer />
       </AudioProvider>
     </NextIntlClientProvider>
+    <Analytics />
     </body>
     </html>
   );
