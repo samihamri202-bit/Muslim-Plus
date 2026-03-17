@@ -1,0 +1,82 @@
+import { getHadithChapters } from "@/lib/api";
+import { Link } from "@/i18n/routing";
+import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+
+export default async function BookChaptersPage({
+                                                 params,
+                                               }: {
+  params: Promise<{ bookSlug: string; locale: string }>;
+}) {
+  const { bookSlug, locale } = await params;
+  const chapters = await getHadithChapters(bookSlug);
+  const isRtl = locale === "ar";
+
+  return (
+    <div className="max-w-6xl mx-auto px-6 py-12" dir={isRtl ? "rtl" : "ltr"}>
+
+      {/* Header Section */}
+      <div className={`flex flex-col md:flex-row items-center justify-between gap-8 mb-16`}>
+        <Link
+          href="/hadith"
+          className="group flex items-center gap-3 px-6 py-3 rounded-[20px] bg-white border border-slate-200 text-slate-600 hover:text-emerald-600 hover:border-emerald-500 hover:shadow-lg hover:shadow-emerald-500/10 transition-all active:scale-95"
+        >
+          {isRtl ? <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" /> : <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />}
+          <span className="text-sm font-black uppercase tracking-widest">
+            {isRtl ? "قائمة الكتب" : "Back to Books"}
+          </span>
+        </Link>
+
+        <div className="text-center">
+          <div className="inline-flex items-center justify-center h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 mb-4 shadow-sm">
+            <BookOpen size={24} />
+          </div>
+          <h1 className="text-3xl md:text-4xl font-black text-slate-900 uppercase tracking-tighter mb-2">
+            {isRtl ? "فصول الكتاب" : "Book Chapters"}
+          </h1>
+          <p className="text-emerald-600 font-black uppercase text-xs tracking-[0.3em] bg-emerald-50 px-4 py-1 rounded-full inline-block">
+            {bookSlug.replace("-", " ")}
+          </p>
+        </div>
+
+        {/* Desktop Spacer to keep title centered */}
+        <div className="hidden md:block w-[160px]"></div>
+      </div>
+
+      {/* Chapters Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {chapters.map((chapter) => (
+          <Link
+            key={chapter.id}
+            href={`/hadith/${bookSlug}/${chapter.chapterNumber}`}
+            className={`group flex items-center justify-between p-5 bg-white border border-slate-100 rounded-[24px] hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300 ${isRtl ? 'flex-row-reverse text-right' : 'text-left'}`}
+          >
+            <div className={`flex items-center gap-5 ${isRtl ? 'flex-row-reverse' : ''}`}>
+              <div className="relative">
+                <div className="h-12 w-12 shrink-0 rounded-2xl bg-slate-50 flex items-center justify-center text-sm font-black text-slate-400 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-500">
+                  {chapter.chapterNumber}
+                </div>
+                {/* Decorative dot */}
+                <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity border-2 border-white"></div>
+              </div>
+
+              <span className="font-bold text-slate-700 text-base md:text-lg leading-tight group-hover:text-slate-900 transition-colors">
+                {isRtl ? chapter.chapterArabic : chapter.chapterEnglish}
+              </span>
+            </div>
+
+            <div className={`h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 transition-all duration-500 group-hover:bg-emerald-50 group-hover:text-emerald-500 ${isRtl ? 'rotate-180' : ''}`}>
+              <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {/* Empty State if no chapters */}
+      {chapters.length === 0 && (
+        <div className="text-center py-20 bg-slate-50 rounded-[40px] border-2 border-dashed border-slate-200">
+          <p className="text-slate-400 font-bold">{isRtl ? "لا توجد فصول متاحة حالياً" : "No chapters available yet"}</p>
+        </div>
+      )}
+    </div>
+  );
+}

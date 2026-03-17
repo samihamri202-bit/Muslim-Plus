@@ -28,6 +28,7 @@ export default function Navbar() {
     { href: '/reciters', label: isRtl ? 'القراء' : 'Reciters' },
     { href: '/radio', label: isRtl ? 'الإذاعة' : 'Radio' },
     { href: '/videos', label: isRtl ? 'المرئيات' : 'Videos' },
+    { href: '/hadith', label: isRtl ? 'الأحاديث' : 'Hadiths' },
   ];
 
   return (

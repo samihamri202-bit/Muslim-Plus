@@ -217,3 +217,78 @@ export async function getAyatTiming(surahId: number, readId: number): Promise<Ay
   if (!res.ok) return [];
   return res.json();
 }
+
+const HADITH_API_KEY = "$2y$10$zBuvAffB1suCzrtISwbBm6wCQcB32sffTYAuOJK88Nl4qjwC";
+const HADITH_BASE_URL = "https://hadithapi.com/api";
+
+export interface HadithBook {
+  id: number;
+  bookName: string;
+  writerName: string;
+  bookSlug: string;
+  hadiths_count: string;
+  chapters_count: string;
+}
+
+export interface HadithChapter {
+  id: number;
+  chapterNumber: string;
+  chapterEnglish: string;
+  chapterArabic: string;
+  bookSlug: string;
+}
+
+export interface Hadith {
+  id: number;
+  hadithNumber: string;
+  englishNarrator: string;
+  hadithEnglish: string;
+  hadithArabic: string;
+  headingEnglish: string;
+  status: string;
+}
+
+export async function getHadithBooks(): Promise<HadithBook[]> {
+  const res = await fetch(`${HADITH_BASE_URL}/books?apiKey=${HADITH_API_KEY}`);
+  const data = await res.json();
+  return data.books || [];
+}
+
+export async function getHadithChapters(bookSlug: string): Promise<HadithChapter[]> {
+  const res = await fetch(`${HADITH_BASE_URL}/${bookSlug}/chapters?apiKey=${HADITH_API_KEY}`);
+  const data = await res.json();
+  return data.chapters || [];
+}
+
+// Add these to your existing api.ts
+export async function getHadiths(
+  bookSlug: string,
+  chapterNumber: string,
+  page: number = 1,
+  query: string = "",
+  locale: string = "ar" // Added locale to search the right field
+): Promise<{ data: Hadith[], last_page: number }> {
+
+  let searchParam = "";
+  if (query) {
+    // If locale is Arabic, search Arabic field, else search English
+    searchParam = locale === 'ar'
+      ? `&hadithArabic=${encodeURIComponent(query)}`
+      : `&hadithEnglish=${encodeURIComponent(query)}`;
+  }
+
+  const url = `${HADITH_BASE_URL}/hadiths?apiKey=${HADITH_API_KEY}&book=${bookSlug}&chapter=${chapterNumber}&paginate=25&page=${page}${searchParam}`;
+
+  try {
+    const res = await fetch(url);
+    if (res.status === 404) return { data: [], last_page: 1 };
+
+    const data = await res.json();
+    return {
+      data: data.hadiths?.data || [],
+      last_page: data.hadiths?.last_page || 1
+    };
+  } catch (error) {
+    return { data: [], last_page: 1 };
+  }
+}
