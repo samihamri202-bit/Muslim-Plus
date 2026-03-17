@@ -1,27 +1,45 @@
 import { Link } from '@/i18n/routing';
-import { getReciters, getRadios } from '@/lib/api';
+import { getReciters, getRadios, getHadithBooks } from '@/lib/api';
 import { getTranslations } from 'next-intl/server';
+import {
+  Mic2,
+  Radio as RadioIcon,
+  BookOpen,
+  PlayCircle,
+  Quote,
+  ArrowRight,
+  Library
+} from 'lucide-react';
 
-// NOTE: No "use client" here. This is a Server Component.
+// Mapping for Arabic translations for Hadith Books
+const HADITH_BOOK_MAPPING: Record<string, string> = {
+  "sahih-bukhari": "صحيح البخاري",
+  "sahih-muslim": "صحيح مسلم",
+  "al-tirmidhi": "جامع الترمذي",
+  "abu-dawood": "سنن أبي داود",
+};
+
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const isRtl = locale === 'ar';
   const t = await getTranslations('Index');
 
-  // Fetching data directly on the server for better SEO and speed
-  const [reciters, radios] = await Promise.all([
+  // Fetching all data on the server
+  const [reciters, radios, hadithBooks] = await Promise.all([
     getReciters(locale),
     getRadios(locale),
+    getHadithBooks()
   ]);
 
   const featuredReciters = reciters.slice(0, 8);
   const featuredRadios = radios.slice(0, 6);
+  const featuredHadiths = hadithBooks.slice(0, 4);
 
   return (
     <main className="min-h-screen bg-[#FDFDFF] pb-32">
       {/* 1. Cinematic Hero Section */}
       <section className="relative pt-24 pb-40 overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-gradient-to-b from-emerald-50/60 to-transparent -z-10"></div>
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-linear-to-b from-emerald-50/60 to-transparent -z-10"></div>
 
         <div className="mx-auto max-w-7xl px-6 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-100 mb-8">
@@ -36,7 +54,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
           <h1 className="text-6xl md:text-8xl font-black text-slate-900 mb-8 tracking-tighter leading-[0.9]">
             {t('title')} <br/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-emerald-600 to-teal-500">
                {t('divineLight')}
             </span>
           </h1>
@@ -49,35 +67,88 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <Link href="/reciters" className="px-10 py-5 bg-slate-900 text-white rounded-2xl font-bold shadow-2xl shadow-slate-900/20 hover:bg-slate-800 transition-all">
               {t('startListening')}
             </Link>
-            <Link href="/videos" className="px-10 py-5 bg-white text-slate-900 border border-slate-200 rounded-2xl font-bold hover:bg-slate-50 transition-all shadow-sm">
-              {t('visualQuran')}
+            <Link href="/hadith" className="px-10 py-5 bg-white text-slate-900 border border-slate-200 rounded-2xl font-bold hover:bg-slate-50 transition-all shadow-sm">
+              {isRtl ? 'الأحاديث النبوية' : 'Explore Hadith'}
             </Link>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-6 space-y-32">
+      <div className="mx-auto max-w-7xl px-6 space-y-40">
 
         {/* 2. Premium Services Section */}
-        <section>
+        <section className="py-24">
           <div className="text-center mb-16">
-            <h2 className="text-sm font-black uppercase tracking-[0.3em] text-emerald-600 mb-3">{t('servicesTitle')}</h2>
-            <h3 className="text-3xl md:text-4xl font-black text-slate-900">{t('servicesSubtitle')}</h3>
+            <h2 className="text-sm font-black uppercase tracking-[0.3em] text-emerald-600 mb-3">
+              {t('servicesTitle')}
+            </h2>
+            <h3 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight">
+              {t('servicesSubtitle')}
+            </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
             {[
-              { title: t('service1'), desc: t('service1Desc'), icon: '🎙️', href: '/reciters', bg: 'bg-blue-50/50' },
-              { title: t('service2'), desc: t('service2Desc'), icon: '📻', href: '/radio', bg: 'bg-purple-50/50' },
-              { title: t('service3'), desc: t('service3Desc'), icon: '📚', href: '/reciters', bg: 'bg-amber-50/50' },
-              { title: t('service4'), desc: t('service4Desc'), icon: '🎬', href: '/videos', bg: 'bg-emerald-50/50' },
+              {
+                title: t('service1'),
+                desc: t('service1Desc'),
+                icon: <Mic2 size={32}/>,
+                href: '/reciters',
+                color: 'text-blue-600',
+                bg: 'bg-blue-50/40',
+                borderColor: 'hover:border-blue-200'
+              },
+              {
+                title: t('service2'),
+                desc: t('service2Desc'),
+                icon: <RadioIcon size={32}/>,
+                href: '/radio',
+                color: 'text-purple-600',
+                bg: 'bg-purple-50/40',
+                borderColor: 'hover:border-purple-200'
+              },
+              {
+                title: isRtl ? 'السنة النبوية' : 'Prophetic Sunnah',
+                desc: isRtl ? 'تصفح كتب الأحاديث الشريفة من المصادر الموثوقة' : 'Browse authentic Hadith collections',
+                icon: <Library size={32}/>,
+                href: '/hadith',
+                color: 'text-amber-600',
+                bg: 'bg-amber-50/40',
+                borderColor: 'hover:border-amber-200'
+              },
+              {
+                title: isRtl ? 'تلاوات مرئية' : 'Visual Recitations', // Updated Title
+                desc: isRtl ? 'مجموعة مختارة من التلاوات المصورة بجودة عالية' : 'A curated collection of cinematic Quranic recitations',
+                icon: <PlayCircle size={32}/>,
+                href: '/videos',
+                color: 'text-emerald-600',
+                bg: 'bg-emerald-50/40',
+                borderColor: 'hover:border-emerald-200'
+              },
             ].map((service, i) => (
-              <Link key={i} href={service.href as any} className={`group p-10 ${service.bg} rounded-[40px] border border-white hover:border-emerald-200 transition-all duration-500`}>
-                <div className={`flex items-start gap-6 ${isRtl ? 'flex-row-reverse' : ''}`}>
-                  <span className="text-5xl group-hover:scale-110 transition-transform duration-500">{service.icon}</span>
-                  <div className={isRtl ? 'text-right' : 'text-left'}>
-                    <h4 className="text-2xl font-black text-slate-900 mb-3">{service.title}</h4>
-                    <p className="text-slate-500 font-medium leading-relaxed">{service.desc}</p>
+              <Link
+                key={i}
+                href={service.href as any}
+                className={`group relative p-8 md:p-10 ${service.bg} rounded-[40px] border-2 border-transparent ${service.borderColor} transition-all duration-500 hover:bg-white hover:shadow-2xl hover:shadow-slate-200/50`}
+              >
+                <div className={`flex flex-col sm:flex-row items-center sm:items-start gap-6 ${isRtl ? 'sm:flex-row-reverse text-center sm:text-right' : 'text-center sm:text-left'}`}>
+                  {/* Icon Container */}
+                  <div className={`flex-shrink-0 w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center ${service.color} group-hover:scale-110 group-hover:rotate-3 transition-all duration-500`}>
+                    {service.icon}
+                  </div>
+
+                  <div className="flex-1">
+                    <h4 className="text-2xl font-black text-slate-900 mb-2 group-hover:text-emerald-600 transition-colors">
+                      {service.title}
+                    </h4>
+                    <p className="text-slate-500 font-medium leading-relaxed max-w-sm mx-auto sm:mx-0">
+                      {service.desc}
+                    </p>
+                  </div>
+
+                  {/* Hidden Arrow that appears on hover */}
+                  <div className={`hidden sm:flex self-center opacity-0 group-hover:opacity-100 transition-all duration-500 transform ${isRtl ? 'group-hover:-translate-x-2' : 'group-hover:translate-x-2'}`}>
+                    <ArrowRight className={`text-slate-300 ${isRtl ? 'rotate-180' : ''}`} />
                   </div>
                 </div>
               </Link>
@@ -85,7 +156,36 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </section>
 
-        {/* 3. Master Reciters Showcase */}
+        {/* 3. New Hadith Showcase Section */}
+        <section className="relative">
+          <div className={`flex items-end justify-between mb-12 ${isRtl ? 'flex-row-reverse' : ''}`}>
+            <div className={isRtl ? 'text-right' : 'text-left'}>
+              <h2 className="text-3xl md:text-5xl font-black text-slate-900 mb-2">{isRtl ? 'كتب الحديث الشريف' : 'The Authentic Collections'}</h2>
+              <p className="text-slate-500 font-medium">{isRtl ? 'استكشف آلاف الأحاديث النبوية من المصادر الموثوقة' : 'Explore thousands of Hadiths from trusted sources'}</p>
+            </div>
+            <Link href="/hadith" className="hidden md:flex items-center gap-2 px-6 py-3 bg-amber-50 text-amber-700 rounded-xl font-bold hover:bg-amber-100 transition-all">
+              <span>{t('viewAll')}</span>
+              <ArrowRight size={18} className={isRtl ? 'rotate-180' : ''} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featuredHadiths.map((book) => {
+              const displayName = isRtl ? (HADITH_BOOK_MAPPING[book.bookSlug] || book.bookName) : book.bookName;
+              return (
+                <Link key={book.id} href={`/hadith/${book.bookSlug}` as any} className="group bg-white border border-slate-100 p-8 rounded-[32px] hover:border-amber-400 hover:shadow-xl transition-all duration-500">
+                  <div className="h-12 w-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-amber-600 group-hover:text-white transition-all">
+                    <Quote size={24} />
+                  </div>
+                  <h4 className="text-lg font-black text-slate-900 mb-2">{displayName}</h4>
+                  <p className="text-xs text-slate-400 font-bold uppercase tracking-widest">{book.hadiths_count} {isRtl ? 'حديث' : 'Hadiths'}</p>
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+
+        {/* 4. Master Reciters Showcase */}
         <section>
           <div className={`flex items-end justify-between mb-12 ${isRtl ? 'flex-row-reverse' : ''}`}>
             <div className={isRtl ? 'text-right' : 'text-left'}>
@@ -111,7 +211,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </section>
 
-        {/* 4. Glassmorphic Radio Section */}
+        {/* 5. Glassmorphic Radio Section */}
         <section className="relative rounded-[50px] bg-slate-900 p-12 md:p-20 text-white overflow-hidden shadow-2xl">
           <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-emerald-500/20 blur-[150px] -z-0"></div>
 
@@ -123,14 +223,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </p>
               <Link href="/radio" className="inline-flex items-center gap-3 px-8 py-4 bg-emerald-500 text-white rounded-2xl font-bold hover:bg-emerald-400 transition-all">
                 <span>{t('startRadio')}</span>
-                <span className={isRtl ? 'rotate-180' : ''}>→</span>
+                <span className={isRtl ? 'rotate-180' : ''}><ArrowRight size={20} /></span>
               </Link>
             </div>
 
             <div className="grid grid-cols-2 gap-4 w-full lg:w-auto">
               {featuredRadios.map((radio) => (
                 <div key={radio.id} className="p-6 bg-white/5 border border-white/10 rounded-[28px] backdrop-blur-md hover:bg-white/10 transition-colors">
-                  <div className="h-10 w-10 bg-emerald-500/20 rounded-lg flex items-center justify-center mb-4">📻</div>
+                  <div className="h-10 w-10 bg-emerald-500/20 rounded-lg flex items-center justify-center mb-4">
+                    <RadioIcon size={18} className="text-emerald-400" />
+                  </div>
                   <p className="text-sm font-bold truncate text-emerald-400">{radio.name}</p>
                   <p className="text-[10px] text-slate-500 font-bold uppercase mt-1">{t('liveStream')}</p>
                 </div>

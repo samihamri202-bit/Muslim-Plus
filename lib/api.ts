@@ -241,11 +241,19 @@ export interface HadithChapter {
 export interface Hadith {
   id: number;
   hadithNumber: string;
-  englishNarrator: string;
-  hadithEnglish: string;
   hadithArabic: string;
-  headingEnglish: string;
+  hadithEnglish: string;
+  englishNarrator: string;
   status: string;
+  bookSlug?: string; // Add these
+  book?: {
+    bookName: string;
+    bookSlug: string;
+  };
+  chapter?: {
+    chapterArabic: string;
+    chapterEnglish: string;
+  };
 }
 
 export async function getHadithBooks(): Promise<HadithBook[]> {
@@ -290,5 +298,37 @@ export async function getHadiths(
     };
   } catch (error) {
     return { data: [], last_page: 1 };
+  }
+}
+
+// Add to lib/api.ts
+export async function getGlobalHadiths(
+  page: number = 1,
+  query: string = "",
+  locale: string = "ar"
+): Promise<{ data: Hadith[], last_page: number, total: number }> {
+
+  let searchParam = "";
+  if (query) {
+    searchParam = locale === 'ar'
+      ? `&hadithArabic=${encodeURIComponent(query)}`
+      : `&hadithEnglish=${encodeURIComponent(query)}`;
+  }
+
+  // Notice we omit &book= and &chapter= to trigger a global search
+  const url = `${HADITH_BASE_URL}/hadiths?apiKey=${HADITH_API_KEY}&paginate=25&page=${page}${searchParam}`;
+
+  try {
+    const res = await fetch(url);
+    if (res.status === 404) return { data: [], last_page: 1, total: 0 };
+
+    const data = await res.json();
+    return {
+      data: data.hadiths?.data || [],
+      last_page: data.hadiths?.last_page || 1,
+      total: data.hadiths?.total || 0
+    };
+  } catch (error) {
+    return { data: [], last_page: 1, total: 0 };
   }
 }
