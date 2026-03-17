@@ -1,25 +1,24 @@
 "use client";
 import React, { createContext, useContext, useState, useRef } from 'react';
 
-// 1. Expand the Track interface to include IDs for the Mushaf sync
 export interface Track {
   name: string;
   url: string;
-  surahId?: number; // The Surah number (1-114)
-  readId?: number;  // The ID from the ayat_timing/reads API
+  surahId?: number;
+  readId?: number;
 }
 
 interface AudioContextType {
   currentTrack: (Track & { index: number }) | null;
   isPlaying: boolean;
-  progress: number; // Current time in seconds
-  duration: number; // Total duration in seconds
+  progress: number;
+  duration: number;
   playTrack: (track: Track, index: number, playlist: Track[]) => void;
   pauseTrack: () => void;
   resumeTrack: () => void;
   nextTrack: () => void;
   prevTrack: () => void;
-  seek: (time: number) => void; // Function to move to 1:25, etc.
+  seek: (time: number) => void;
 }
 
 const AudioContext = createContext<AudioContextType | undefined>(undefined);
@@ -40,7 +39,8 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
     setPlaylist(newPlaylist);
     setCurrentTrack({ ...track, index });
     setIsPlaying(true);
-    setProgress(0); // Reset progress for new track
+    setProgress(0);
+    setDuration(0); // Reset duration until metadata loads
   };
 
   const pauseTrack = () => {
@@ -62,14 +62,33 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
 
   const nextTrack = () => {
     if (playlist.length === 0 || currentTrack === null) return;
-    const nextIndex = (currentTrack.index + 1) % playlist.length;
-    playTrack(playlist[nextIndex], nextIndex, playlist);
+
+    const nextIndex = currentTrack.index + 1;
+
+    // Only play if there is a next track in the list
+    if (nextIndex < playlist.length) {
+      const track = playlist[nextIndex];
+      setCurrentTrack({ ...track, index: nextIndex });
+      setIsPlaying(true);
+      setProgress(0);
+      setDuration(0);
+    } else {
+      // End of playlist reached
+      setIsPlaying(false);
+    }
   };
 
   const prevTrack = () => {
     if (playlist.length === 0 || currentTrack === null) return;
+
+    // Go to previous or wrap around to the end
     const prevIndex = (currentTrack.index - 1 + playlist.length) % playlist.length;
-    playTrack(playlist[prevIndex], prevIndex, playlist);
+    const track = playlist[prevIndex];
+
+    setCurrentTrack({ ...track, index: prevIndex });
+    setIsPlaying(true);
+    setProgress(0);
+    setDuration(0);
   };
 
   return (
@@ -81,12 +100,20 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
       {currentTrack && (
         <audio
           ref={audioRef}
+          // Key is critical: tells React to create a fresh audio element when the URL changes
           key={currentTrack.url}
           src={currentTrack.url}
           autoPlay
-          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+          preload="metadata" // Necessary for seeking on Tafsir servers
+          onLoadedMetadata={(e) => {
+            const d = e.currentTarget.duration;
+            // Validate duration is a real number before setting state
+            if (d && !isNaN(d) && d !== Infinity) {
+              setDuration(d);
+            }
+          }}
           onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime)}
-          onEnded={nextTrack}
+          onEnded={nextTrack} // Triggers auto-play for next Surah
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
         />
