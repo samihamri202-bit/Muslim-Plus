@@ -102,7 +102,7 @@ export default function Navbar() {
         {/* Mobile Navigation Drawer */}
         <div
           className={`absolute top-full left-0 w-full bg-white/95 backdrop-blur-3xl border-b border-slate-200 transition-all duration-500 ease-in-out overflow-hidden md:hidden ${
-            isMenuOpen ? 'max-h-[400px] opacity-100 shadow-xl' : 'max-h-0 opacity-0 pointer-events-none'
+            isMenuOpen ? 'max-h-fit opacity-100 shadow-xl' : 'max-h-0 opacity-0 pointer-events-none'
           }`}
         >
           <div className="flex flex-col p-6 gap-4">
