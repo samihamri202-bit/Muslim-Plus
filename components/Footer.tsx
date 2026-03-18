@@ -1,73 +1,142 @@
 "use client";
 
-import { useLocale } from 'next-intl';
-import { Link } from '@/i18n/routing';
+import { useLocale } from "next-intl";
+import { Link } from "@/i18n/routing";
+import { Github, Globe, Twitter } from "lucide-react";
 
 export default function Footer() {
   const locale = useLocale();
-  const isRtl = locale === 'ar';
+  const isRtl = locale === "ar";
   const year = new Date().getFullYear();
 
+  const t = {
+    library: isRtl ? "المكتبة" : "Library",
+
+    reciters: isRtl ? "القراء" : "Reciters",
+    hadith: isRtl ? "الأحاديث" : "Hadith",
+    radio: isRtl ? "الإذاعة" : "Radio",
+
+    rights: isRtl ? "جميع الحقوق محفوظة" : "All rights reserved",
+    developedBy: isRtl ? "تم التطوير بواسطة" : "Developed by",
+
+    description: isRtl
+      ? "منصة رقمية متكاملة لنشر القرآن الكريم والسنة النبوية بتجربة حديثة وسريعة تساعد المسلمين حول العالم على الاستماع والتدبر."
+      : "A modern digital platform focused on delivering Quran & Sunnah content with speed, elegance and a deeply spiritual experience.",
+  };
+
   return (
-    <footer className="relative border-t border-slate-100 bg-white pt-20 pb-10 overflow-hidden">
-      {/* Subtle background glow */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-64 bg-linear-to-t from-emerald-50/50 to-transparent -z-10"></div>
+    <footer className="relative mt-40 border-t border-slate-800/60 bg-slate-950 pt-28 pb-14 overflow-hidden">
+
+      {/* Deep Glow Effects */}
+      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-emerald-900/20 blur-[140px] rounded-full -z-10 pointer-events-none"></div>
+      <div className="absolute bottom-0 right-0 w-72 h-72 bg-emerald-800/10 blur-[120px] rounded-full -z-10 pointer-events-none"></div>
 
       <div className="mx-auto max-w-7xl px-6">
-        <div className={`flex flex-col lg:flex-row justify-between gap-16 ${isRtl ? 'lg:flex-row-reverse text-right' : 'text-left'}`}>
 
-          {/* Brand Section */}
-          <div className="max-w-sm">
-            <Link href="/" className="group flex items-center gap-2 mb-6 justify-start">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white font-black text-xs transition-transform group-hover:-rotate-12">
+        {/* Top Section */}
+        <div
+          className={`grid grid-cols-1 lg:grid-cols-12 gap-20 mb-24 ${
+            isRtl ? "text-right direction-rtl" : "text-left"
+          }`}
+        >
+          {/* Branding */}
+          <div className="lg:col-span-7 space-y-8 flex flex-col items-center text-center ">
+            <Link
+              href="/"
+              className={`group inline-flex items-center gap-4 ${
+                isRtl ? "flex-row-reverse" : ""
+              }`}
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-slate-950 font-black text-xl shadow-lg shadow-emerald-900/20 transition-all duration-500 group-hover:scale-110 group-hover:-rotate-6">
                 Q
               </div>
-              <span className="text-xl font-black tracking-tight text-slate-900">
-                Quran<span className="text-emerald-600">Pro</span>
+
+              <span className="text-3xl font-black tracking-tight text-white">
+                Quran<span className="text-emerald-500">Pro</span>
               </span>
             </Link>
-            <p className="text-slate-500 text-sm leading-loose font-medium">
-              {isRtl
-                ? 'منصة رقمية مخصصة لتيسير الوصول إلى كتاب الله عز وجل للجميع، في كل مكان، وبأعلى معايير الجودة التقنية.'
-                : 'A premium digital platform dedicated to making the words of Allah accessible to everyone, everywhere, with the highest technical standards.'}
+
+            <p className="text-slate-400 leading-relaxed max-w-md text-[15px]">
+              {t.description}
             </p>
+
+            {/* Social */}
+            <div className="flex items-center justify-center lg:justify-start gap-4">
+              {[
+                { icon: <Github size={18} />, href: "https://github.com/mahmoudfalous" },
+                { icon: <Twitter size={18} />, href: "https://x.com/falous_mahmoud" },
+                { icon: <Globe size={18} />, href: "https://mahmoudfalous.tech" },
+              ].map((social, i) => (
+                <a
+                  key={i}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group p-3 rounded-xl border border-slate-800 bg-slate-900/50 text-slate-400 shadow-sm hover:shadow-emerald-900/20 hover:border-emerald-500/50 hover:bg-emerald-500/10 transition-all duration-300"
+                >
+                  <span className="group-hover:text-emerald-400 transition-colors">
+                    {social.icon}
+                  </span>
+                </a>
+              ))}
+            </div>
           </div>
 
-          {/* Clean Navigation Links */}
-          <div className={`flex gap-12 lg:gap-24 ${isRtl ? 'flex-row-reverse' : ''}`}>
-            <div>
-              <h4 className="text-slate-900 font-black text-xs uppercase tracking-widest mb-6">{isRtl ? 'المنصة' : 'Platform'}</h4>
-              <ul className="space-y-4 text-sm font-bold text-slate-500">
-                <li><Link href="/reciters" className="hover:text-emerald-600 transition-colors">{isRtl ? 'القراء' : 'Reciters'}</Link></li>
-                <li><Link href="/radio" className="hover:text-emerald-600 transition-colors">{isRtl ? 'الإذاعة' : 'Radio'}</Link></li>
-                <li><Link href="/videos" className="hover:text-emerald-600 transition-colors">{isRtl ? 'المرئيات' : 'Videos'}</Link></li>
-              </ul>
-            </div>
+          {/* Library Links */}
+          <div className="lg:col-span-5 flex flex-col items-center lg:items-end">
+            <h4 className="text-slate-500 font-extrabold text-xs uppercase tracking-[0.25em] mb-7">
+              {t.library}
+            </h4>
+
+            <ul className="space-y-4 text-sm font-medium text-slate-300 text-center lg:text-right">
+              <li>
+                <Link href="/reciters" className="hover:text-emerald-400 transition-colors duration-200">
+                  {t.reciters}
+                </Link>
+              </li>
+              <li>
+                <Link href="/hadith" className="hover:text-emerald-400 transition-colors duration-200">
+                  {t.hadith}
+                </Link>
+              </li>
+              <li>
+                <Link href="/radio" className="hover:text-emerald-400 transition-colors duration-200">
+                  {t.radio}
+                </Link>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Bottom Bar with Developer Signature */}
-        <div className="mt-20 pt-8 border-t border-slate-100">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-            <div>
-              © {year} QuranPro. {isRtl ? 'جميع الحقوق محفوظة' : 'All Rights Reserved.'}
+        {/* Bottom */}
+        <div className="border-t border-slate-800/60 pt-10">
+          <div className={`flex flex-col md:flex-row justify-between items-center gap-6 ${isRtl ? "md:flex-row-reverse" : ""}`}>
+
+            <div className="text-xs font-semibold tracking-widest text-slate-500 text-center md:text-left">
+              © {year} QuranPro — {t.rights}
             </div>
 
-            {/* Developer Credit */}
-            <div className={`flex items-center gap-2 ${isRtl ? 'flex-row-reverse' : ''}`}>
-              <span>{isRtl ? 'تم التطوير بواسطة' : 'Developed by'}</span>
+            <div className={`flex items-center gap-4 ${isRtl ? "flex-row-reverse" : ""}`}>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                {t.developedBy}
+              </span>
+
               <a
                 href="https://github.com/mahmoudfalous"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-2 px-3 py-1.5 bg-slate-50 rounded-full border border-slate-100 text-slate-900 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-all duration-300"
+                className="group flex items-center gap-3 px-5 py-2.5 rounded-full bg-slate-900 border border-slate-800 shadow-sm hover:shadow-emerald-900/30 hover:bg-emerald-600 hover:border-emerald-600 transition-all duration-300"
               >
-                <span className="text-emerald-600 group-hover:text-white transition-colors">⚡</span>
-                <span>Mahmoud Mohamed</span>
+                <span className="text-emerald-400 group-hover:text-white text-lg transition-colors">⚡</span>
+                <span className="text-xs font-bold tracking-wider text-slate-300 group-hover:text-white uppercase transition-colors">
+                  Mahmoud Mohamed
+                </span>
               </a>
             </div>
+
           </div>
         </div>
+
       </div>
     </footer>
   );
