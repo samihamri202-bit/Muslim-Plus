@@ -93,16 +93,16 @@ export default function VideosPage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#FBFDFF]">
+      <div className="flex h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="h-12 w-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#FBFDFF] pb-32">
+    <main className="min-h-screen bg-slate-50 pb-32 dark:bg-slate-950">
       {/* 1. Header & Search */}
-      <div className="bg-white border-b border-slate-200/50 pt-16 pb-8 shadow-sm relative z-10">
+      <div className="relative z-10 border-b border-slate-200/50 bg-white pt-16 pb-8 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
         <div className="mx-auto max-w-7xl px-6">
           <div className={`flex flex-col md:flex-row md:items-center justify-between gap-8 mb-8 ${isRtl ? 'md:flex-row-reverse text-right' : 'text-left'}`}>
             <div className="space-y-2">
@@ -112,7 +112,7 @@ export default function VideosPage() {
                   {isRtl ? 'تلاوات مرئية' : 'Visual Recitations'}
                 </span>
               </div>
-              <h1 className="text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
                 {isRtl ? 'مكتبة الفيديو' : 'Video Gallery'}
               </h1>
             </div>
@@ -123,9 +123,9 @@ export default function VideosPage() {
                 placeholder={isRtl ? "ابحث عن قارئ..." : "Search reciter..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all shadow-inner text-slate-900 font-medium outline-none ${isRtl ? 'pr-14 pl-6 text-right' : 'pl-14 pr-6'}`}
+                className={`w-full py-4 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all shadow-inner text-slate-900 dark:text-slate-100 font-medium outline-none ${isRtl ? 'pr-14 pl-6 text-right' : 'pl-14 pr-6'}`}
               />
-              <div className={`absolute top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors ${isRtl ? 'right-5' : 'left-5'}`}>
+              <div className={`absolute top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-emerald-500 transition-colors ${isRtl ? 'right-5' : 'left-5'}`}>
                 <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -140,7 +140,7 @@ export default function VideosPage() {
               className={`whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all ${
                 activeTab === 'all'
                   ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20'
-                  : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-600'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-600 dark:hover:text-emerald-300'
               }`}
             >
               {isRtl ? 'الكل' : 'All Videos'}
@@ -153,7 +153,7 @@ export default function VideosPage() {
                 className={`whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all ${
                   activeTab === category.id
                     ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20'
-                    : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-600'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-600 dark:hover:text-emerald-300'
                 }`}
               >
                 {category.video_type}
@@ -175,7 +175,7 @@ export default function VideosPage() {
                 <button
                   key={video.id}
                   onClick={() => setSelectedVideo(video)}
-                  className="group relative bg-white rounded-[24px] overflow-hidden border border-slate-200/60 hover:border-emerald-400 hover:shadow-[0_20px_50px_rgba(16,185,129,0.1)] transition-all duration-500 text-left flex flex-col"
+                  className="group relative bg-white dark:bg-slate-900 rounded-[24px] overflow-hidden border border-slate-200/60 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-600/70 hover:shadow-[0_20px_50px_rgba(16,185,129,0.1)] transition-all duration-500 text-left flex flex-col"
                 >
                   <div className="relative aspect-video bg-slate-900 w-full overflow-hidden">
                     <img
@@ -193,11 +193,11 @@ export default function VideosPage() {
                   </div>
 
                   <div className={`p-5 flex flex-col flex-1 ${isRtl ? 'text-right' : 'text-left'}`}>
-                    <h3 className="font-bold text-slate-900 text-lg line-clamp-2 group-hover:text-emerald-700 transition-colors mb-2">
+                    <h3 className="font-bold text-slate-900 dark:text-slate-100 text-lg line-clamp-2 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors mb-2">
                       {video.reciter_name}
                     </h3>
                     <div className={`mt-auto flex items-center gap-2 ${isRtl ? 'flex-row-reverse' : ''}`}>
-                      <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-black uppercase tracking-widest rounded-md border border-emerald-100/50">
+                      <span className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-black uppercase tracking-widest rounded-md border border-emerald-100/50 dark:border-emerald-700/40">
                         {categoryName}
                       </span>
                     </div>
@@ -207,9 +207,9 @@ export default function VideosPage() {
             })}
           </div>
         ) : (
-          <div className="text-center py-32 bg-white rounded-[40px] border border-dashed border-slate-200">
+          <div className="text-center py-32 bg-white dark:bg-slate-900 rounded-[40px] border border-dashed border-slate-200 dark:border-slate-700">
             <span className="text-4xl block mb-4">🎬</span>
-            <p className="text-slate-500 font-medium text-lg">
+            <p className="text-slate-500 dark:text-slate-300 font-medium text-lg">
               {isRtl ? 'لم يتم العثور على مقاطع فيديو في هذا القسم.' : 'No videos found in this category.'}
             </p>
           </div>

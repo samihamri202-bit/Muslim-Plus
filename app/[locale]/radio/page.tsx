@@ -42,7 +42,7 @@ export default function RadioPage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-white">
+      <div className="flex h-screen items-center justify-center bg-white dark:bg-slate-950">
         <div className="h-12 w-12 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent"></div>
       </div>
     );
@@ -51,9 +51,9 @@ export default function RadioPage() {
   const isRtl = locale === 'ar';
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] pb-40">
+    <main className="min-h-screen bg-slate-50 pb-40 dark:bg-slate-950">
       {/* Header Section */}
-      <div className="bg-white border-b border-slate-200/60 pt-12 pb-8 mb-12 shadow-sm">
+      <div className="mb-12 border-b border-slate-200/60 bg-white pt-12 pb-8 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
         <div className="mx-auto max-w-7xl px-6">
           <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-8 ${isRtl ? 'lg:flex-row-reverse' : ''}`}>
             <div className={`space-y-2 ${isRtl ? 'text-right' : 'text-left'}`}>
@@ -63,10 +63,10 @@ export default function RadioPage() {
                   {isRtl ? 'البث المباشر' : 'Live Streaming'}
                 </span>
               </div>
-              <h1 className="text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
                 {isRtl ? 'إذاعات القرآن' : 'Quran Stations'}
               </h1>
-              <p className="text-slate-500 font-medium">
+              <p className="text-slate-500 dark:text-slate-300 font-medium">
                 {radios.length} {isRtl ? 'محطة إذاعية متاحة' : 'stations available'}
               </p>
             </div>
@@ -78,9 +78,9 @@ export default function RadioPage() {
                 placeholder={isRtl ? "ابحث عن قارئ أو إذاعة..." : "Search by reciter or station..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full ${isRtl ? 'text-right pr-6 pl-12' : 'pl-12 pr-6'} py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-emerald-500/20 focus:bg-white transition-all shadow-inner text-slate-900 font-medium`}
+                className={`w-full ${isRtl ? 'text-right pr-6 pl-12' : 'pl-12 pr-6'} py-4 bg-slate-50 dark:bg-slate-800 border border-transparent dark:border-slate-700 rounded-2xl focus:ring-2 focus:ring-emerald-500/20 focus:bg-white dark:focus:bg-slate-800 transition-all shadow-inner text-slate-900 dark:text-slate-100 font-medium`}
               />
-              <div className={`absolute ${isRtl ? 'left-4' : 'left-4'} top-1/2 -translate-y-1/2 text-slate-400`}>
+              <div className={`absolute ${isRtl ? 'left-4' : 'left-4'} top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500`}>
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -101,8 +101,8 @@ export default function RadioPage() {
                 key={radio.id}
                 className={`group relative overflow-hidden rounded-[32px] border p-6 transition-all duration-500 
                   ${isThisPlaying
-                  ? 'bg-white border-emerald-500 shadow-[0_20px_50px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500 scale-[1.02]'
-                  : 'bg-white border-slate-200/60 hover:shadow-xl hover:border-emerald-200'
+                  ? 'bg-white dark:bg-slate-900 border-emerald-500 shadow-[0_20px_50px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500 scale-[1.02]'
+                  : 'bg-white dark:bg-slate-900 border-slate-200/60 dark:border-slate-700 hover:shadow-xl hover:border-emerald-200 dark:hover:border-emerald-600/60'
                 }`}
               >
                 <div className="relative z-10">
@@ -110,7 +110,7 @@ export default function RadioPage() {
                     <div className={`flex h-16 w-16 items-center justify-center rounded-2xl shadow-sm transition-all duration-700 
                       ${isThisPlaying
                       ? 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rotate-3'
-                      : 'bg-slate-100 text-slate-500 group-hover:bg-emerald-50 group-hover:text-emerald-600'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/30 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
                     }`}
                     >
                       {isThisPlaying ? (
@@ -128,16 +128,16 @@ export default function RadioPage() {
 
                     {/* Live Badge */}
                     <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full border transition-colors 
-                      ${isThisPlaying ? 'bg-emerald-500 border-emerald-400' : 'bg-emerald-50 border-emerald-100'}`}>
+                      ${isThisPlaying ? 'bg-emerald-500 border-emerald-400' : 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-100 dark:border-emerald-700/40'}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${isThisPlaying ? 'bg-white' : 'bg-emerald-500'} animate-pulse`}></span>
-                      <span className={`text-[10px] font-black uppercase tracking-tighter ${isThisPlaying ? 'text-white' : 'text-emerald-700'}`}>
+                      <span className={`text-[10px] font-black uppercase tracking-tighter ${isThisPlaying ? 'text-white' : 'text-emerald-700 dark:text-emerald-300'}`}>
                         {isThisPlaying ? (isRtl ? 'يعمل' : 'Playing') : (isRtl ? 'مباشر' : 'Live')}
                       </span>
                     </div>
                   </div>
 
                   <h3 className={`text-xl font-bold mb-6 leading-tight transition-colors line-clamp-1 ${isRtl ? 'text-right' : 'text-left'}
-                    ${isThisPlaying ? 'text-emerald-800' : 'text-slate-900 group-hover:text-emerald-700'}`}>
+                    ${isThisPlaying ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400'}`}>
                     {radio.name}
                   </h3>
 
@@ -155,7 +155,7 @@ export default function RadioPage() {
                       }}
                       className={`flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all active:scale-95 shadow-lg
                         ${isThisPlaying
-                        ? 'bg-emerald-950 text-white shadow-emerald-200 ring-2 ring-emerald-500/20'
+                        ? 'bg-emerald-950 dark:bg-emerald-800 text-white shadow-emerald-200 ring-2 ring-emerald-500/20'
                         : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-100'
                       }`}
                     >

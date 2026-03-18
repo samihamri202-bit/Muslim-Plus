@@ -33,7 +33,7 @@ export default function RecitersPage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-white">
+      <div className="flex h-screen items-center justify-center bg-white dark:bg-slate-950">
         <div className="relative">
           <div className="h-16 w-16 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-600"></div>
           <div className="absolute inset-0 flex items-center justify-center">
@@ -45,11 +45,11 @@ export default function RecitersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FBFDFF] pb-40">
+    <main className="min-h-screen bg-slate-50 pb-40 dark:bg-slate-950">
       {/* 1. Sophisticated Hero Header */}
-      <div className="relative bg-white border-b border-slate-200/50 pt-16 pb-10 overflow-hidden">
+      <div className="relative overflow-hidden border-b border-slate-200/50 bg-white pt-16 pb-10 dark:border-slate-800 dark:bg-slate-900/60">
         {/* Decorative background element */}
-        <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/4 w-96 h-96 bg-emerald-50 rounded-full blur-3xl opacity-50" />
+        <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/4 w-96 h-96 bg-emerald-50 dark:bg-emerald-900/20 rounded-full blur-3xl opacity-50" />
 
         <div className="mx-auto max-w-7xl px-6 relative z-10">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-10">
@@ -60,10 +60,10 @@ export default function RecitersPage() {
                   {locale === 'ar' ? 'نخبة القراء' : 'Elite Reciters'}
                 </span>
               </div>
-              <h1 className="text-5xl lg:text-6xl font-black text-slate-900 tracking-tight mb-4">
+              <h1 className="text-5xl lg:text-6xl font-black text-slate-900 dark:text-slate-100 tracking-tight mb-4">
                 {locale === 'ar' ? 'المصحف المرتل' : 'The Reciters'}
               </h1>
-              <p className="text-lg text-slate-500 font-medium leading-relaxed">
+              <p className="text-lg text-slate-500 dark:text-slate-300 font-medium leading-relaxed">
                 {locale === 'ar'
                   ? `اكتشف ${reciters.length} من أجمل الأصوات في العالم الإسلامي`
                   : `Explore ${reciters.length} of the most beautiful voices in the Islamic world.`}
@@ -79,9 +79,9 @@ export default function RecitersPage() {
                   placeholder={locale === 'ar' ? "ابحث عن القارئ..." : "Find a reciter..."}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-14 pr-6 py-5 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all shadow-sm text-slate-900 placeholder:text-slate-400 font-medium"
+                  className="w-full pl-14 pr-6 py-5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all shadow-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-medium"
                 />
-                <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors">
+                <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 group-focus-within:text-emerald-500 transition-colors">
                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
@@ -100,32 +100,32 @@ export default function RecitersPage() {
               <Link
                 key={reciter.id}
                 href={`/reciters/${reciter.id}`}
-                className="group relative bg-white border border-slate-100 rounded-[40px] p-8 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:shadow-[0_20px_50px_rgba(16,185,129,0.1)] hover:border-emerald-100 hover:-translate-y-2 transition-all duration-500 text-center flex flex-col items-center"
+                className="group relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-[40px] p-8 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:shadow-[0_20px_50px_rgba(16,185,129,0.1)] hover:border-emerald-100 dark:hover:border-emerald-600/60 hover:-translate-y-2 transition-all duration-500 text-center flex flex-col items-center"
               >
                 {/* 3D Avatar Effect */}
                 <div className="relative mb-8">
                   <div className="absolute inset-0 bg-emerald-200 rounded-[32px] blur-2xl opacity-0 group-hover:opacity-40 transition-opacity duration-500" />
-                  <div className="relative h-28 w-28 rounded-[32px] bg-gradient-to-br from-slate-50 to-slate-100 text-emerald-700 flex items-center justify-center text-4xl font-black shadow-inner border border-white group-hover:from-emerald-500 group-hover:to-emerald-600 group-hover:text-white group-hover:rotate-6 transition-all duration-500">
+                  <div className="relative h-28 w-28 rounded-[32px] bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-700 dark:to-slate-800 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-4xl font-black shadow-inner border border-white dark:border-slate-700 group-hover:from-emerald-500 group-hover:to-emerald-600 group-hover:text-white group-hover:rotate-6 transition-all duration-500">
                     {reciter.letter}
                   </div>
-                  <div className="absolute -bottom-2 -right-2 h-10 w-10 bg-white rounded-2xl shadow-lg border border-slate-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                  <div className="absolute -bottom-2 -right-2 h-10 w-10 bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-50 dark:border-slate-700 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
                     <span className="text-lg">🎙️</span>
                   </div>
                 </div>
 
-                <h3 className="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-2 leading-snug px-2">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors line-clamp-2 leading-snug px-2">
                   {reciter.name}
                 </h3>
 
                 <div className="mt-5">
-                  <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-emerald-50 text-emerald-700 text-[11px] font-black uppercase tracking-wider rounded-full border border-emerald-100/50">
+                  <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-black uppercase tracking-wider rounded-full border border-emerald-100/50 dark:border-emerald-700/40">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" /></svg>
                     {reciter.moshaf.length} {locale === 'ar' ? 'روايات' : 'Narrations'}
                   </span>
                 </div>
 
                 {/* Refined CTA */}
-                <div className="mt-8 pt-6 border-t border-slate-50 w-full flex items-center justify-center gap-2 text-emerald-600 font-bold text-sm tracking-wide group-hover:gap-4 transition-all duration-300">
+                <div className="mt-8 pt-6 border-t border-slate-50 dark:border-slate-700 w-full flex items-center justify-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-sm tracking-wide group-hover:gap-4 transition-all duration-300">
                   {locale === 'ar' ? 'استعرض السور' : 'Browse Surahs'}
                   <span className="text-lg">→</span>
                 </div>
@@ -134,12 +134,12 @@ export default function RecitersPage() {
           </div>
         ) : (
           /* Empty State - Modernized */
-          <div className="flex flex-col items-center justify-center py-40 bg-white rounded-[50px] border-2 border-dashed border-slate-100">
-            <div className="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center text-5xl mb-6 grayscale opacity-50">👤</div>
-            <h3 className="text-2xl font-black text-slate-900 mb-2">
+          <div className="flex flex-col items-center justify-center py-40 bg-white dark:bg-slate-900 rounded-[50px] border-2 border-dashed border-slate-100 dark:border-slate-700">
+            <div className="w-24 h-24 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center text-5xl mb-6 grayscale opacity-50">👤</div>
+            <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 mb-2">
               {locale === 'ar' ? 'لا يوجد نتائج' : 'No reciters found'}
             </h3>
-            <p className="text-slate-500 font-medium">
+            <p className="text-slate-500 dark:text-slate-300 font-medium">
               {locale === 'ar' ? 'جرّب البحث عن اسم آخر' : 'We couldn\'t find a reciter with that name.'}
             </p>
             <button

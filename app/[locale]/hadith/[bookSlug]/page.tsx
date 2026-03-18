@@ -18,7 +18,7 @@ export default async function BookChaptersPage({
       <div className={`flex flex-col md:flex-row items-center justify-between gap-8 mb-16`}>
         <Link
           href="/hadith"
-          className="group flex items-center gap-3 px-6 py-3 rounded-[20px] bg-white border border-slate-200 text-slate-600 hover:text-emerald-600 hover:border-emerald-500 hover:shadow-lg hover:shadow-emerald-500/10 transition-all active:scale-95"
+          className="group flex items-center gap-3 px-6 py-3 rounded-[20px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500 hover:shadow-lg hover:shadow-emerald-500/10 transition-all active:scale-95"
         >
           {isRtl ? <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" /> : <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />}
           <span className="text-sm font-black uppercase tracking-widest">
@@ -27,13 +27,13 @@ export default async function BookChaptersPage({
         </Link>
 
         <div className="text-center">
-          <div className="inline-flex items-center justify-center h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 mb-4 shadow-sm">
+          <div className="inline-flex items-center justify-center h-12 w-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300 mb-4 shadow-sm">
             <BookOpen size={24} />
           </div>
-          <h1 className="text-3xl md:text-4xl font-black text-slate-900 uppercase tracking-tighter mb-2">
+          <h1 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-slate-100 uppercase tracking-tighter mb-2">
             {isRtl ? "فصول الكتاب" : "Book Chapters"}
           </h1>
-          <p className="text-emerald-600 font-black uppercase text-xs tracking-[0.3em] bg-emerald-50 px-4 py-1 rounded-full inline-block">
+          <p className="text-emerald-600 dark:text-emerald-300 font-black uppercase text-xs tracking-[0.3em] bg-emerald-50 dark:bg-emerald-900/30 px-4 py-1 rounded-full inline-block">
             {bookSlug.replace("-", " ")}
           </p>
         </div>
@@ -48,23 +48,23 @@ export default async function BookChaptersPage({
           <Link
             key={chapter.id}
             href={`/hadith/${bookSlug}/${chapter.chapterNumber}`}
-            className={`group flex items-center justify-between p-5 bg-white border border-slate-100 rounded-[24px] hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300 ${isRtl ? 'flex-row-reverse text-right' : 'text-left'}`}
+            className={`group flex items-center justify-between p-5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-[24px] hover:border-emerald-500 dark:hover:border-emerald-600/60 hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300 ${isRtl ? 'flex-row-reverse text-right' : 'text-left'}`}
           >
             <div className={`flex items-center gap-5 ${isRtl ? 'flex-row-reverse' : ''}`}>
               <div className="relative">
-                <div className="h-12 w-12 shrink-0 rounded-2xl bg-slate-50 flex items-center justify-center text-sm font-black text-slate-400 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-500">
+                <div className="h-12 w-12 shrink-0 rounded-2xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-sm font-black text-slate-400 dark:text-slate-300 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-500">
                   {chapter.chapterNumber}
                 </div>
                 {/* Decorative dot */}
-                <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity border-2 border-white"></div>
+                <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity border-2 border-white dark:border-slate-900"></div>
               </div>
 
-              <span className="font-bold text-slate-700 text-base md:text-lg leading-tight group-hover:text-slate-900 transition-colors">
+              <span className="font-bold text-slate-700 dark:text-slate-200 text-base md:text-lg leading-tight group-hover:text-slate-900 dark:group-hover:text-slate-100 transition-colors">
                 {isRtl ? chapter.chapterArabic : chapter.chapterEnglish}
               </span>
             </div>
 
-            <div className={`h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 transition-all duration-500 group-hover:bg-emerald-50 group-hover:text-emerald-500 ${isRtl ? 'rotate-180' : ''}`}>
+            <div className={`h-10 w-10 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-300 dark:text-slate-500 transition-all duration-500 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/30 group-hover:text-emerald-500 ${isRtl ? 'rotate-180' : ''}`}>
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
@@ -73,8 +73,8 @@ export default async function BookChaptersPage({
 
       {/* Empty State if no chapters */}
       {chapters.length === 0 && (
-        <div className="text-center py-20 bg-slate-50 rounded-[40px] border-2 border-dashed border-slate-200">
-          <p className="text-slate-400 font-bold">{isRtl ? "لا توجد فصول متاحة حالياً" : "No chapters available yet"}</p>
+        <div className="text-center py-20 bg-slate-50 dark:bg-slate-900 rounded-[40px] border-2 border-dashed border-slate-200 dark:border-slate-700">
+          <p className="text-slate-400 dark:text-slate-500 font-bold">{isRtl ? "لا توجد فصول متاحة حالياً" : "No chapters available yet"}</p>
         </div>
       )}
     </div>

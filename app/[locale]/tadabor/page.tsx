@@ -43,9 +43,9 @@ export default function TadaborPage() {
   }, [reflections]);
 
   return (
-    <main className="min-h-screen bg-[#FBFDFF] pb-32">
+    <main className="min-h-screen bg-slate-50 pb-32 dark:bg-slate-950">
       {/* 1. Header Section */}
-      <div className="bg-white border-b border-slate-200/50 pt-16 pb-12 shadow-sm relative z-10">
+      <div className="relative z-10 border-b border-slate-200/50 bg-white pt-16 pb-12 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
         <div className="mx-auto max-w-4xl px-6">
           <div className={`flex flex-col items-center text-center space-y-4`}>
             <div className={`flex items-center gap-2`}>
@@ -56,11 +56,11 @@ export default function TadaborPage() {
               <span className="h-1 w-8 bg-emerald-600 rounded-full"></span>
             </div>
 
-            <h1 className="text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
               {isRtl ? 'تدبر آيات الله' : 'Tadabor Feed'}
             </h1>
 
-            <p className="text-slate-500 font-medium max-w-xl mx-auto">
+            <p className="text-slate-500 dark:text-slate-300 font-medium max-w-xl mx-auto">
               {isRtl
                 ? 'تصفح تأملات وخواطر إيمانية مصورة ومسموعة لمساعدتك على فهم وتدبر القرآن الكريم.'
                 : 'Browse visual and audio reflections to help you understand and contemplate the Holy Quran.'}
@@ -71,7 +71,7 @@ export default function TadaborPage() {
               <select
                 value={suraId}
                 onChange={(e) => setSuraId(Number(e.target.value))}
-                className={`w-full appearance-none bg-slate-50 border border-slate-200 text-slate-900 font-bold py-4 px-6 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none shadow-sm cursor-pointer ${isRtl ? 'text-right' : 'text-left'}`}
+                className={`w-full appearance-none bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold py-4 px-6 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none shadow-sm cursor-pointer ${isRtl ? 'text-right' : 'text-left'}`}
               >
                 {surahsList.map(num => (
                   <option key={num} value={num}>
@@ -102,12 +102,12 @@ export default function TadaborPage() {
               return (
                 <article
                   key={item.id}
-                  className={`bg-white rounded-[32px] overflow-hidden border transition-all duration-500 shadow-lg ${
-                    isActive ? 'border-emerald-400 ring-4 ring-emerald-500/10' : 'border-slate-100 hover:border-emerald-200 hover:shadow-xl'
+                  className={`bg-white dark:bg-slate-900 rounded-[32px] overflow-hidden border transition-all duration-500 shadow-lg ${
+                    isActive ? 'border-emerald-400 ring-4 ring-emerald-500/10' : 'border-slate-100 dark:border-slate-700 hover:border-emerald-200 dark:hover:border-emerald-600/60 hover:shadow-xl'
                   }`}
                 >
                   {/* Image Section */}
-                  <div className="relative aspect-[4/3] sm:aspect-[16/9] w-full bg-slate-100 border-b border-slate-100 overflow-hidden group">
+                  <div className="relative aspect-[4/3] sm:aspect-[16/9] w-full bg-slate-100 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-700 overflow-hidden group">
                     <img
                       src={item.image_url.replace('http://', 'https://')}
                       alt="Tadabor reflection"
@@ -143,13 +143,13 @@ export default function TadaborPage() {
                   {/* Text & Metadata Section */}
                   <div className={`p-8 ${isRtl ? 'text-right' : 'text-left'}`}>
                     <div className={`flex flex-wrap items-center gap-3 mb-6 ${isRtl ? 'flex-row-reverse' : ''}`}>
-                      <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-black uppercase tracking-widest rounded-lg border border-emerald-100">
+                      <span className="px-3 py-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-black uppercase tracking-widest rounded-lg border border-emerald-100 dark:border-emerald-700/40">
                         {item.sora_name}
                       </span>
-                      <span className="px-3 py-1 bg-slate-50 text-slate-600 text-xs font-bold rounded-lg border border-slate-200">
+                      <span className="px-3 py-1 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-lg border border-slate-200 dark:border-slate-700">
                         {item.reciter_name}
                       </span>
-                      <span className="px-3 py-1 bg-slate-50 text-slate-600 text-xs font-bold rounded-lg border border-slate-200">
+                      <span className="px-3 py-1 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold rounded-lg border border-slate-200 dark:border-slate-700">
                         {item.rewaya_name}
                       </span>
                     </div>
@@ -157,7 +157,7 @@ export default function TadaborPage() {
                     {/* The Reflection Text (Always RTL because it's Arabic Tafsir text) */}
                     <p
                       dir="rtl"
-                      className="text-xl sm:text-2xl font-medium text-slate-800 leading-relaxed sm:leading-loose text-right"
+                      className="text-xl sm:text-2xl font-medium text-slate-800 dark:text-slate-200 leading-relaxed sm:leading-loose text-right"
                     >
                       {item.text}
                     </p>
@@ -167,12 +167,12 @@ export default function TadaborPage() {
             })}
           </div>
         ) : (
-          <div className="text-center py-32 bg-white rounded-[40px] border border-dashed border-slate-200">
+          <div className="text-center py-32 bg-white dark:bg-slate-900 rounded-[40px] border border-dashed border-slate-200 dark:border-slate-700">
             <span className="text-5xl block mb-6 opacity-50">🍃</span>
-            <h3 className="text-2xl font-black text-slate-800 mb-2">
+            <h3 className="text-2xl font-black text-slate-800 dark:text-slate-100 mb-2">
               {isRtl ? 'لا توجد تأملات حالياً' : 'No reflections available'}
             </h3>
-            <p className="text-slate-500 font-medium text-lg">
+            <p className="text-slate-500 dark:text-slate-300 font-medium text-lg">
               {isRtl ? 'اختر سورة أخرى من القائمة بالأعلى' : 'Please select another Surah from the list above'}
             </p>
           </div>

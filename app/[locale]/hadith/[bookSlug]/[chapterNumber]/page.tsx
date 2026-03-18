@@ -66,12 +66,12 @@ export default function HadithListPage({ params }: PageProps) {
     <div className="max-w-4xl mx-auto px-6 py-8 space-y-10" dir={isRtl ? 'rtl' : 'ltr'}>
 
       {/* HEADER STYLING - BACK TO BOOK LIST */}
-      <div className="z-40 bg-slate-50/80 backdrop-blur-md py-4 -mx-6 px-6 border-b border-slate-200/50 mb-8">
+      <div className="z-40 bg-slate-50/80 dark:bg-slate-900/70 backdrop-blur-md py-4 -mx-6 px-6 border-b border-slate-200/50 dark:border-slate-800 mb-8">
         <div className={`flex items-center justify-between gap-4 max-w-4xl mx-auto`}>
           {/* Explicit Link to the book's chapter page */}
           <Link
             href={`/hadith/${bookSlug}`}
-            className="group flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-emerald-600 hover:border-emerald-200 transition-all shadow-sm active:scale-95 shrink-0"
+            className="group flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-200 dark:hover:border-emerald-600/60 transition-all shadow-sm active:scale-95 shrink-0"
           >
             {isRtl ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
             <span className="text-[10px] font-black uppercase tracking-widest">{isRtl ? 'الفصول' : 'Chapters'}</span>
@@ -80,11 +80,11 @@ export default function HadithListPage({ params }: PageProps) {
           <div className="flex flex-col items-center overflow-hidden">
             <div className={`flex items-center gap-2 ${isRtl ? 'flex-row-reverse' : ''}`}>
               <BookOpen size={14} className="text-emerald-500 shrink-0" />
-              <h1 className="text-sm font-black text-slate-900 uppercase tracking-tighter truncate">
+              <h1 className="text-sm font-black text-slate-900 dark:text-slate-100 uppercase tracking-tighter truncate">
                 {bookSlug.replace('-', ' ')}
               </h1>
             </div>
-            <p className="text-slate-400 font-bold text-[9px] uppercase tracking-[0.2em]">
+            <p className="text-slate-400 dark:text-slate-500 font-bold text-[9px] uppercase tracking-[0.2em]">
               {isRtl ? `الفصل ${chapterNumber}` : `Chapter ${chapterNumber}`}
             </p>
           </div>
@@ -103,7 +103,7 @@ export default function HadithListPage({ params }: PageProps) {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={isRtl ? "بحث في الحديث..." : "Search Hadith..."}
-          className={`w-full py-3.5 ${isRtl ? 'pr-12 pl-4' : 'pl-12 pr-4'} bg-white border border-slate-200 rounded-2xl focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all font-bold text-sm text-slate-700 ${isRtl ? 'text-right' : 'text-left'}`}
+          className={`w-full py-3.5 ${isRtl ? 'pr-12 pl-4' : 'pl-12 pr-4'} bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all font-bold text-sm text-slate-700 dark:text-slate-200 ${isRtl ? 'text-right' : 'text-left'}`}
         />
       </form>
 
@@ -114,12 +114,12 @@ export default function HadithListPage({ params }: PageProps) {
           {hadiths.map((h) => (
             <div
               key={h.id}
-              className="group relative bg-white border border-slate-100 rounded-[32px] p-6 md:p-8 shadow-sm hover:shadow-md transition-all duration-300"
+              className="group relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-[32px] p-6 md:p-8 shadow-sm hover:shadow-md transition-all duration-300"
             >
               {/* Metadata Row */}
               <div className={`flex items-center justify-between mb-8 ${isRtl ? 'flex-row-reverse' : ''}`}>
                 <div className={`flex items-center gap-3 ${isRtl ? 'flex-row-reverse' : ''}`}>
-                  <div className="h-9 w-9 rounded-xl bg-slate-900 text-white flex items-center justify-center text-[10px] font-black">
+                  <div className="h-9 w-9 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 flex items-center justify-center text-[10px] font-black">
                     {h.hadithNumber}
                   </div>
                   <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${
@@ -131,7 +131,7 @@ export default function HadithListPage({ params }: PageProps) {
 
                 <button
                   onClick={() => copyToClipboard(isRtl ? h.hadithArabic : h.hadithEnglish, h.id)}
-                  className="h-9 w-9 rounded-xl bg-slate-50 text-slate-400 flex items-center justify-center hover:text-emerald-600 transition-all"
+                  className="h-9 w-9 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center hover:text-emerald-600 dark:hover:text-emerald-400 transition-all"
                 >
                   {copiedId === h.id ? <Check size={16} className="text-emerald-500" /> : <Copy size={16} />}
                 </button>
@@ -140,7 +140,7 @@ export default function HadithListPage({ params }: PageProps) {
               {/* Body Content */}
               {isRtl ? (
                 <div className="px-2">
-                  <p className="text-xl md:text-2xl font-bold text-slate-800 leading-[1.8] font-arabic text-right">
+                  <p className="text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-200 leading-[1.8] font-arabic text-right">
                     {h.hadithArabic}
                   </p>
                 </div>
@@ -149,7 +149,7 @@ export default function HadithListPage({ params }: PageProps) {
                   <p className="text-emerald-600 text-[10px] font-black uppercase tracking-widest border-l-2 border-emerald-500 pl-3">
                     {h.englishNarrator}
                   </p>
-                  <p className="text-slate-700 leading-relaxed font-medium text-base md:text-lg">
+                  <p className="text-slate-700 dark:text-slate-200 leading-relaxed font-medium text-base md:text-lg">
                     "{h.hadithEnglish}"
                   </p>
                 </div>
@@ -163,19 +163,19 @@ export default function HadithListPage({ params }: PageProps) {
               <button
                 disabled={page === 1}
                 onClick={() => { setPage(p => p - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className="h-10 w-10 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-400 disabled:opacity-20 transition-all shadow-sm"
+                className="h-10 w-10 flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 disabled:opacity-20 transition-all shadow-sm"
               >
                 {isRtl ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
               </button>
 
-              <div className="h-10 px-5 flex items-center justify-center rounded-xl bg-slate-900 text-white font-black text-xs">
+              <div className="h-10 px-5 flex items-center justify-center rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-black text-xs">
                 {page} / {lastPage}
               </div>
 
               <button
                 disabled={page === lastPage}
                 onClick={() => { setPage(p => p + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className="h-10 w-10 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-400 disabled:opacity-20 transition-all shadow-sm"
+                className="h-10 w-10 flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 disabled:opacity-20 transition-all shadow-sm"
               >
                 {isRtl ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
               </button>
