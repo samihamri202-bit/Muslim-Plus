@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { getReciters, Reciter } from '../../../lib/api';
 import { Link } from '../../../i18n/routing';
-
+import { Mic } from 'lucide-react';
 export default function RecitersPage() {
   const { locale } = useParams();
   const [reciters, setReciters] = useState<Reciter[]>([]);
@@ -100,16 +100,18 @@ export default function RecitersPage() {
               <Link
                 key={reciter.id}
                 href={`/reciters/${reciter.id}`}
-                className="group relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-[40px] p-8 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:shadow-[0_20px_50px_rgba(16,185,129,0.1)] hover:border-emerald-100 dark:hover:border-emerald-600/60 hover:-translate-y-2 transition-all duration-500 text-center flex flex-col items-center"
+                className="group relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-[40px] p-8 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:shadow-[0_20px_50px_rgba(16,185,129,0.1)] hover:border-emerald-100 dark:hover:border-emerald-600/60 transition-all duration-500 text-center flex flex-col items-center"
               >
                 {/* 3D Avatar Effect */}
                 <div className="relative mb-8">
                   <div className="absolute inset-0 bg-emerald-200 rounded-[32px] blur-2xl opacity-0 group-hover:opacity-40 transition-opacity duration-500" />
-                  <div className="relative h-28 w-28 rounded-[32px] bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-700 dark:to-slate-800 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-4xl font-black shadow-inner border border-white dark:border-slate-700 group-hover:from-emerald-500 group-hover:to-emerald-600 group-hover:text-white group-hover:rotate-6 transition-all duration-500">
+                  <div className="relative h-28 w-28 rounded-[32px] bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-700 dark:to-slate-800 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-4xl font-black shadow-inner border border-white dark:border-slate-700 group-hover:from-emerald-500 group-hover:to-emerald-600 group-hover:text-white transition-all duration-500">
                     {reciter.letter}
                   </div>
                   <div className="absolute -bottom-2 -right-2 h-10 w-10 bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-50 dark:border-slate-700 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                    <span className="text-lg">🎙️</span>
+                    <span className="text-lg">
+                      <Mic />
+                    </span>
                   </div>
                 </div>
 
