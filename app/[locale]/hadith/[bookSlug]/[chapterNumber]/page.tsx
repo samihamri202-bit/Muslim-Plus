@@ -5,7 +5,7 @@ import { getHadiths, Hadith } from "@/lib/api";
 import { Search, ChevronLeft, ChevronRight, Loader2, Copy, Check, ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Link } from "@/i18n/routing"; // Ensure Link is imported from your i18n config
-
+import { BOOK_MAPPING } from "../../page";
 interface PageProps {
   params: Promise<{ bookSlug: string; chapterNumber: string; locale: string }>;
 }
@@ -81,7 +81,7 @@ export default function HadithListPage({ params }: PageProps) {
             <div className={`flex items-center gap-2 ${isRtl ? 'flex-row-reverse' : ''}`}>
               <BookOpen size={14} className="text-emerald-500 shrink-0" />
               <h1 className="text-sm font-black text-slate-900 dark:text-slate-100 uppercase tracking-tighter truncate">
-                {bookSlug.replace('-', ' ')}
+                {isRtl ? BOOK_MAPPING[bookSlug].nameAr : bookSlug.replace('-', ' ')}
               </h1>
             </div>
             <p className="text-slate-400 dark:text-slate-500 font-bold text-[9px] uppercase tracking-[0.2em]">
@@ -122,10 +122,9 @@ export default function HadithListPage({ params }: PageProps) {
                   <div className="h-9 w-9 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 flex items-center justify-center text-[10px] font-black">
                     {h.hadithNumber}
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${
-                    h.status === 'Sahih' ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-600'
-                  }`}>
-                      {h.status}
+                  <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${h.status === 'Sahih' ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-600'
+                    }`}>
+                    {h.status}
                   </span>
                 </div>
 

@@ -3,7 +3,7 @@ import { Link } from "@/i18n/routing";
 import { BookOpen, User, List } from "lucide-react";
 
 // Mapping for Arabic translations since the API only returns English
-const BOOK_MAPPING: Record<string, { nameAr: string; writerAr: string }> = {
+export const BOOK_MAPPING: Record<string, { nameAr: string; writerAr: string }> = {
   "sahih-bukhari": { nameAr: "صحيح البخاري", writerAr: "الإمام البخاري" },
   "sahih-muslim": { nameAr: "صحيح مسلم", writerAr: "الإمام مسلم" },
   "al-tirmidhi": { nameAr: "جامع الترمذي", writerAr: "الإمام الترمذي" },
