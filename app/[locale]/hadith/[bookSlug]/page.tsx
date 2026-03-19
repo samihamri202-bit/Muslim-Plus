@@ -1,10 +1,11 @@
 import { getHadithChapters } from "@/lib/api";
 import { Link } from "@/i18n/routing";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { BOOK_MAPPING } from "../page";
 
 export default async function BookChaptersPage({
-                                                 params,
-                                               }: {
+  params,
+}: {
   params: Promise<{ bookSlug: string; locale: string }>;
 }) {
   const { bookSlug, locale } = await params;
@@ -34,7 +35,7 @@ export default async function BookChaptersPage({
             {isRtl ? "فصول الكتاب" : "Book Chapters"}
           </h1>
           <p className="text-emerald-600 dark:text-emerald-300 font-black uppercase text-xs tracking-[0.3em] bg-emerald-50 dark:bg-emerald-900/30 px-4 py-1 rounded-full inline-block">
-            {bookSlug.replace("-", " ")}
+            {isRtl ? BOOK_MAPPING[bookSlug].nameAr : bookSlug.replace('-', ' ')}
           </p>
         </div>
 
