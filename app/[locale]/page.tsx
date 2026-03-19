@@ -53,9 +53,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
 
           <h1 className="text-6xl md:text-8xl font-black text-slate-900 dark:text-slate-100 mb-8 tracking-tighter leading-[0.9]">
-            {t('title')} <br/>
+            {t('title')} <br />
             <span className="text-transparent bg-clip-text bg-linear-to-r from-emerald-600 to-teal-500">
-               {t('divineLight')}
+              {t('divineLight')}
             </span>
           </h1>
 
@@ -92,7 +92,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {
                 title: t('service1'),
                 desc: t('service1Desc'),
-                icon: <Mic2 size={32}/>,
+                icon: <Mic2 size={32} />,
                 href: '/reciters',
                 color: 'text-blue-600',
                 bg: 'bg-blue-50/40',
@@ -101,7 +101,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {
                 title: t('service2'),
                 desc: t('service2Desc'),
-                icon: <RadioIcon size={32}/>,
+                icon: <RadioIcon size={32} />,
                 href: '/radio',
                 color: 'text-purple-600',
                 bg: 'bg-purple-50/40',
@@ -110,7 +110,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {
                 title: isRtl ? 'السنة النبوية' : 'Prophetic Sunnah',
                 desc: isRtl ? 'تصفح كتب الأحاديث الشريفة من المصادر الموثوقة' : 'Browse authentic Hadith collections',
-                icon: <Library size={32}/>,
+                icon: <Library size={32} />,
                 href: '/hadith',
                 color: 'text-amber-600',
                 bg: 'bg-amber-50/40',
@@ -119,7 +119,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {
                 title: isRtl ? 'تلاوات مرئية' : 'Visual Recitations', // Updated Title
                 desc: isRtl ? 'مجموعة مختارة من التلاوات المصورة بجودة عالية' : 'A curated collection of cinematic Quranic recitations',
-                icon: <PlayCircle size={32}/>,
+                icon: <PlayCircle size={32} />,
                 href: '/videos',
                 color: 'text-emerald-600',
                 bg: 'bg-emerald-50/40',
