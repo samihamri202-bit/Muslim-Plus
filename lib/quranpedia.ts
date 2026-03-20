@@ -157,7 +157,7 @@ export const BISMILLAH = "بِسْمِ اللَّهِ الرَّحْمَٰنِ �
 /** Fetch all ayahs for a given surah (mushaf id=1, Hafs) */
 export async function getMushafAyahs(surahId: number): Promise<QpAyah[]> {
   const res = await fetch(`${BASE}/mushafs/1/${surahId}`, {
-    cache: "force-cache", // ← replaced : { revalidate: 86400 }
+    next: { revalidate: 86400 }, // cache 24h — Quran text never changes
   });
   if (!res.ok) throw new Error(`Failed to fetch ayahs for surah ${surahId}`);
   return res.json();
