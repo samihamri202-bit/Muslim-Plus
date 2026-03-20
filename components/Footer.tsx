@@ -11,6 +11,7 @@ const SOCIALS = [
 ];
 
 const NAV = [
+  { href: "/mushaf", en: "Mushaf", ar: "المصحف" },
   { href: "/reciters", en: "Reciters", ar: "القراء" },
   { href: "/radio", en: "Radio", ar: "الإذاعة" },
   { href: "/videos", en: "Videos", ar: "المرئيات" },

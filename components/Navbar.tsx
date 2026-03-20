@@ -25,6 +25,7 @@ export default function Navbar() {
   const closeMenu = () => setIsMenuOpen(false);
 
   const navLinks = [
+    { href: '/mushaf', label: isRtl ? 'المصحف' : 'Mushaf' },
     { href: '/reciters', label: isRtl ? 'القراء' : 'Reciters' },
     { href: '/radio', label: isRtl ? 'الإذاعة' : 'Radio' },
     { href: '/videos', label: isRtl ? 'المرئيات' : 'Videos' },

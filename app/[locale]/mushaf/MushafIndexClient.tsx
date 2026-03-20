@@ -1,0 +1,140 @@
+"use client";
+
+import { useState, useMemo } from "react";
+import { Link } from "@/i18n/routing";
+import { useLocale } from "next-intl";
+import { BookOpen, Search } from "lucide-react";
+import { SURAH_LIST } from "@/lib/quranpedia";
+
+type Surah = (typeof SURAH_LIST)[number];
+
+interface Props {
+  surahs: Surah[];
+}
+
+export default function MushafIndexClient({ surahs }: Props) {
+  const locale = useLocale();
+  const isRtl = locale === "ar";
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.toLowerCase().trim();
+    if (!q) return surahs;
+    return surahs.filter(
+      (s) =>
+        s.ar.includes(q) ||
+        s.en.toLowerCase().includes(q) ||
+        s.id.toString() === q
+    );
+  }, [query, surahs]);
+
+  const label = (en: string, ar: string) => (isRtl ? ar : en);
+
+  return (
+    <main className="min-h-screen bg-slate-50 pb-32 dark:bg-slate-950">
+      <div className="relative border-b border-slate-200/50 bg-white pt-16 pb-10 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_120%,rgba(16,185,129,0.08),transparent_70%)]" />
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="flex flex-col items-center gap-6 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-900/20">
+              <BookOpen size={28} />
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs font-black uppercase tracking-[0.25em] text-emerald-600">
+                {label("Noble Quran", "القرآن الكريم")}
+              </p>
+              <h1 className="text-5xl font-black tracking-tight text-slate-900 dark:text-slate-100 md:text-6xl">
+                {label("Mushaf Reader", "المصحف الشريف")}
+              </h1>
+              <p className="mx-auto mt-4 max-w-md text-base font-medium text-slate-500 dark:text-slate-400">
+                {label(
+                  "Read all 114 Surahs in Hafs narration with English translation",
+                  "تصفح القرآن الكريم كاملاً برواية حفص مع الترجمة"
+                )}
+              </p>
+            </div>
+
+            <div className="group relative w-full max-w-md">
+              <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 opacity-0 blur transition-opacity duration-500 group-focus-within:opacity-20" />
+              <div className="relative flex items-center">
+                <Search className="absolute start-4 h-5 w-5 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={label("Search Surah name or number…", "ابحث عن اسم السورة أو رقمها…")}
+                  className="w-full rounded-2xl border border-slate-200 bg-white py-4 ps-12 pe-6 font-medium text-slate-900 shadow-sm outline-none transition-all focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+                />
+              </div>
+            </div>
+
+            {/* Result count */}
+            {query && (
+              <p className="text-sm font-bold text-slate-400">
+                {filtered.length} {label("result(s) found", "نتيجة")}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Surah grid ── */}
+      <div className="mx-auto max-w-7xl px-6 pt-12">
+        {filtered.length > 0 ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            {filtered.map((surah) => (
+              <Link
+                key={surah.id}
+                href={`/mushaf/${surah.id}` as any}
+                className="group relative flex items-center gap-1 md:flex-col  justify-between rounded-[24px] border border-slate-100 bg-white p-5 text-center shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/10 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-600/60"
+              >
+                {/* Number badge */}
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-xs font-black text-slate-500 transition-colors group-hover:bg-emerald-500 group-hover:text-white dark:bg-slate-800 dark:text-slate-400">
+                  {surah.id}
+                </div>
+
+                {/* Arabic name */}
+                <p className="text-base font-bold leading-tight text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400"
+                  dir="rtl">
+                  {surah.ar}
+                </p>
+
+                {/* English name */}
+                <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                  {surah.en}
+                </p>
+
+                {/* Badges */}
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  <span className="rounded-md bg-slate-50 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                    {surah.ayahs} {label("ayahs", "آية")}
+                  </span>
+                  <span className={`rounded-md px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${surah.type === "Meccan"
+                    ? "bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400"
+                    : "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+                    }`}>
+                    {label(surah.type, surah.type === "Meccan" ? "مكية" : "مدنية")}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-[40px] border border-dashed border-slate-200 bg-white py-32 dark:border-slate-700 dark:bg-slate-900">
+            <span className="mb-4 text-5xl opacity-40">📖</span>
+            <p className="text-lg font-black text-slate-700 dark:text-slate-200">
+              {label("No Surahs found", "لا توجد نتائج")}
+            </p>
+            <button
+              onClick={() => setQuery("")}
+              className="mt-6 rounded-2xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
+            >
+              {label("Clear search", "مسح البحث")}
+            </button>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
