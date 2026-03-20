@@ -19,6 +19,16 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 
+export async function generateStaticParams() {
+  const locales = ["en", "ar"];
+  return SURAH_LIST.flatMap((s) =>
+    locales.map((locale) => ({
+      locale,
+      surahId: String(s.id),
+    }))
+  );
+}
+
 export default async function SurahReaderPage({ params }: Props) {
   const { locale, surahId } = await params;
   const id = parseInt(surahId, 10);
