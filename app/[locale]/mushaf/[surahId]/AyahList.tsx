@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import { QpAyah } from "@/lib/quranpedia";
+import { readMushafProgress, saveMushafProgress } from "@/lib/mushafProgress";
 import { ChevronLeft, ChevronRight, BookOpen } from "lucide-react"; // Removed Languages, Loader2
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -24,9 +25,9 @@ interface PageGroup {
 export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSurahId }: Props) {
   const isRtl = locale === "ar";
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const appLocale = useLocale();
-
-  const [currentIndex, setCurrentIndex] = useState(0);
 
   // Group ayahs by page_number, preserving document order
   const pages: PageGroup[] = useMemo(() => {
@@ -42,10 +43,44 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
   }, [ayahs]);
 
   const totalPages = pages.length;
+
+  const currentIndex = useMemo(() => {
+    const raw = searchParams.get("page");
+    const parsed = Number(raw);
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= totalPages) {
+      return parsed - 1;
+    }
+    return 0;
+  }, [searchParams, totalPages]);
+
   const currentPage = pages[currentIndex];
 
+  useEffect(() => {
+    if (searchParams.get("page")) return;
+
+    const progress = readMushafProgress();
+    if (!progress || progress.surahId !== surahId) return;
+    if (progress.pageIndex < 0 || progress.pageIndex >= totalPages) return;
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", String(progress.pageIndex + 1));
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [pathname, router, searchParams, surahId, totalPages]);
+
+  useEffect(() => {
+    if (totalPages === 0) return;
+
+    saveMushafProgress({
+      surahId,
+      pageIndex: currentIndex,
+      updatedAt: Date.now(),
+    });
+  }, [surahId, currentIndex, totalPages]);
+
   const goToPage = (index: number) => {
-    setCurrentIndex(index);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", String(index + 1));
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -53,7 +88,8 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
     if (currentIndex > 0) {
       goToPage(currentIndex - 1);
     } else if (prevSurahId) {
-      router.push(`/${appLocale}/mushaf/${prevSurahId}`);
+      saveMushafProgress({ surahId: prevSurahId, pageIndex: 0, updatedAt: Date.now() });
+      router.push(`/${appLocale}/mushaf/${prevSurahId}?page=1`);
     }
   };
 
@@ -61,7 +97,8 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
     if (currentIndex < totalPages - 1) {
       goToPage(currentIndex + 1);
     } else if (nextSurahId) {
-      router.push(`/${appLocale}/mushaf/${nextSurahId}`);
+      saveMushafProgress({ surahId: nextSurahId, pageIndex: 0, updatedAt: Date.now() });
+      router.push(`/${appLocale}/mushaf/${nextSurahId}?page=1`);
     }
   };
 
