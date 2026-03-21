@@ -1,4 +1,5 @@
 const BASE = "https://api.quranpedia.net/v1";
+const FALLBACK_BASE = "https://api.alquran.cloud/v1";
 
 
 export interface QpAyah {
@@ -10,6 +11,22 @@ export interface QpAyah {
   marker: string;
   options: string[];
   number_in_hafs: number[];
+}
+
+interface AlQuranCloudAyah {
+  number: number;
+  numberInSurah: number;
+  page: number;
+  text: string;
+}
+
+interface AlQuranCloudResponse {
+  code: number;
+  status: string;
+  data?: {
+    number: number;
+    ayahs: AlQuranCloudAyah[];
+  };
 }
 
 export interface QpTranslationBook {
@@ -154,41 +171,109 @@ export const BISMILLAH = "بِسْمِ اللَّهِ الرَّحْمَٰنِ �
 
 // ─── API functions ─────────────────────────────────────────────────────────────
 
+async function fetchJsonWithNoStoreRetry(url: string): Promise<Response> {
+  const first = await fetch(url, {
+    next: { revalidate: 86400 },
+    headers: { Accept: "application/json" },
+  });
+
+  if (first.ok) return first;
+
+  // Retry uncached to avoid being stuck behind a cached provider error response.
+  return fetch(url, {
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+  });
+}
+
 /** Fetch all ayahs for a given surah (mushaf id=1, Hafs) */
 export async function getMushafAyahs(surahId: number): Promise<QpAyah[]> {
   try {
-    const res = await fetch(`${BASE}/mushafs/1/${surahId}`, {
-      next: { revalidate: 86400 }, // cache 24h — Quran text never changes
-      headers: {
-        Accept: "application/json",
-      },
-    });
+    const res = await fetchJsonWithNoStoreRetry(`${BASE}/mushafs/1/${surahId}`);
 
-    if (!res.ok) {
+    if (res.ok) {
+      const payload: unknown = await res.json();
+
+      // Some upstreams wrap payload in { data: [...] }, while others return the array directly.
+      if (Array.isArray(payload)) {
+        return payload as QpAyah[];
+      }
+
+      if (
+        payload &&
+        typeof payload === "object" &&
+        "data" in payload &&
+        Array.isArray((payload as { data?: unknown }).data)
+      ) {
+        return (payload as { data: QpAyah[] }).data;
+      }
+
+      console.error(`[quranpedia] Unexpected response shape for surah ${surahId}`);
+    } else {
       console.error(`[quranpedia] Failed to fetch surah ${surahId}: HTTP ${res.status}`);
+    }
+  } catch (error) {
+    console.error(`[quranpedia] Network error while fetching surah ${surahId}`, error);
+  }
+
+  // Fallback provider 1: alquran.cloud (explicit Uthmani edition)
+  try {
+    const fallbackRes = await fetchJsonWithNoStoreRetry(`${FALLBACK_BASE}/surah/${surahId}/quran-uthmani`);
+
+    if (fallbackRes.ok) {
+      const fallbackPayload: AlQuranCloudResponse = await fallbackRes.json();
+      const fallbackAyahs = fallbackPayload?.data?.ayahs;
+
+      if (Array.isArray(fallbackAyahs) && fallbackAyahs.length > 0) {
+        return fallbackAyahs.map((ayah) => ({
+          id: ayah.number,
+          number: ayah.numberInSurah,
+          surah: String(surahId),
+          page_number: ayah.page,
+          text: ayah.text,
+          marker: "",
+          options: [],
+          number_in_hafs: [ayah.numberInSurah],
+        }));
+      }
+
+      console.error(`[alquran.cloud] Unexpected response shape for surah ${surahId}`);
+    } else {
+      console.error(`[alquran.cloud] Uthmani edition failed for surah ${surahId}: HTTP ${fallbackRes.status}`);
+    }
+  } catch (fallbackError) {
+    console.error(`[alquran.cloud] Network error on Uthmani fallback for surah ${surahId}`, fallbackError);
+  }
+
+  // Fallback provider 2: alquran.cloud default surah endpoint
+  try {
+    const fallbackRes = await fetchJsonWithNoStoreRetry(`${FALLBACK_BASE}/surah/${surahId}`);
+
+    if (!fallbackRes.ok) {
+      console.error(`[alquran.cloud] Default endpoint failed for surah ${surahId}: HTTP ${fallbackRes.status}`);
       return [];
     }
 
-    const payload: unknown = await res.json();
+    const fallbackPayload: AlQuranCloudResponse = await fallbackRes.json();
+    const fallbackAyahs = fallbackPayload?.data?.ayahs;
 
-    // Some upstreams wrap payload in { data: [...] }, while others return the array directly.
-    if (Array.isArray(payload)) {
-      return payload as QpAyah[];
+    if (!Array.isArray(fallbackAyahs) || fallbackAyahs.length === 0) {
+      console.error(`[alquran.cloud] Unexpected default response shape for surah ${surahId}`);
+      return [];
     }
 
-    if (
-      payload &&
-      typeof payload === "object" &&
-      "data" in payload &&
-      Array.isArray((payload as { data?: unknown }).data)
-    ) {
-      return (payload as { data: QpAyah[] }).data;
-    }
-
-    console.error(`[quranpedia] Unexpected response shape for surah ${surahId}`);
-    return [];
-  } catch (error) {
-    console.error(`[quranpedia] Network error while fetching surah ${surahId}`, error);
+    return fallbackAyahs.map((ayah) => ({
+      id: ayah.number,
+      number: ayah.numberInSurah,
+      surah: String(surahId),
+      page_number: ayah.page,
+      text: ayah.text,
+      marker: "",
+      options: [],
+      number_in_hafs: [ayah.numberInSurah],
+    }));
+  } catch (fallbackError) {
+    console.error(`[alquran.cloud] Network error on default fallback for surah ${surahId}`, fallbackError);
     return [];
   }
 }
