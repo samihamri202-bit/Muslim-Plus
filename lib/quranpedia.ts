@@ -156,11 +156,41 @@ export const BISMILLAH = "بِسْمِ اللَّهِ الرَّحْمَٰنِ �
 
 /** Fetch all ayahs for a given surah (mushaf id=1, Hafs) */
 export async function getMushafAyahs(surahId: number): Promise<QpAyah[]> {
-  const res = await fetch(`${BASE}/mushafs/1/${surahId}`, {
-    next: { revalidate: 86400 }, // cache 24h — Quran text never changes
-  });
-  if (!res.ok) throw new Error(`Failed to fetch ayahs for surah ${surahId}`);
-  return res.json();
+  try {
+    const res = await fetch(`${BASE}/mushafs/1/${surahId}`, {
+      next: { revalidate: 86400 }, // cache 24h — Quran text never changes
+      headers: {
+        Accept: "application/json",
+      },
+    });
+
+    if (!res.ok) {
+      console.error(`[quranpedia] Failed to fetch surah ${surahId}: HTTP ${res.status}`);
+      return [];
+    }
+
+    const payload: unknown = await res.json();
+
+    // Some upstreams wrap payload in { data: [...] }, while others return the array directly.
+    if (Array.isArray(payload)) {
+      return payload as QpAyah[];
+    }
+
+    if (
+      payload &&
+      typeof payload === "object" &&
+      "data" in payload &&
+      Array.isArray((payload as { data?: unknown }).data)
+    ) {
+      return (payload as { data: QpAyah[] }).data;
+    }
+
+    console.error(`[quranpedia] Unexpected response shape for surah ${surahId}`);
+    return [];
+  } catch (error) {
+    console.error(`[quranpedia] Network error while fetching surah ${surahId}`, error);
+    return [];
+  }
 }
 
 /**
