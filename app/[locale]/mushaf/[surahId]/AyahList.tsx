@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import { QpAyah } from "@/lib/quranpedia";
-import { readMushafProgress, saveMushafProgress } from "@/lib/mushafProgress";
-import { ChevronLeft, ChevronRight, BookOpen } from "lucide-react"; // Removed Languages, Loader2
+import { MushafProgress, readMushafProgress, saveMushafProgress } from "@/lib/mushafProgress";
+import { ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -28,6 +28,8 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const appLocale = useLocale();
+  const [savedMarker, setSavedMarker] = useState<MushafProgress | null>(() => readMushafProgress());
+  const [hasTouchedPage, setHasTouchedPage] = useState(false);
 
   // Group ayahs by page_number, preserving document order
   const pages: PageGroup[] = useMemo(() => {
@@ -54,6 +56,21 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
   }, [searchParams, totalPages]);
 
   const currentPage = pages[currentIndex];
+  const savedPageForCurrentSurah = savedMarker?.surahId === surahId ? savedMarker.pageIndex : null;
+  const isMarkerDirty = hasTouchedPage && savedPageForCurrentSurah !== currentIndex;
+
+
+  useEffect(() => {
+    if (!isMarkerDirty) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isMarkerDirty]);
 
   useEffect(() => {
     if (searchParams.get("page")) return;
@@ -67,20 +84,22 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }, [pathname, router, searchParams, surahId, totalPages]);
 
-  useEffect(() => {
-    if (totalPages === 0) return;
-
-    saveMushafProgress({
+  const saveCurrentMarker = () => {
+    const marker: MushafProgress = {
       surahId,
       pageIndex: currentIndex,
       updatedAt: Date.now(),
-    });
-  }, [surahId, currentIndex, totalPages]);
+    };
+    saveMushafProgress(marker);
+    setSavedMarker(marker);
+    setHasTouchedPage(false);
+  };
 
   const goToPage = (index: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", String(index + 1));
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    setHasTouchedPage(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -88,7 +107,6 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
     if (currentIndex > 0) {
       goToPage(currentIndex - 1);
     } else if (prevSurahId) {
-      saveMushafProgress({ surahId: prevSurahId, pageIndex: 0, updatedAt: Date.now() });
       router.push(`/${appLocale}/mushaf/${prevSurahId}?page=1`);
     }
   };
@@ -97,7 +115,6 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
     if (currentIndex < totalPages - 1) {
       goToPage(currentIndex + 1);
     } else if (nextSurahId) {
-      saveMushafProgress({ surahId: nextSurahId, pageIndex: 0, updatedAt: Date.now() });
       router.push(`/${appLocale}/mushaf/${nextSurahId}?page=1`);
     }
   };
@@ -148,7 +165,23 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
       </div>
 
       {/* ── Pagination ── */}
-      <div className="flex items-center justify-between gap-2" dir="ltr">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-300">
+            {isRtl
+              ? `العلامة الحالية: صفحة ${currentIndex + 1}${isMarkerDirty ? " (غير محفوظة)" : ""}`
+              : `Current marker: Page ${currentIndex + 1}${isMarkerDirty ? " (unsaved)" : ""}`}
+          </p>
+          <button
+            type="button"
+            onClick={saveCurrentMarker}
+            className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white transition-colors hover:bg-emerald-700"
+          >
+            {isRtl ? "حفظ العلامة" : "Save marker"}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-2" dir="ltr">
         {/* Prev */}
         <button
           onClick={goPrev}
@@ -222,6 +255,7 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
           </span>
           <ChevronRight size={16} className="shrink-0" />
         </button>
+      </div>
       </div>
     </div>
   );
