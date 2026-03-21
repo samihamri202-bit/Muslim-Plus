@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { getReciters, Reciter } from '../../../lib/api';
+import { normalizeArabic } from '@/lib/arabicSearch';
 import { Link } from '../../../i18n/routing';
 import { Mic } from 'lucide-react';
 export default function RecitersPage() {
@@ -25,11 +26,21 @@ export default function RecitersPage() {
     fetchData();
   }, [locale]);
 
+  const preparedReciters = useMemo(
+    () =>
+      reciters.map((r) => ({
+        ...r,
+        searchText: normalizeArabic(r.name, true),
+      })),
+    [reciters]
+  );
+
   const filteredReciters = useMemo(() => {
-    return reciters.filter((r) =>
-      r.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [searchQuery, reciters]);
+    const normalizedQuery = normalizeArabic(searchQuery, true);
+    if (!normalizedQuery) return preparedReciters;
+
+    return preparedReciters.filter((r) => r.searchText.includes(normalizedQuery));
+  }, [searchQuery, preparedReciters]);
 
   if (loading) {
     return (
@@ -96,7 +107,7 @@ export default function RecitersPage() {
         {/* 2. Reciters Grid with Animation */}
         {filteredReciters.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {filteredReciters.map((reciter, index) => (
+            {filteredReciters.map((reciter) => (
               <Link
                 key={reciter.id}
                 href={`/reciters/${reciter.id}`}
