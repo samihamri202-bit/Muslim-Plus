@@ -17,7 +17,7 @@ export default function DailyPage({ params }: PageProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const urlCategory = searchParams.get("cat"); // Get category from URL
+  const urlCategory = searchParams.get("cat");
 
   // States
   const [prayerData, setPrayerData] = useState<any>(null);
@@ -73,12 +73,10 @@ export default function DailyPage({ params }: PageProps) {
         setCategories(cats);
 
         if (cats.length > 0) {
-          // Check if the URL has a valid category, otherwise use the first one
           const initialCat = urlCategory && cats.includes(urlCategory) ? urlCategory : cats[0];
           setActiveCategory(initialCat);
           initializeCounts(cleanData[initialCat]);
 
-          // Optionally, set the default category in the URL if it wasn't there
           if (!urlCategory) {
             const params = new URLSearchParams(searchParams.toString());
             params.set("cat", cats[0]);
@@ -93,7 +91,7 @@ export default function DailyPage({ params }: PageProps) {
     };
     fetchAzkarData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Run once on mount
+  }, []);
 
   const initializeCounts = (azkarList: Zikr[]) => {
     const initialCounts: Record<number, number> = {};
@@ -110,7 +108,6 @@ export default function DailyPage({ params }: PageProps) {
     setActiveCategory(cat);
     initializeCounts(azkarData[cat]);
 
-    // Sync the new category to the URL without reloading the page
     const params = new URLSearchParams(searchParams.toString());
     params.set("cat", cat);
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
@@ -184,7 +181,7 @@ export default function DailyPage({ params }: PageProps) {
 
         {/* --- SECTION 2: AZKAR & SUPPLICATIONS --- */}
         <section>
-          <div className="flex items-center gap-3 mb-8">
+          <div className="flex items-center gap-3 mb-6 md:mb-8">
             <div className="h-10 w-10 bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-xl flex items-center justify-center">
               <HeartHandshake size={20} />
             </div>
@@ -192,15 +189,41 @@ export default function DailyPage({ params }: PageProps) {
           </div>
 
           <div className="flex flex-col md:flex-row gap-8">
-            {/* Sidebar */}
-            <div className="w-full md:w-80 shrink-0">
+
+            {/* MOBILE ONLY: Horizontal Tabs */}
+            <div className="md:hidden relative border-b border-slate-200/60 dark:border-slate-800/60 mb-2">
+              {azkarLoading ? (
+                <div className="flex gap-4 py-4 overflow-hidden">
+                  {[1,2,3].map(i => <div key={i} className="h-10 w-28 bg-slate-100 dark:bg-slate-800 animate-pulse rounded-full" />)}
+                </div>
+              ) : (
+                <div className="flex overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] gap-2 pb-4 -mx-6 px-6">
+                  {categories.map((cat) => (
+                    <button
+                      key={`mob-${cat}`}
+                      onClick={() => handleCategoryChange(cat)}
+                      className={`shrink-0 px-6 py-3 rounded-full text-sm font-bold transition-all duration-300 ${
+                        activeCategory === cat
+                          ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20 dark:bg-amber-600'
+                          : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* DESKTOP ONLY: Vertical Sidebar */}
+            <div className="hidden md:block w-80 shrink-0">
               <div className="sticky top-24 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[32px] p-4 shadow-sm">
                 <div className="flex flex-col gap-2">
                   {azkarLoading ? (
                     <div className="flex justify-center py-10"><Loader2 className="animate-spin text-amber-500" /></div>
                   ) : categories.map((cat) => (
                     <button
-                      key={cat}
+                      key={`desk-${cat}`}
                       onClick={() => handleCategoryChange(cat)}
                       className={`flex items-center justify-between px-5 py-4 rounded-2xl font-bold transition-all text-sm ${
                         activeCategory === cat
@@ -216,7 +239,7 @@ export default function DailyPage({ params }: PageProps) {
               </div>
             </div>
 
-            {/* Main Content */}
+            {/* MAIN AZKAR CONTENT */}
             <div className="flex-1 space-y-6">
               {azkarLoading ? (
                 <div className="flex justify-center py-32"><Loader2 className="animate-spin text-amber-500" size={40} /></div>
@@ -243,7 +266,7 @@ export default function DailyPage({ params }: PageProps) {
                         className={`relative overflow-hidden bg-white dark:bg-slate-900 border rounded-[32px] p-6 md:p-10 transition-all duration-300 cursor-pointer select-none ${
                           isComplete
                             ? 'border-emerald-200 dark:border-emerald-800 shadow-md shadow-emerald-500/10 opacity-60'
-                            : 'border-slate-100 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-600 hover:shadow-xl dark:hover:shadow-emerald-900/20'
+                            : 'border-slate-100 dark:border-slate-800 hover:border-amber-300 dark:hover:border-amber-700/60 hover:shadow-xl dark:hover:shadow-amber-900/10'
                         }`}
                       >
                         {/* Progress Bar Background */}
@@ -252,15 +275,15 @@ export default function DailyPage({ params }: PageProps) {
                           style={{ width: `${progress}%`, right: isRtl ? 0 : 'auto', left: isRtl ? 'auto' : 0 }}
                         />
 
-                        <div className={`flex flex-col items-center text-center mb-8`}>
-                          <p className="text-2xl md:text-3xl font-black text-slate-800 dark:text-slate-200 leading-[1.8] font-arabic">
+                        <div className="flex flex-col items-center text-center mb-8">
+                          <p className="text-2xl md:text-3xl lg:text-4xl font-black text-slate-800 dark:text-slate-200 leading-[1.8] font-arabic">
                             {cleanContent}
                           </p>
                         </div>
 
                         {zikr?.description && (
-                          <div className="bg-amber-50/50 dark:bg-amber-900/20 border border-amber-100/50 dark:border-amber-800/30 rounded-2xl p-4 mb-6 text-center">
-                            <p className="text-amber-700 dark:text-amber-400 text-xs font-bold">{zikr.description}</p>
+                          <div className="max-w-2xl mx-auto bg-amber-50/50 dark:bg-amber-900/20 border border-amber-100/50 dark:border-amber-800/30 rounded-2xl p-4 mb-8 text-center">
+                            <p className="text-amber-700 dark:text-amber-400 text-sm font-bold leading-relaxed">{zikr.description}</p>
                           </div>
                         )}
 

@@ -37,8 +37,8 @@ export default async function SurahReaderPage({ params }: Props) {
   const nextSurah = id < 114 ? SURAH_LIST[id] : null;
 
   return (
-    <main className="min-h-screen bg-slate-50 pb-32 dark:bg-slate-950">
-      <div className="sticky top-17 z-40 border-b border-slate-200/60 bg-white/90 backdrop-blur-xl dark:border-slate-800/60 dark:bg-slate-950/90">
+    <main className="min-h-screen bg-slate-50 pb-32 dark:bg-slate-950 mt-7">
+      <div className=" top-17 z-40 border-b border-slate-200/60 bg-white/90 backdrop-blur-xl dark:border-slate-800/60 dark:bg-slate-950/90">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-3">
           {/* Prev */}
           <Link
