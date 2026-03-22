@@ -75,7 +75,7 @@ export default function DailyPage({ params }: PageProps) {
         if (cats.length > 0) {
           const initialCat = urlCategory && cats.includes(urlCategory) ? urlCategory : cats[0];
           setActiveCategory(initialCat);
-          initializeCounts(cleanData[initialCat]);
+          initializeCounts(cleanData[initialCat], initialCat); // Pass category for session key
 
           if (!urlCategory) {
             const params = new URLSearchParams(searchParams.toString());
@@ -93,20 +93,31 @@ export default function DailyPage({ params }: PageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const initializeCounts = (azkarList: Zikr[]) => {
-    const initialCounts: Record<number, number> = {};
-    if (Array.isArray(azkarList)) {
-      azkarList.forEach((zikr, idx) => {
-        const num = parseInt(zikr?.count);
-        initialCounts[idx] = isNaN(num) ? 1 : num;
-      });
+  // Initialize counts from SessionStorage or fallback to raw data
+  const initializeCounts = (azkarList: Zikr[], category: string) => {
+    const sessionKey = `quranpro_azkar_${category}`;
+    const savedCounts = sessionStorage.getItem(sessionKey);
+
+    if (savedCounts) {
+      // Restore progress if it exists in the current session
+      setCounts(JSON.parse(savedCounts));
+    } else {
+      // Calculate fresh counts
+      const initialCounts: Record<number, number> = {};
+      if (Array.isArray(azkarList)) {
+        azkarList.forEach((zikr, idx) => {
+          const num = parseInt(zikr?.count);
+          initialCounts[idx] = isNaN(num) ? 1 : num;
+        });
+      }
+      setCounts(initialCounts);
+      sessionStorage.setItem(sessionKey, JSON.stringify(initialCounts));
     }
-    setCounts(initialCounts);
   };
 
   const handleCategoryChange = (cat: string) => {
     setActiveCategory(cat);
-    initializeCounts(azkarData[cat]);
+    initializeCounts(azkarData[cat], cat); // Pass category
 
     const params = new URLSearchParams(searchParams.toString());
     params.set("cat", cat);
@@ -115,7 +126,11 @@ export default function DailyPage({ params }: PageProps) {
 
   const handleTap = (index: number) => {
     if (counts[index] > 0) {
-      setCounts(prev => ({ ...prev, [index]: prev[index] - 1 }));
+      const newCounts = { ...counts, [index]: counts[index] - 1 };
+      setCounts(newCounts);
+
+      // Save progress to SessionStorage instantly
+      sessionStorage.setItem(`quranpro_azkar_${activeCategory}`, JSON.stringify(newCounts));
     }
   };
 
