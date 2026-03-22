@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 
+
 export default async function SurahReaderPage({ params }: Props) {
   const { locale, surahId } = await params;
   const id = parseInt(surahId, 10);
