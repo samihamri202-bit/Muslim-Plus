@@ -9,6 +9,12 @@ interface PageProps {
   params: Promise<{ locale: string }>;
 }
 
+// Helper to get today's date as a simple string (e.g., "2026-03-22")
+const getTodayString = () => {
+  const date = new Date();
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+};
+
 export default function DailyPage({ params }: PageProps) {
   const { locale } = use(params);
   const isRtl = locale === 'ar';
@@ -75,7 +81,7 @@ export default function DailyPage({ params }: PageProps) {
         if (cats.length > 0) {
           const initialCat = urlCategory && cats.includes(urlCategory) ? urlCategory : cats[0];
           setActiveCategory(initialCat);
-          initializeCounts(cleanData[initialCat], initialCat); // Pass category for session key
+          initializeCounts(cleanData[initialCat], initialCat);
 
           if (!urlCategory) {
             const params = new URLSearchParams(searchParams.toString());
@@ -93,16 +99,24 @@ export default function DailyPage({ params }: PageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Initialize counts from SessionStorage or fallback to raw data
+  // Initialize counts from LocalStorage (with daily reset)
   const initializeCounts = (azkarList: Zikr[], category: string) => {
-    const sessionKey = `quranpro_azkar_${category}`;
-    const savedCounts = sessionStorage.getItem(sessionKey);
+    const storageKey = `quranpro_azkar_${category}`;
+    const storedData = localStorage.getItem(storageKey);
+    const today = getTodayString();
 
-    if (savedCounts) {
-      // Restore progress if it exists in the current session
-      setCounts(JSON.parse(savedCounts));
+    let parsed = null;
+    try {
+      if (storedData) parsed = JSON.parse(storedData);
+    } catch (e) {
+      console.error("Error parsing local storage data", e);
+    }
+
+    // Check if we have data AND the date matches today
+    if (parsed && parsed.date === today && parsed.data) {
+      setCounts(parsed.data);
     } else {
-      // Calculate fresh counts
+      // Calculate fresh counts (either first time or new day)
       const initialCounts: Record<number, number> = {};
       if (Array.isArray(azkarList)) {
         azkarList.forEach((zikr, idx) => {
@@ -111,13 +125,15 @@ export default function DailyPage({ params }: PageProps) {
         });
       }
       setCounts(initialCounts);
-      sessionStorage.setItem(sessionKey, JSON.stringify(initialCounts));
+
+      // Save fresh counts with today's date
+      localStorage.setItem(storageKey, JSON.stringify({ date: today, data: initialCounts }));
     }
   };
 
   const handleCategoryChange = (cat: string) => {
     setActiveCategory(cat);
-    initializeCounts(azkarData[cat], cat); // Pass category
+    initializeCounts(azkarData[cat], cat);
 
     const params = new URLSearchParams(searchParams.toString());
     params.set("cat", cat);
@@ -129,8 +145,9 @@ export default function DailyPage({ params }: PageProps) {
       const newCounts = { ...counts, [index]: counts[index] - 1 };
       setCounts(newCounts);
 
-      // Save progress to SessionStorage instantly
-      sessionStorage.setItem(`quranpro_azkar_${activeCategory}`, JSON.stringify(newCounts));
+      // Update LocalStorage instantly with today's date
+      const today = getTodayString();
+      localStorage.setItem(`quranpro_azkar_${activeCategory}`, JSON.stringify({ date: today, data: newCounts }));
     }
   };
 
