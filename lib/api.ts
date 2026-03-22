@@ -332,3 +332,39 @@ export async function getGlobalHadiths(
     return { data: [], last_page: 1, total: 0 };
   }
 }
+
+
+export interface Zikr {
+  category: string;
+  count: string;
+  description: string;
+  reference: string;
+  content: string;
+}
+
+export async function getAzkar(): Promise<Record<string, Zikr[]>> {
+  try {
+    const res = await fetch(
+      'https://raw.githubusercontent.com/nawafalqari/azkar-api/56df51279ab6eb86dc2f6202c7de26c8948331c1/azkar.json',
+      { next: { revalidate: 86400 } }
+    );
+    if (!res.ok) throw new Error("Failed to fetch Azkar");
+    return res.json();
+  } catch (error) {
+    console.error("Azkar fetch error:", error);
+    return {};
+  }
+}
+
+export async function getPrayerTimes(lat: number, lon: number) {
+  const url = `https://islamicapi.com/api/v1/prayer-time/?lat=${lat}&lon=${lon}&method=5&school=1&api_key=cmi5hcELYf1m7kdQ52ERjfmN6p0VG480yG8DbV40l9w8gEc2`;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Failed to fetch Prayer Times");
+    return res.json();
+  } catch (error) {
+    console.error("Prayer time fetch error:", error);
+    return null;
+  }
+}
