@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, use } from "react";
+import { useState, useEffect, use, useMemo } from "react";
 import { getHadiths, Hadith } from "@/lib/api";
 import { Search, ChevronLeft, ChevronRight, Loader2, Copy, Check, ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Link } from "@/i18n/routing"; // Ensure Link is imported from your i18n config
 import { BOOK_MAPPING } from "../../page";
+import { removeTashkeel } from "@/lib/arabicSearch";
 interface PageProps {
   params: Promise<{ bookSlug: string; chapterNumber: string; locale: string }>;
 }
@@ -28,6 +29,17 @@ export default function HadithListPage({ params }: PageProps) {
 
   const isRtl = locale === 'ar';
 
+  const normalizeHadithSearch = (text: string) =>
+    removeTashkeel(text)
+      .replace(/[إأآ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+
   const updateUrl = (newPage: number, newQuery: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", newPage.toString());
@@ -36,23 +48,49 @@ export default function HadithListPage({ params }: PageProps) {
     router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const fetchContent = async () => {
+  const fetchContent = async (targetPage = page, targetQuery = searchQuery) => {
     setLoading(true);
-    const result = await getHadiths(bookSlug, chapterNumber, page, searchQuery, locale);
+    const result = await getHadiths(bookSlug, chapterNumber, targetPage, targetQuery, locale);
     setHadiths(result.data);
     setLastPage(result.last_page);
     setLoading(false);
   };
 
   useEffect(() => {
-    fetchContent();
-    updateUrl(page, searchQuery);
+    const timeoutId = window.setTimeout(() => {
+      fetchContent(page, "");
+      updateUrl(page, searchQuery);
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, [page]);
+
+  const normalizedQuery = useMemo(
+    () => normalizeHadithSearch(searchQuery),
+    [searchQuery]
+  );
+
+  const preparedHadiths = useMemo(
+    () =>
+      hadiths.map((h) => ({
+        ...h,
+        searchText: normalizeHadithSearch(
+          `${h.hadithArabic} ${h.hadithEnglish} ${h.englishNarrator}`
+        ),
+      })),
+    [hadiths]
+  );
+
+  const filteredHadiths = useMemo(() => {
+    if (!normalizedQuery) return preparedHadiths;
+    return preparedHadiths.filter((h) => h.searchText.includes(normalizedQuery));
+  }, [preparedHadiths, normalizedQuery]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setPage(1);
-    fetchContent();
+
+    fetchContent(1, "");
     updateUrl(1, searchQuery);
   };
 
@@ -111,7 +149,7 @@ export default function HadithListPage({ params }: PageProps) {
         <div className="flex justify-center py-32"><Loader2 className="animate-spin text-emerald-500" size={32} /></div>
       ) : (
         <div className="space-y-6">
-          {hadiths.map((h) => (
+          {filteredHadiths.map((h) => (
             <div
               key={h.id}
               className="group relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-[32px] p-6 md:p-8 shadow-sm hover:shadow-md transition-all duration-300"
@@ -149,7 +187,7 @@ export default function HadithListPage({ params }: PageProps) {
                     {h.englishNarrator}
                   </p>
                   <p className="text-slate-700 dark:text-slate-200 leading-relaxed font-medium text-base md:text-lg">
-                    "{h.hadithEnglish}"
+                    &quot;{h.hadithEnglish}&quot;
                   </p>
                 </div>
               )}

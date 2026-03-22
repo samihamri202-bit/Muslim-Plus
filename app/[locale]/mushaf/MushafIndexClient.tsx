@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
 import { useLocale } from "next-intl";
 import { BookOpen, Search } from "lucide-react";
 import { SURAH_LIST } from "@/lib/quranpedia";
+import { readMushafProgress } from "@/lib/mushafProgress";
 
 type Surah = (typeof SURAH_LIST)[number];
 
@@ -12,10 +13,36 @@ interface Props {
   surahs: Surah[];
 }
 
+interface MushafProgress {
+  surahId: number;
+  pageIndex: number;
+  updatedAt: number;
+}
+
 export default function MushafIndexClient({ surahs }: Props) {
   const locale = useLocale();
   const isRtl = locale === "ar";
   const [query, setQuery] = useState("");
+  const [resumeProgress, setResumeProgress] = useState<MushafProgress | null>(null);
+
+  useEffect(() => {
+    const syncProgress = () => {
+      const progress = readMushafProgress();
+      setResumeProgress(progress);
+    };
+
+    syncProgress();
+    window.addEventListener("storage", syncProgress);
+
+    return () => {
+      window.removeEventListener("storage", syncProgress);
+    };
+  }, []);
+
+  const resumeSurah = useMemo(
+    () => surahs.find((s) => s.id === resumeProgress?.surahId) ?? null,
+    [surahs, resumeProgress?.surahId]
+  );
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
@@ -79,6 +106,21 @@ export default function MushafIndexClient({ surahs }: Props) {
         </div>
       </div>
 
+      {/* ── Resume reading section ── */}
+      <div className="mx-auto max-w-7xl px-6 pt-12">
+        {resumeSurah && resumeProgress && (
+          <Link
+            href={`/mushaf/${resumeSurah.id}?page=${resumeProgress.pageIndex + 1}`}
+            className="inline-flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-black text-emerald-700 shadow-sm transition-colors hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-900/20 dark:text-emerald-300 dark:hover:bg-emerald-900/30"
+          >
+            <BookOpen size={16} />
+            {isRtl
+              ? `متابعة ${resumeSurah.ar} - صفحة ${resumeProgress.pageIndex + 1}`
+              : `Continue ${resumeSurah.en} - Page ${resumeProgress.pageIndex + 1}`}
+          </Link>
+        )}
+      </div>
+
       {/* ── Surah grid ── */}
       <div className="mx-auto max-w-7xl px-6 pt-12">
         {filtered.length > 0 ? (
@@ -86,7 +128,7 @@ export default function MushafIndexClient({ surahs }: Props) {
             {filtered.map((surah) => (
               <Link
                 key={surah.id}
-                href={`/mushaf/${surah.id}` as any}
+                href={`/mushaf/${surah.id}`}
                 className="group relative flex items-center gap-1 md:flex-col  justify-between rounded-[24px] border border-slate-100 bg-white p-5 text-center shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/10 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-600/60"
               >
                 {/* Number badge */}

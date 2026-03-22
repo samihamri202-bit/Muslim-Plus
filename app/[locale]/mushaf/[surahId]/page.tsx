@@ -32,6 +32,7 @@ export default async function SurahReaderPage({ params }: Props) {
 
   // Fetch ayahs server-side
   const ayahs = await getMushafAyahs(id);
+  const hasAyahs = ayahs.length > 0;
 
   const prevSurah = id > 1 ? SURAH_LIST[id - 2] : null;
   const nextSurah = id < 114 ? SURAH_LIST[id] : null;
@@ -76,7 +77,6 @@ export default async function SurahReaderPage({ params }: Props) {
       </div>
 
       <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6">
-
         <div className="mb-8 overflow-hidden rounded-[32px] border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="bg-gradient-to-br from-emerald-600 to-teal-600 px-8 py-10 text-center text-white">
             {/* Arabic surah name */}
@@ -113,13 +113,23 @@ export default async function SurahReaderPage({ params }: Props) {
           )}
         </div>
 
-        <AyahList
-          ayahs={ayahs}
-          surahId={id}
-          locale={locale}
-          prevSurahId={prevSurah?.id ?? null}
-          nextSurahId={nextSurah?.id ?? null}
-        />
+        {hasAyahs ? (
+          <AyahList
+            ayahs={ayahs}
+            surahId={id}
+            locale={locale}
+            prevSurahId={prevSurah?.id ?? null}
+            nextSurahId={nextSurah?.id ?? null}
+          />
+        ) : (
+          <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 text-center text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+            <p className="text-sm font-bold">
+              {isRtl
+                ? "تعذر تحميل آيات هذه السورة حاليا. حاول مرة أخرى بعد قليل."
+                : "Unable to load this surah right now. Please try again in a moment."}
+            </p>
+          </div>
+        )}
       </div>
     </main>
   );
