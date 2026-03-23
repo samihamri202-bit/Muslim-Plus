@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { useAudio } from '@/context/AudioContext';
 import { getVideoTypes, VideoCategory } from '@/lib/api';
+import { Play } from 'lucide-react';
 
 // Expanded UI Interface
 interface UIQuranVideo {
@@ -137,11 +138,10 @@ export default function VideosPage() {
           <div className={`flex items-center gap-3 overflow-x-auto pb-4 scrollbar-hide ${isRtl ? 'flex-row-reverse' : 'flex-row'}`}>
             <button
               onClick={() => setActiveTab('all')}
-              className={`whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all ${
-                activeTab === 'all'
+              className={`whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'all'
                   ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-600 dark:hover:text-emerald-300'
-              }`}
+                }`}
             >
               {isRtl ? 'الكل' : 'All Videos'}
             </button>
@@ -150,11 +150,10 @@ export default function VideosPage() {
               <button
                 key={category.id}
                 onClick={() => setActiveTab(category.id)}
-                className={`whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all ${
-                  activeTab === category.id
+                className={`whitespace-nowrap px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === category.id
                     ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/20'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-600 dark:hover:text-emerald-300'
-                }`}
+                  }`}
               >
                 {category.video_type}
               </button>
@@ -187,7 +186,9 @@ export default function VideosPage() {
 
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform group-hover:scale-100 scale-75">
                       <div className="h-14 w-14 bg-emerald-600/90 backdrop-blur-sm text-white rounded-full flex items-center justify-center shadow-2xl">
-                        <span className={`text-2xl ${isRtl ? 'mr-1' : 'ml-1'}`}>▶</span>
+                        <span className={`text-2xl ${isRtl ? 'mr-1' : 'ml-1'}`}>
+                          <Play />
+                        </span>
                       </div>
                     </div>
                   </div>
