@@ -8,8 +8,7 @@ import { MushafProgress, readMushafProgress, saveMushafProgress } from "@/lib/mu
 import { ChevronLeft, ChevronRight, BookOpen, X, Loader2, AlertCircle } from "lucide-react";
 
 // ─── Tafseer book catalogue ───────────────────────────────────────────────────
-// Source: http://api.quran-tafseer.com/tafseer/
-// Endpoint: GET http://api.quran-tafseer.com/tafseer/{id}/{surah}/{ayah}
+// Source proxied via /api/tafseer/{id}/{surah}/{ayah} to avoid mixed-content in browsers.
 
 interface TafseerBook {
   id: number;
@@ -80,10 +79,14 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
   const [error, setError] = useState<string | null>(null);
 
 
-  const [selectedId, setSelectedId] = useState<number>(() => {
-    if (typeof window === "undefined") return DEFAULT_BOOK_ID;
-    return Number(localStorage.getItem(LS_KEY) ?? DEFAULT_BOOK_ID);
-  });
+  const [selectedId, setSelectedId] = useState<number>(DEFAULT_BOOK_ID);
+
+  useEffect(() => {
+    const saved = Number(localStorage.getItem(LS_KEY) ?? DEFAULT_BOOK_ID);
+    if (Number.isInteger(saved) && ARABIC_BOOKS.some((b) => b.id === saved)) {
+      setSelectedId(saved);
+    }
+  }, []);
 
   const selectedBook = ARABIC_BOOKS.find((b) => b.id === selectedId) ?? ARABIC_BOOKS[0];
 
@@ -164,10 +167,12 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
 
     setLoading(true);
     try {
-      const res = await fetch(
-        `http://api.quran-tafseer.com/tafseer/${bookId}/${surahId}/${ayahNumber}`
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const res = await fetch(`/api/tafseer/${bookId}/${surahId}/${ayahNumber}`);
+      if (!res.ok) {
+        setError(isRtl ? "تعذّر تحميل التفسير. تحقق من اتصالك." : "Failed to load tafseer.");
+        return;
+      }
+
       const data: TafseerResponse = await res.json();
       cache.current.set(cacheKey, data.text);
       setActiveTafseer({ ayahNumber, bookId, text: data.text });
