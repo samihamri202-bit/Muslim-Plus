@@ -3,11 +3,12 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useAudio } from '../../../context/AudioContext';
 import { getRadios, Radio } from '../../../lib/api';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation'; // 1. Imported useRouter
 import { Headphones, Play, Pause } from 'lucide-react';
 
 export default function RadioPage() {
   const { locale } = useParams();
+  const router = useRouter(); // 2. Initialized router
   const { playTrack, currentTrack, isPlaying, pauseTrack, resumeTrack } = useAudio();
   const [radios, setRadios] = useState<Radio[]>([]);
   const [loading, setLoading] = useState(true);
@@ -100,19 +101,20 @@ export default function RadioPage() {
             return (
               <div
                 key={radio.id}
-                className={`group relative overflow-hidden rounded-[32px] border p-6 transition-all duration-500 
+                onClick={() => router.push(`/${locale}/radio/${radio.id}`)} // 3. Added onClick redirect here
+                className={`group cursor-pointer relative overflow-hidden rounded-[32px] border p-6 transition-all duration-500 
                   ${isThisPlaying
-                    ? 'bg-white dark:bg-slate-900 border-emerald-500 shadow-[0_20px_50px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500 scale-[1.02]'
-                    : 'bg-white dark:bg-slate-900 border-slate-200/60 dark:border-slate-700 hover:shadow-xl hover:border-emerald-200 dark:hover:border-emerald-600/60'
-                  }`}
+                  ? 'bg-white dark:bg-slate-900 border-emerald-500 shadow-[0_20px_50px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500 scale-[1.02]'
+                  : 'bg-white dark:bg-slate-900 border-slate-200/60 dark:border-slate-700 hover:shadow-xl hover:border-emerald-200 dark:hover:border-emerald-600/60'
+                }`}
               >
                 <div className="relative z-10">
                   <div className={`flex items-start justify-between mb-8 ${isRtl ? 'flex-row-reverse' : ''}`}>
                     <div className={`flex h-16 w-16 items-center justify-center rounded-2xl shadow-sm transition-all duration-700 
                       ${isThisPlaying
-                        ? 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white '
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/30 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
-                      }`}
+                      ? 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white '
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/30 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
+                    }`}
                     >
                       {isThisPlaying ? (
                         <div className="flex gap-1 items-end h-5">
@@ -142,21 +144,21 @@ export default function RadioPage() {
 
                   <div className="flex items-center gap-3">
                     <button
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation(); // 4. Prevents the click from bubbling up to the card wrapper
                         if (isThisPlaying) {
                           pauseTrack();
                         } else if (isThisTrack && !isPlaying) {
                           resumeTrack();
                         } else {
-                          // FIXED: Passing the correct 3 arguments
-                          playTrack({ name: radio.name, url: radio.url }, index, radioPlaylist);
+                          playTrack({ name: radio.name, url: radio.url, id: radio.id, }, index, radioPlaylist);
                         }
                       }}
                       className={`flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all active:scale-95 shadow-lg dark:shadow-none
                         ${isThisPlaying
-                          ? 'bg-emerald-950 dark:bg-emerald-800 text-white shadow-emerald-200 ring-2 ring-emerald-500/20'
-                          : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-100'
-                        }`}
+                        ? 'bg-emerald-950 dark:bg-emerald-800 text-white shadow-emerald-200 ring-2 ring-emerald-500/20'
+                        : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-100'
+                      }`}
                     >
                       {isThisPlaying ? (
                         <>

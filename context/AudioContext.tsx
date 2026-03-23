@@ -6,6 +6,9 @@ export interface Track {
   url: string;
   surahId?: number;
   readId?: number;
+  reciterId?: number;
+  id?: string | number;         // <-- ADD THIS
+  radioId?: string | number;
 }
 
 interface AudioContextType {

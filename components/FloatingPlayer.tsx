@@ -1,7 +1,9 @@
 "use client";
+
 import { useState } from 'react';
-import { useAudio } from '../context/AudioContext';
+import { useAudio } from '@/context/AudioContext';
 import MushafViewer from './MushafViewer';
+import { useRouter } from '@/i18n/routing';
 import {
   Play,
   Pause,
@@ -10,7 +12,8 @@ import {
   Download,
   BookOpen,
   Radio,
-  Book
+  Book,
+  ChevronRight
 } from 'lucide-react';
 
 export default function FloatingPlayer() {
@@ -20,6 +23,7 @@ export default function FloatingPlayer() {
   } = useAudio();
 
   const [showMushaf, setShowMushaf] = useState(false);
+  const router = useRouter();
 
   if (!currentTrack) return null;
 
@@ -47,84 +51,124 @@ export default function FloatingPlayer() {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(blobUrl);
-    } catch (error) {
+    } catch {
       window.open(secureUrl, '_blank');
     }
   };
 
+  // Navigate to Single Surah Page OR Specific Radio Page
+  const handleNavigate = () => {
+    if (isLiveStream) {
+      // Check for radioId (or id) on the current track to route to the specific page
+      const radioId = currentTrack.radioId || currentTrack.id;
+      if (radioId) {
+        router.push(`/radio/${radioId}`);
+      } else {
+        // Fallback to the main radios list if no ID is found in the track data
+        router.push(`/radios`);
+      }
+    } else if (currentTrack.reciterId && currentTrack.surahId) {
+      router.push(`/reciters/${currentTrack.reciterId}/${currentTrack.surahId}`);
+    }
+  };
+
+  const progressPercentage = duration > 0 ? (progress / duration) * 100 : 0;
+
+  // Determine if the track info section should look clickable
+  const isClickable = isLiveStream || (currentTrack.reciterId && currentTrack.surahId);
+
   return (
     <>
-      <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-4xl">
-        <div className="bg-slate-900/95 backdrop-blur-2xl border border-white/10 shadow-2xl rounded-[32px] p-6 text-white">
+      <div className="fixed bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 z-[100] w-[95%] sm:w-full max-w-4xl transition-all duration-500 animate-in slide-in-from-bottom-10">
 
-          {/* Progress Bar */}
-          <div className={`flex items-center gap-4 mb-4 ${isLiveStream ? 'opacity-20 pointer-events-none' : ''}`}>
-            <span className="text-[10px] font-bold text-slate-500 w-10 text-right">{formatTime(progress)}</span>
+        {/* Main Player Container */}
+        <div className="bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-2xl border border-white/10 dark:border-slate-800 shadow-2xl rounded-3xl sm:rounded-4xl overflow-hidden flex flex-col text-white">
+
+          {/* Integrated Top Progress Bar */}
+          <div className={`relative h-1.5 w-full bg-slate-800/50 group ${isLiveStream ? 'opacity-0 pointer-events-none' : ''}`}>
+            <div
+              className="absolute top-0 left-0 h-full bg-emerald-500 transition-all duration-100"
+              style={{ width: `${progressPercentage}%` }}
+            />
+            {/* Invisible native range input for interaction */}
             <input
               type="range"
               min="0"
               max={duration > 0 ? duration : (progress > 0 ? progress : 1)}
               value={progress}
               onChange={(e) => seek(Number(e.target.value))}
-              className="flex-1 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
-            <span className="text-[10px] font-bold text-slate-500 w-10">{formatTime(duration)}</span>
           </div>
 
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4 flex-1 min-w-0">
-              <div className="h-11 w-11 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-center shrink-0 shadow-lg text-emerald-500">
-                {isLiveStream ? <Radio size={22} /> : <BookOpen size={22} />}
+          <div className="px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between gap-2 sm:gap-6">
+
+            {/* 1. Track Info (Clickable for Redirection) */}
+            <div
+              onClick={handleNavigate}
+              className={`flex items-center gap-3 sm:gap-4 flex-1 min-w-0 p-2 -ml-2 rounded-2xl transition-colors ${isClickable ? 'cursor-pointer hover:bg-white/5 group' : ''}`}
+            >
+              <div className="h-12 w-12 sm:h-14 sm:w-14 bg-gradient-to-br from-emerald-500/20 to-emerald-900/40 border border-emerald-500/20 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-lg text-emerald-400">
+                {isLiveStream ? <Radio size={24} /> : <BookOpen size={24} />}
               </div>
-              <div className="truncate">
-                <p className="text-sm font-bold truncate pr-4">{currentTrack.name}</p>
-                <div className="flex items-center gap-2">
+              <div className="truncate flex-1">
+                <p className="text-sm sm:text-base font-bold truncate text-slate-100 group-hover:text-emerald-400 transition-colors">
+                  {currentTrack.name}
+                </p>
+                <div className="flex items-center gap-2 mt-0.5">
                   <span className={`h-1.5 w-1.5 rounded-full bg-emerald-500 ${isPlaying ? 'animate-pulse' : ''}`}></span>
-                  <p className="text-[9px] text-emerald-400 font-black uppercase tracking-widest">
-                    {isLiveStream ? 'Live Broadcast' : 'Playing Now'}
+                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest truncate">
+                    {isLiveStream ? 'Live Broadcast' : `${formatTime(progress)} / ${formatTime(duration)}`}
                   </p>
                 </div>
               </div>
+              {/* Show Chevron if it is clickable */}
+              {isClickable && (
+                <ChevronRight size={18} className="text-slate-500 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all hidden sm:block shrink-0" />
+              )}
             </div>
 
-            <div className="flex items-center gap-4 md:gap-8 justify-center">
-              <button onClick={prevTrack} className="text-slate-400 hover:text-white transition-colors">
+            {/* 2. Player Controls */}
+            <div className="flex items-center gap-3 sm:gap-6 justify-center shrink-0">
+              <button onClick={prevTrack} className="text-slate-400 hover:text-white transition-colors active:scale-90 hidden sm:block">
                 <SkipBack size={24} fill="currentColor" />
               </button>
 
               <button
-                onClick={() => isPlaying ? pauseTrack() : resumeTrack()}
-                className="h-12 w-12 bg-white text-slate-900 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xl"
+                onClick={(e) => { e.stopPropagation(); isPlaying ? pauseTrack() : resumeTrack(); }}
+                className="h-12 w-12 sm:h-14 sm:w-14 bg-white text-slate-900 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xl shadow-white/10"
               >
                 {isPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" className="ml-1" />}
               </button>
 
-              <button onClick={nextTrack} className="text-slate-400 hover:text-white transition-colors">
+              <button onClick={nextTrack} className="text-slate-400 hover:text-white transition-colors active:scale-90 hidden sm:block">
                 <SkipForward size={24} fill="currentColor" />
               </button>
             </div>
 
-            <div className="flex items-center justify-end flex-1 gap-2">
+            {/* 3. Extra Actions */}
+            <div className="flex items-center justify-end flex-1 gap-2 shrink-0">
               {currentTrack.readId && currentTrack.surahId && (
                 <button
-                  onClick={() => setShowMushaf(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 rounded-xl hover:bg-emerald-600 hover:text-white transition-all text-xs font-bold"
+                  onClick={(e) => { e.stopPropagation(); setShowMushaf(true); }}
+                  className="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 rounded-xl hover:bg-emerald-600 hover:text-white hover:border-emerald-500 transition-all text-xs font-bold active:scale-95"
                 >
                   <Book size={16} />
-                  <span className="hidden sm:inline">Read</span>
+                  <span className="hidden lg:inline">Mushaf</span>
                 </button>
               )}
 
               {!isLiveStream && (
                 <button
                   onClick={(e) => handleDownload(e, currentTrack.url, currentTrack.name)}
-                  className="hidden md:flex h-11 w-11 items-center justify-center bg-white/5 border border-white/10 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-white/10 transition-all"
+                  className="hidden md:flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center bg-white/5 border border-white/10 rounded-xl text-slate-400 hover:text-emerald-400 hover:bg-white/10 hover:border-emerald-500/30 transition-all active:scale-95"
                   title="Download"
                 >
-                  <Download size={20} />
+                  <Download size={18} />
                 </button>
               )}
             </div>
+
           </div>
         </div>
       </div>
