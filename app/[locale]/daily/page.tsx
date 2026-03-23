@@ -63,6 +63,7 @@ export default function DailyPage({ params }: PageProps) {
   }, [isRtl]);
 
   // 2. Prayer Countdown Logic
+  // 2. Prayer Countdown Logic
   useEffect(() => {
     if (!prayerData) return;
 
@@ -70,8 +71,8 @@ export default function DailyPage({ params }: PageProps) {
 
     const updateCountdown = () => {
       const now = new Date();
-      let upcomingId = null;
-      let upcomingDate = null;
+      let upcomingId: string | null = null;
+      let upcomingDate: Date | null = null;
 
       for (const pId of orderedPrayers) {
         const timeStr = prayerData.times[pId];
@@ -93,7 +94,7 @@ export default function DailyPage({ params }: PageProps) {
       }
 
       // If all prayers today have passed, set next prayer to Fajr tomorrow
-      if (!upcomingId) {
+      if (!upcomingDate || !upcomingId) {
         upcomingId = orderedPrayers[0];
         const timeStr = prayerData.times[upcomingId];
         let [hours, minutes] = timeStr.replace(/[^0-9:]/g, '').split(':').map(Number);
@@ -104,6 +105,9 @@ export default function DailyPage({ params }: PageProps) {
       }
 
       setNextPrayerId(upcomingId);
+
+
+      if (!upcomingDate) return;
 
       // Calculate Difference
       const diff = upcomingDate.getTime() - now.getTime();
@@ -119,7 +123,6 @@ export default function DailyPage({ params }: PageProps) {
 
     return () => clearInterval(intervalId); // Cleanup
   }, [prayerData]);
-
   // 3. Fetch Azkar
   useEffect(() => {
     const fetchAzkarData = async () => {
