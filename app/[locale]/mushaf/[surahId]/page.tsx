@@ -40,7 +40,7 @@ export default async function SurahReaderPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-slate-50 pb-32 dark:bg-slate-950 mt-7">
       <div className=" top-17 z-40 border-b border-slate-200/60 bg-white/90 backdrop-blur-xl dark:border-slate-800/60 dark:bg-slate-950/90">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
           {/* Prev */}
           <Link
             href={prevSurah ? (`/mushaf/${prevSurah.id}` as any) : ("/mushaf" as any)}
@@ -76,7 +76,7 @@ export default async function SurahReaderPage({ params }: Props) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
         <div className="mb-8 overflow-hidden rounded-[32px] border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="bg-gradient-to-br from-emerald-600 to-teal-600 px-8 py-10 text-center text-white">
             {/* Arabic surah name */}

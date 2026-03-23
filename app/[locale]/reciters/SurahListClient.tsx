@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import dynamic from 'next/dynamic';
 import { useAudio } from "@/context/AudioContext";
 import { Surah, getTadabor, TadaborItem, getTimingReads } from "@/lib/api";
+import { Play, Pause } from "lucide-react";
 
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
 
@@ -80,9 +81,9 @@ function TadaborPanel({ surahId, locale, surahName }: { surahId: number, locale:
                   >
                     <div className="h-10 w-10 rounded-full flex items-center justify-center bg-white/30 backdrop-blur-md text-white border border-white/50 shadow-lg">
                       {isGlobalAudioPlaying ? (
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" /></svg>
                       ) : (
-                        <svg className="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <svg className="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
                       )}
                     </div>
                   </button>
@@ -157,13 +158,13 @@ function TafsirPanel({ surahId, locale, surahName }: { surahId: number, locale: 
         </select>
         {audioUrl && (
           <button
-            onClick={() => isActuallyPlaying ? pauseTrack() : (isActive && !isPlaying ? resumeTrack() : playTrack({ name: `${selectedTafsirName} - ${surahName}`, url: audioUrl ,surahId: surahId }, 0, [{ name: `${selectedTafsirName} - ${surahName}`, url: audioUrl, surahId }]))}
+            onClick={() => isActuallyPlaying ? pauseTrack() : (isActive && !isPlaying ? resumeTrack() : playTrack({ name: `${selectedTafsirName} - ${surahName}`, url: audioUrl, surahId: surahId }, 0, [{ name: `${selectedTafsirName} - ${surahName}`, url: audioUrl, surahId }]))}
             className={`flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-xl font-bold shadow-sm active:scale-95 transition-all ${isActuallyPlaying ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300' : 'bg-indigo-600 text-white hover:bg-indigo-500'}`}
           >
             {isActuallyPlaying ? (
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" /></svg>
             ) : (
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
             )}
             <span>{isRtl ? 'استماع للتفسير' : 'Play Tafsir'}</span>
           </button>
@@ -263,7 +264,7 @@ export default function SurahListClient({ surahs, serverUrl, reciterName, locale
           const isOpen = expandedPanel?.id === surah.id;
 
           return (
-            <div key={surah.id} className={`bg-white dark:bg-slate-900 rounded-3xl transition-all duration-300 ${isActive ? 'border-2 border-emerald-500 shadow-lg ring-4 ring-emerald-50/50 dark:ring-emerald-900/30' : 'border border-slate-100 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-md'}`}>
+            <div key={surah.id} className={`bg-white dark:bg-slate-900 rounded-3xl transition-all duration-300 ${isActive ? 'border-2 border-emerald-500 shadow-lg ring-4 ring-emerald-50/50 dark:ring-emerald-900/30' : 'border-2 border-slate-100 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-md'}`}>
 
               {/* Main Row Content */}
               <div className="p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -280,9 +281,8 @@ export default function SurahListClient({ surahs, serverUrl, reciterName, locale
                     <h3 className="font-bold text-slate-800 dark:text-slate-100 text-lg sm:text-xl tracking-tight">
                       {surah.name}
                     </h3>
-                    <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wide transition-colors ${
-                      isActive ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300'
-                    }`}>
+                    <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wide transition-colors ${isActive ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300'
+                      }`}>
                       {surah.makkia === 1 ? (isRtl ? 'مكية' : 'Makkia') : (isRtl ? 'مدنية' : 'Madania')}
                     </span>
                   </div>
@@ -329,9 +329,9 @@ export default function SurahListClient({ surahs, serverUrl, reciterName, locale
                     className={`shrink-0 h-11 w-11 rounded-full flex items-center justify-center shadow-md transition-all active:scale-90 ${isActuallyPlaying ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200' : 'bg-emerald-500 text-white hover:bg-emerald-400'}`}
                   >
                     {isActuallyPlaying ? (
-                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+                      <Pause />
                     ) : (
-                      <svg className="w-5 h-5 ml-1 sm:ml-0 rtl:mr-1 rtl:ml-0" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                      <Play />
                     )}
                   </button>
 

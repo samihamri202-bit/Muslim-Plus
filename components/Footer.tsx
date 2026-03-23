@@ -125,7 +125,7 @@ export default function Footer() {
             © {year} QuranPro — {label("All rights reserved", "جميع الحقوق محفوظة.")}
           </p>
 
-          <div className={`flex items-center gap-4 ${isRtl ? 'flex-row-reverse' : ''}`}>
+          <div className={`flex flex-wrap items-center gap-3 ${isRtl ? 'flex-row-reverse' : ''}`}>
             <span className="hidden sm:inline-block text-[10px] font-bold tracking-widest text-slate-400 uppercase dark:text-slate-500">
               {label("Developed by", "تم التطوير بواسطة")}
             </span>
@@ -137,10 +137,24 @@ export default function Footer() {
               className={`group flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 shadow-xs transition-all duration-300 hover:border-emerald-500 hover:bg-emerald-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-600 active:scale-95 ${isRtl ? 'flex-row-reverse' : ''}`}
             >
               <span className="text-sm text-emerald-600 transition-colors group-hover:text-white dark:text-emerald-400">
-                ⚡
+                ✦
               </span>
               <span className="text-[11px] font-black tracking-wider text-slate-700 uppercase transition-colors group-hover:text-white dark:text-slate-200">
-                Mahmoud Mohamed
+                {label("Mahmoud Mohamed", "محمود محمد")}
+              </span>
+            </a>
+
+            <a
+              href="https://abdokhairy.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`group flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 shadow-xs transition-all duration-300 hover:border-emerald-500 hover:bg-emerald-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-600 active:scale-95 ${isRtl ? 'flex-row-reverse' : ''}`}
+            >
+              <span className="text-sm text-emerald-600 transition-colors group-hover:text-white dark:text-emerald-400">
+                ✦
+              </span>
+              <span className="text-[11px] font-black tracking-wider text-slate-700 uppercase transition-colors group-hover:text-white dark:text-slate-200">
+                {label("Abdulrahman", "عبدالرحمن")}
               </span>
             </a>
           </div>

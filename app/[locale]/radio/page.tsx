@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { useAudio } from '../../../context/AudioContext';
 import { getRadios, Radio } from '../../../lib/api';
 import { useParams } from 'next/navigation';
+import { Headphones, Play, Pause } from 'lucide-react';
 
 export default function RadioPage() {
   const { locale } = useParams();
@@ -101,28 +102,26 @@ export default function RadioPage() {
                 key={radio.id}
                 className={`group relative overflow-hidden rounded-[32px] border p-6 transition-all duration-500 
                   ${isThisPlaying
-                  ? 'bg-white dark:bg-slate-900 border-emerald-500 shadow-[0_20px_50px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500 scale-[1.02]'
-                  : 'bg-white dark:bg-slate-900 border-slate-200/60 dark:border-slate-700 hover:shadow-xl hover:border-emerald-200 dark:hover:border-emerald-600/60'
-                }`}
+                    ? 'bg-white dark:bg-slate-900 border-emerald-500 shadow-[0_20px_50px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500 scale-[1.02]'
+                    : 'bg-white dark:bg-slate-900 border-slate-200/60 dark:border-slate-700 hover:shadow-xl hover:border-emerald-200 dark:hover:border-emerald-600/60'
+                  }`}
               >
                 <div className="relative z-10">
                   <div className={`flex items-start justify-between mb-8 ${isRtl ? 'flex-row-reverse' : ''}`}>
                     <div className={`flex h-16 w-16 items-center justify-center rounded-2xl shadow-sm transition-all duration-700 
                       ${isThisPlaying
-                      ? 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rotate-3'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/30 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
-                    }`}
+                        ? 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white '
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-900/30 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
+                      }`}
                     >
                       {isThisPlaying ? (
                         <div className="flex gap-1 items-end h-5">
-                          <div className="w-1.5 bg-white rounded-full animate-[bounce_1s_infinite]"></div>
-                          <div className="w-1.5 bg-white rounded-full animate-[bounce_1.2s_infinite]"></div>
-                          <div className="w-1.5 bg-white rounded-full animate-[bounce_0.8s_infinite]"></div>
+                          <div className="w-1.5 h-3 bg-white rounded-full animate-[bounce_1s_infinite]"></div>
+                          <div className="w-1.5 h-4 bg-white rounded-full animate-[bounce_1.2s_infinite]"></div>
+                          <div className="w-1.5 h-2 bg-white rounded-full animate-[bounce_0.8s_infinite]"></div>
                         </div>
                       ) : (
-                        <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 19V6l12-3v13M9 19c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2zm12-3c-1.105 0-2-.895-2-2s.895-2 2-2 2 .895 2 2-.895 2-2 2z" />
-                        </svg>
+                        <Headphones />
                       )}
                     </div>
 
@@ -153,16 +152,24 @@ export default function RadioPage() {
                           playTrack({ name: radio.name, url: radio.url }, index, radioPlaylist);
                         }
                       }}
-                      className={`flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all active:scale-95 shadow-lg
+                      className={`flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all active:scale-95 shadow-lg dark:shadow-none
                         ${isThisPlaying
-                        ? 'bg-emerald-950 dark:bg-emerald-800 text-white shadow-emerald-200 ring-2 ring-emerald-500/20'
-                        : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-100'
-                      }`}
+                          ? 'bg-emerald-950 dark:bg-emerald-800 text-white shadow-emerald-200 ring-2 ring-emerald-500/20'
+                          : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-100'
+                        }`}
                     >
                       {isThisPlaying ? (
-                        <><span className="text-lg">⏸</span> {isRtl ? 'إيقاف' : 'Pause'}</>
+                        <>
+                          <span className="text-lg">
+                            <Pause />
+                          </span> {isRtl ? 'إيقاف' : 'Pause'}
+                        </>
                       ) : (
-                        <><span className="text-lg">▶</span> {isRtl ? 'استماع' : 'Listen'}</>
+                        <>
+                          <span className="text-lg">
+                            <Play />
+                          </span> {isRtl ? 'استماع' : 'Listen'}
+                        </>
                       )}
                     </button>
                   </div>
