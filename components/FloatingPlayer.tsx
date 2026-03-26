@@ -60,12 +60,12 @@ export default function FloatingPlayer() {
   const handleNavigate = () => {
     if (isLiveStream) {
       // Check for radioId (or id) on the current track to route to the specific page
-      const radioId = currentTrack.radioId || currentTrack.id;
+      const radioId = (currentTrack as any).radioId || (currentTrack as any).id;
       if (radioId) {
         router.push(`/radio/${radioId}`);
       } else {
         // Fallback to the main radios list if no ID is found in the track data
-        router.push(`/radios`);
+        router.push(`/radio`);
       }
     } else if (currentTrack.reciterId && currentTrack.surahId) {
       router.push(`/reciters/${currentTrack.reciterId}/${currentTrack.surahId}`);
@@ -79,13 +79,12 @@ export default function FloatingPlayer() {
 
   return (
     <>
-      <div className="fixed bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 z-[100] w-[95%] sm:w-full max-w-4xl transition-all duration-500 animate-in slide-in-from-bottom-10">
+      <div className="fixed bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 z-100 w-[95%] sm:w-full max-w-4xl transition-all duration-500 animate-in slide-in-from-bottom-10">
 
         {/* Main Player Container */}
         <div className="bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-2xl border border-white/10 dark:border-slate-800 shadow-2xl rounded-3xl sm:rounded-4xl overflow-hidden flex flex-col text-white">
 
-          {/* Integrated Top Progress Bar */}
-          <div className={`relative h-1.5 w-full bg-slate-800/50 group ${isLiveStream ? 'opacity-0 pointer-events-none' : ''}`}>
+          <div dir="ltr" className={`relative h-1.5 w-full bg-slate-800/50 group ${isLiveStream ? 'opacity-0 pointer-events-none' : ''}`}>
             <div
               className="absolute top-0 left-0 h-full bg-emerald-500 transition-all duration-100"
               style={{ width: `${progressPercentage}%` }}
@@ -108,7 +107,7 @@ export default function FloatingPlayer() {
               onClick={handleNavigate}
               className={`flex items-center gap-3 sm:gap-4 flex-1 min-w-0 p-2 -ml-2 rounded-2xl transition-colors ${isClickable ? 'cursor-pointer hover:bg-white/5 group' : ''}`}
             >
-              <div className="h-12 w-12 sm:h-14 sm:w-14 bg-gradient-to-br from-emerald-500/20 to-emerald-900/40 border border-emerald-500/20 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-lg text-emerald-400">
+              <div className="h-12 w-12 sm:h-14 sm:w-14 bg-linear-to-br from-emerald-500/20 to-emerald-900/40 border border-emerald-500/20 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-lg text-emerald-400">
                 {isLiveStream ? <Radio size={24} /> : <BookOpen size={24} />}
               </div>
               <div className="truncate flex-1">
