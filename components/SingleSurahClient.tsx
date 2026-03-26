@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import dynamic from 'next/dynamic';
 import { useAudio } from "@/context/AudioContext";
-import { Surah, getTadabor, TadaborItem } from "@/lib/api";
+import { Surah, getTadabor, TadaborItem, getTimingReads } from "@/lib/api";
 import { Play, Pause, Download, ChevronRight, ChevronLeft, BookOpen, HeartHandshake, Loader2, SkipBack, SkipForward, Mic2 } from "lucide-react";
 import { Link } from "@/i18n/routing";
 
@@ -25,6 +25,8 @@ export default function SingleSurahClient({ surah, surahsList, serverUrl, recite
   // Tabs: 'tadabor' | 'tafsir'
   const [activeTab, setActiveTab] = useState<'tadabor' | 'tafsir'>('tadabor');
 
+  const [timingReadId, setTimingReadId] = useState<number | null>(null);
+
   // Tadabor State
   const [tadaborItems, setTadaborItems] = useState<TadaborItem[]>([]);
   const [tadaborLoading, setTadaborLoading] = useState(true);
@@ -41,12 +43,22 @@ export default function SingleSurahClient({ surah, surahsList, serverUrl, recite
   const isActive = currentTrack?.url === audioUrl;
   const isActuallyPlaying = isActive && isPlaying;
 
+  useEffect(() => {
+    async function checkTimingSupport() {
+      const timingReads = await getTimingReads();
+      const match = timingReads.find(r => r.id === Number(reciterId));
+      if (match) setTimingReadId(match.id);
+    }
+    checkTimingSupport();
+  }, [reciterId]);
+
   const playlist = useMemo(() => surahsList.map((s) => ({
     name: `${reciterName} - ${s.name}`,
     url: `${serverUrl}${s.id.toString().padStart(3, '0')}.mp3`,
     surahId: s.id,
-    reciterId: Number(reciterId), // 🔥 ADDED: Crucial for Floating Player redirection
-  })), [surahsList, serverUrl, reciterName, reciterId]); // Added reciterId to dependency array
+    reciterId: Number(reciterId),
+    readId: timingReadId || undefined // <-- تمت الإضافة هنا!
+  })), [surahsList, serverUrl, reciterName, reciterId, timingReadId]);
 
   const currentIndex = playlist.findIndex(p => p.surahId === surah.id);
 
@@ -247,7 +259,6 @@ export default function SingleSurahClient({ surah, surahsList, serverUrl, recite
                               if (secureVideoUrl) { setPlayingVideoId(item.id); pauseTrack(); }
                               else if (secureAudioUrl) {
                                 if (isGlobalAudioPlaying) pauseTrack();
-                                // 🔥 ADDED reciterId to Tadabor track context
                                 else playTrack({ name: item.title || surah.name, url: secureAudioUrl, surahId: surah.id, reciterId: Number(reciterId) }, idx, [{ name: item.title || surah.name, url: secureAudioUrl, surahId: surah.id, reciterId: Number(reciterId) }]);
                               }
                             }}
@@ -299,7 +310,6 @@ export default function SingleSurahClient({ surah, surahsList, serverUrl, recite
                       const isTafsirActive = currentTrack?.url === tafsirAudioUrl;
                       if (isTafsirActive && isPlaying) pauseTrack();
                       else if (isTafsirActive && !isPlaying) resumeTrack();
-                      // 🔥 ADDED reciterId to Tafsir track context
                       else playTrack({ name: `Tafsir - ${surah.name}`, url: tafsirAudioUrl, surahId: surah.id, reciterId: Number(reciterId) }, 0, [{ name: `Tafsir - ${surah.name}`, url: tafsirAudioUrl, surahId: surah.id, reciterId: Number(reciterId) }]);
                     }}
                     className={`w-full flex items-center justify-center gap-3 px-8 py-5 rounded-2xl font-black text-lg shadow-lg active:scale-95 transition-all ${currentTrack?.url === tafsirAudioUrl && isPlaying ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900' : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-600/30'}`}
