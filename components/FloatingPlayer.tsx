@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAudio } from '@/context/AudioContext';
 import MushafViewer from './MushafViewer';
 import { useRouter } from '@/i18n/routing';
@@ -13,7 +13,8 @@ import {
   BookOpen,
   Radio,
   Book,
-  ChevronRight
+  ChevronRight,
+  X
 } from 'lucide-react';
 
 export default function FloatingPlayer() {
@@ -23,9 +24,16 @@ export default function FloatingPlayer() {
   } = useAudio();
 
   const [showMushaf, setShowMushaf] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
   const router = useRouter();
 
-  if (!currentTrack) return null;
+  useEffect(() => {
+    if (currentTrack) {
+      setIsDismissed(false);
+    }
+  }, [currentTrack?.url]);
+
+  if (!currentTrack || isDismissed) return null;
 
   const isTafsir = currentTrack.url.toLowerCase().includes('tafsir');
   const isLiveStream = !currentTrack.surahId && !isTafsir;
@@ -56,15 +64,12 @@ export default function FloatingPlayer() {
     }
   };
 
-  // Navigate to Single Surah Page OR Specific Radio Page
   const handleNavigate = () => {
     if (isLiveStream) {
-      // Check for radioId (or id) on the current track to route to the specific page
       const radioId = (currentTrack as any).radioId || (currentTrack as any).id;
       if (radioId) {
         router.push(`/radio/${radioId}`);
       } else {
-        // Fallback to the main radios list if no ID is found in the track data
         router.push(`/radio`);
       }
     } else if (currentTrack.reciterId && currentTrack.surahId) {
@@ -72,9 +77,13 @@ export default function FloatingPlayer() {
     }
   };
 
-  const progressPercentage = duration > 0 ? (progress / duration) * 100 : 0;
+  const handleClose = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    pauseTrack();
+    setIsDismissed(true);
+  };
 
-  // Determine if the track info section should look clickable
+  const progressPercentage = duration > 0 ? (progress / duration) * 100 : 0;
   const isClickable = isLiveStream || (currentTrack.reciterId && currentTrack.surahId);
 
   return (
@@ -84,6 +93,7 @@ export default function FloatingPlayer() {
         {/* Main Player Container */}
         <div className="bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-2xl border border-white/10 dark:border-slate-800 shadow-2xl rounded-3xl sm:rounded-4xl overflow-hidden flex flex-col text-white">
 
+          {/* Integrated Top Progress Bar */}
           <div dir="ltr" className={`relative h-1.5 w-full bg-slate-800/50 group ${isLiveStream ? 'opacity-0 pointer-events-none' : ''}`}>
             <div
               className="absolute top-0 left-0 h-full bg-emerald-500 transition-all duration-100"
@@ -166,6 +176,15 @@ export default function FloatingPlayer() {
                   <Download size={18} />
                 </button>
               )}
+
+              {/* 🔥 زر الإغلاق المُضاف */}
+              <button
+                onClick={handleClose}
+                className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center bg-white/5 border border-white/10 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/30 transition-all active:scale-95"
+                title="Close Player"
+              >
+                <X size={18} />
+              </button>
             </div>
 
           </div>
