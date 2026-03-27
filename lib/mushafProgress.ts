@@ -1,6 +1,7 @@
 export interface MushafProgress {
   surahId: number;
   pageIndex: number;
+  globalPage?: number;
   updatedAt: number;
 }
 
@@ -30,6 +31,7 @@ export function readMushafProgress(): MushafProgress | null {
     return {
       surahId: data.surahId,
       pageIndex: data.pageIndex,
+      globalPage: typeof data.globalPage === "number" ? data.globalPage : undefined,
       updatedAt: typeof data.updatedAt === "number" ? data.updatedAt : Date.now(),
     };
   } catch {

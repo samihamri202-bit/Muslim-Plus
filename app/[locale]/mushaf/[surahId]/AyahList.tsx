@@ -189,7 +189,7 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
 
   // ── Navigation ────────────────────────────────────────────────────────────
   const saveCurrentMarker = () => {
-    const marker: MushafProgress = { surahId, pageIndex: currentIndex, updatedAt: Date.now() };
+    const marker: MushafProgress = { surahId, pageIndex: currentIndex, globalPage: currentPage.pageNumber, updatedAt: Date.now() };
     saveMushafProgress(marker);
     setSavedMarker(marker);
     setHasTouchedPage(false);
