@@ -14,41 +14,35 @@ function decodeToken(token: string) {
     const decodedString = decodeURIComponent(atob(base64));
     return JSON.parse(decodedString);
   } catch (e) {
-    return null;
+    return { n: 'فاعل خير' };
   }
 }
 
-export default async function Image({ params }: { params: Promise<{ token: string }> | { token: string } }) {
-  // توافق تام مع Next.js 14 و 15
-  const resolvedParams = await params;
+export default async function Image({ params }: { params: any }) {
+  // فك الـ Params بطريقة آمنة لكل إصدارات Next.js
+  const resolvedParams = await Promise.resolve(params);
   const token = resolvedParams.token;
 
   const data = decodeToken(token);
-  const name = data?.n || 'فاعلة/فاعل خير';
+  const name = data?.n || 'فاعل خير';
 
-  // جلب الخط بأمان تام
-  let fontData = null;
-  try {
-    const fontResponse = await fetch('https://fonts.gstatic.com/s/amiri/v26/J7aRnpd8CGxCG8SykIcukA.ttf');
-    fontData = await fontResponse.arrayBuffer();
-  } catch (err) {
-    console.error("Failed to fetch font:", err);
-  }
+  // جلب الخط العربي الإجباري (بدونه ستظهر مربعات)
+  const fontUrl = 'https://fonts.gstatic.com/s/amiri/v26/J7aRnpd8CGxCG8SykIcukA.ttf';
+  const fontData = await fetch(fontUrl).then((res) => res.arrayBuffer());
 
   return new ImageResponse(
     (
       <div
         style={{
-          height: '100%',
-          width: '100%',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#020617', // لون كحلي ثابت
-          backgroundImage: 'linear-gradient(to bottom right, #064e3b, #020617)', // التدرج الخطي (الوحيد المدعوم)
+          width: '100%',
+          height: '100%',
+          backgroundColor: '#020617', // لون خلفية رئيسي كحلي
+          fontFamily: 'Amiri',
           color: 'white',
-          fontFamily: fontData ? 'Amiri' : 'sans-serif',
         }}
       >
         <div
@@ -60,18 +54,18 @@ export default async function Image({ params }: { params: Promise<{ token: strin
             border: '4px solid #10b981',
             padding: '60px 100px',
             borderRadius: '40px',
-            backgroundColor: 'rgba(0,0,0,0.4)', // Satori يفضل backgroundColor عن background
+            backgroundColor: '#064e3b', // لون خلفية البطاقة أخضر زمردي
           }}
         >
-          <span style={{ fontSize: 40, color: '#34d399', marginBottom: 30 }}>
+          <div style={{ fontSize: 40, color: '#34d399', marginBottom: 30, display: 'flex' }}>
             صدقة جارية عن روح
-          </span>
-          <span style={{ fontSize: 90, fontWeight: 'bold', textAlign: 'center', marginBottom: 40, color: '#ffffff' }}>
+          </div>
+          <div style={{ fontSize: 90, fontWeight: 'bold', marginBottom: 40, color: '#ffffff', display: 'flex' }}>
             {name}
-          </span>
-          <span style={{ fontSize: 32, color: '#94a3b8' }}>
+          </div>
+          <div style={{ fontSize: 32, color: '#94a3b8', display: 'flex' }}>
             نسألكم الدعاء وقراءة الفاتحة
-          </span>
+          </div>
         </div>
 
         <div style={{ position: 'absolute', bottom: 40, display: 'flex', fontSize: 28, fontWeight: 'bold', color: '#10b981' }}>
@@ -81,13 +75,14 @@ export default async function Image({ params }: { params: Promise<{ token: strin
     ),
     {
       ...size,
-      fonts: fontData ? [
+      fonts: [
         {
           name: 'Amiri',
           data: fontData,
           style: 'normal',
+          weight: 400,
         },
-      ] : undefined,
+      ],
     }
   );
 }
