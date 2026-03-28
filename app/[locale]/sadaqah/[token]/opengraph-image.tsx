@@ -18,17 +18,22 @@ function decodeToken(token: string) {
   }
 }
 
-const amiriFontUrl = 'https://fonts.gstatic.com/s/amiri/v26/J7aRnpd8CGxCG8SykIcukA.ttf';
-
-export default async function Image({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
+export default async function Image({ params }: { params: Promise<{ token: string }> | { token: string } }) {
+  // توافق تام مع Next.js 14 و 15
+  const resolvedParams = await params;
+  const token = resolvedParams.token;
 
   const data = decodeToken(token);
-  const name = data?.n || 'مجهول';
+  const name = data?.n || 'فاعلة/فاعل خير';
 
-  // جلب الخط العربي
-  const fontResponse = await fetch(amiriFontUrl);
-  const fontData = await fontResponse.arrayBuffer();
+  // جلب الخط بأمان تام
+  let fontData = null;
+  try {
+    const fontResponse = await fetch('https://fonts.gstatic.com/s/amiri/v26/J7aRnpd8CGxCG8SykIcukA.ttf');
+    fontData = await fontResponse.arrayBuffer();
+  } catch (err) {
+    console.error("Failed to fetch font:", err);
+  }
 
   return new ImageResponse(
     (
@@ -40,10 +45,10 @@ export default async function Image({ params }: { params: Promise<{ token: strin
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#020617',
-          backgroundImage: 'radial-gradient(circle at center, #064e3b 0%, #020617 100%)',
+          backgroundColor: '#020617', // لون كحلي ثابت
+          backgroundImage: 'linear-gradient(to bottom right, #064e3b, #020617)', // التدرج الخطي (الوحيد المدعوم)
           color: 'white',
-          fontFamily: 'Amiri',
+          fontFamily: fontData ? 'Amiri' : 'sans-serif',
         }}
       >
         <div
@@ -55,8 +60,7 @@ export default async function Image({ params }: { params: Promise<{ token: strin
             border: '4px solid #10b981',
             padding: '60px 100px',
             borderRadius: '40px',
-            background: 'rgba(0,0,0,0.4)',
-            boxShadow: '0 20px 50px rgba(16, 185, 129, 0.2)',
+            backgroundColor: 'rgba(0,0,0,0.4)', // Satori يفضل backgroundColor عن background
           }}
         >
           <span style={{ fontSize: 40, color: '#34d399', marginBottom: 30 }}>
@@ -77,13 +81,13 @@ export default async function Image({ params }: { params: Promise<{ token: strin
     ),
     {
       ...size,
-      fonts: [
+      fonts: fontData ? [
         {
           name: 'Amiri',
           data: fontData,
           style: 'normal',
         },
-      ],
+      ] : undefined,
     }
   );
 }
