@@ -142,15 +142,18 @@ export default function SadaqahClient({ token, locale, initialData }: Props) {
                 <div
                   key={index}
                   onClick={() => handleTap(index)}
-                  className="relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-8 rounded-4xl shadow-sm hover:shadow-xl hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-300 group cursor-pointer overflow-hidden active:scale-[0.98]"
+                  // 🔥 التعديل هنا: إضافة flex flex-col h-full
+                  className="relative flex flex-col h-full bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-8 rounded-4xl shadow-sm hover:shadow-xl hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-300 group cursor-pointer overflow-hidden active:scale-[0.98]"
                 >
                   <div className="absolute top-0 left-0 w-full h-full bg-emerald-50 dark:bg-emerald-900/10 opacity-0 group-active:opacity-100 transition-opacity duration-100 pointer-events-none"></div>
 
-                  <p className="text-2xl md:text-3xl text-slate-800 dark:text-slate-200 leading-[1.8] font-arabic font-bold text-center group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors relative z-10 mb-6">
-                    {duaa}
-                  </p>
+                  <div className="flex-grow flex items-center justify-center mb-6">
+                    <p className="text-2xl md:text-3xl text-slate-800 dark:text-slate-200 leading-[1.8] font-arabic font-bold text-center group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors relative z-10">
+                      {duaa}
+                    </p>
+                  </div>
 
-                  <div className="flex items-center justify-center pt-6 border-t border-slate-100/80 dark:border-slate-800 relative z-10">
+                  <div className="flex items-center justify-center pt-6 border-t border-slate-100/80 dark:border-slate-800 relative z-10 w-full mt-auto">
                     <div className={`h-10 w-16 rounded-xl flex items-center justify-center font-black text-lg transition-colors ${count > 0 ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'}`}>
                       {count}
                     </div>
