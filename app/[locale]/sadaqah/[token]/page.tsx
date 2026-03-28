@@ -33,36 +33,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ? (isRtl ? `نسألكم الدعاء وقراءة الفاتحة لروح ${name}. شارك الصفحة لتكون صدقة جارية.` : `Please make Duaa for ${name}. Share this page as a continuous charity.`)
     : (isRtl ? 'صفحة صدقة جارية ودعاء للمتوفي' : 'Sadaqah Jariyah and Duaa page');
 
-  // 🔥 تأمين الرابط: إذا كان VERCEL_URL غير موجود، استخدم الدومين الثابت مباشرة
-  const vercelUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '';
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || vercelUrl || 'https://quran-pro-v-1.vercel.app';
-
-  const ogImageUrl = `${baseUrl}/api/og/sadaqah?token=${token}`;
-
+  // لن نكتب og:image هنا أبداً! Next.js سيقرأ ملف opengraph-image.tsx ويضيفه تلقائياً.
   return {
     title,
     description,
-    // 🔥 إضافة metadataBase تجبر Next.js على تصحيح الروابط وقبولها
-    metadataBase: new URL(baseUrl),
     openGraph: {
       title,
       description,
       siteName: 'QuranPro',
       type: 'website',
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: title,
-        }
-      ]
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [ogImageUrl],
     }
   };
 }
