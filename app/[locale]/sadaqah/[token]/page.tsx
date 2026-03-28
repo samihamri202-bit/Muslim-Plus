@@ -37,6 +37,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ? (isRtl ? `نسألكم الدعاء وقراءة الفاتحة لروح ${name}. شارك الصفحة لتكون صدقة جارية.` : `Please make Duaa for ${name}. Share this page as a continuous charity.`)
     : (isRtl ? 'صفحة صدقة جارية ودعاء للمتوفي' : 'Sadaqah Jariyah and Duaa page');
 
+  // 🔥 رابط الصورة الديناميكية الذي يقوم برسم البطاقة واسم المتوفي
+  const ogImageUrl = `/api/og/sadaqah?token=${token}`;
+
   return {
     title,
     description,
@@ -45,16 +48,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       siteName: 'QuranPro',
       type: 'website',
+      images: [
+        {
+          url: ogImageUrl, // إخبار منصات التواصل (واتساب، فيسبوك) بمكان الصورة
+          width: 1200,
+          height: 630,
+          alt: title,
+        }
+      ]
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: [ogImageUrl], // لتويتر / X
     }
   };
 }
 
-// صفحة السيرفر التي تقوم بتمرير البيانات إلى صفحة العميل
+// صفحة السيرفر التي تقوم بتمرير البيانات إلى صفحة العميل التفاعلية
 export default async function SadaqahSharedPage({ params }: PageProps) {
   const { locale, token } = await params;
   const data = decodeToken(token);
