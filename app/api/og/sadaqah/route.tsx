@@ -16,10 +16,8 @@ function decodeToken(token: string) {
   }
 }
 
-// 🔥 جلب خط عربي (Amiri) لضمان ظهور النصوص بشكل سليم
-const arabicFont = fetch(
-  new URL('https://fonts.gstatic.com/s/amiri/v26/J7aRnpd8CGxCG8SykIcukA.ttf', import.meta.url)
-).then((res) => res.arrayBuffer());
+// 🔥 جلب الخط بطريقة آمنة جداً (Absolute Fetch) بدون أخطاء Vercel
+const amiriFontUrl = 'https://fonts.gstatic.com/s/amiri/v26/J7aRnpd8CGxCG8SykIcukA.ttf';
 
 export async function GET(request: NextRequest) {
   try {
@@ -30,7 +28,10 @@ export async function GET(request: NextRequest) {
 
     const data = decodeToken(token);
     const name = data?.n || 'مجهول';
-    const fontData = await arabicFont; // انتظار تحميل الخط
+
+    // جلب الخط هنا لضمان عمله وقت الطلب
+    const fontResponse = await fetch(amiriFontUrl);
+    const fontData = await fontResponse.arrayBuffer();
 
     return new ImageResponse(
       (
@@ -45,10 +46,9 @@ export async function GET(request: NextRequest) {
             backgroundColor: '#020617',
             backgroundImage: 'radial-gradient(circle at center, #064e3b 0%, #020617 100%)',
             color: 'white',
-            fontFamily: 'Amiri', // استخدام الخط العربي
+            fontFamily: 'Amiri', // استخدام الخط
           }}
         >
-          {/* الإطار الداخلي للبطاقة */}
           <div
             style={{
               display: 'flex',
@@ -91,6 +91,7 @@ export async function GET(request: NextRequest) {
       }
     );
   } catch (e: any) {
+    console.error(e);
     return new Response(`Failed to generate image`, { status: 500 });
   }
 }
