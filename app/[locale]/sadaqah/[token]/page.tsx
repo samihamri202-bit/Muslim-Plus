@@ -159,7 +159,7 @@ export default function SadaqahSharedPage() {
         <div className="space-y-6">
           <div className="text-center mb-10">
             <h2 className="text-2xl font-black text-slate-900 dark:text-slate-100">
-              {isRtl ? 'أدعية للمتوفي (اضغط للحساب)' : 'Prayers (Tap to count)'}
+              {isRtl ? 'أدعية للمتوفي' : 'Prayers'}
             </h2>
             <div className="h-1 w-12 bg-emerald-500 mx-auto mt-4 rounded-full"></div>
           </div>
