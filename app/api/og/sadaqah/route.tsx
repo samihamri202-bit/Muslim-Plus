@@ -1,9 +1,8 @@
 import { ImageResponse } from 'next/og';
 import { NextRequest } from 'next/server';
 
-export const runtime = 'edge'; // استخدام بيئة Edge لسرعة التوليد
+export const runtime = 'edge';
 
-// نفس دالة فك التشفير الخاصة بنا
 function decodeToken(token: string) {
   try {
     let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
@@ -17,6 +16,11 @@ function decodeToken(token: string) {
   }
 }
 
+// 🔥 جلب خط عربي (Amiri) لضمان ظهور النصوص بشكل سليم
+const arabicFont = fetch(
+  new URL('https://fonts.gstatic.com/s/amiri/v26/J7aRnpd8CGxCG8SykIcukA.ttf', import.meta.url)
+).then((res) => res.arrayBuffer());
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -26,6 +30,7 @@ export async function GET(request: NextRequest) {
 
     const data = decodeToken(token);
     const name = data?.n || 'مجهول';
+    const fontData = await arabicFont; // انتظار تحميل الخط
 
     return new ImageResponse(
       (
@@ -37,9 +42,10 @@ export async function GET(request: NextRequest) {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: '#020617', // لون خلفية كحلي داكن جداً (slate-950)
-            backgroundImage: 'radial-gradient(circle at center, #064e3b 0%, #020617 100%)', // تدرج زمردي (emerald)
+            backgroundColor: '#020617',
+            backgroundImage: 'radial-gradient(circle at center, #064e3b 0%, #020617 100%)',
             color: 'white',
+            fontFamily: 'Amiri', // استخدام الخط العربي
           }}
         >
           {/* الإطار الداخلي للبطاقة */}
@@ -49,7 +55,7 @@ export async function GET(request: NextRequest) {
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              border: '4px solid #10b981', // إطار بلون الزمرد
+              border: '4px solid #10b981',
               padding: '60px 100px',
               borderRadius: '40px',
               background: 'rgba(0,0,0,0.4)',
@@ -67,7 +73,6 @@ export async function GET(request: NextRequest) {
             </span>
           </div>
 
-          {/* شعار التطبيق في الأسفل */}
           <div style={{ position: 'absolute', bottom: 40, display: 'flex', fontSize: 28, fontWeight: 'bold', color: '#10b981' }}>
             QuranPro App
           </div>
@@ -76,6 +81,13 @@ export async function GET(request: NextRequest) {
       {
         width: 1200,
         height: 630,
+        fonts: [
+          {
+            name: 'Amiri',
+            data: fontData,
+            style: 'normal',
+          },
+        ],
       }
     );
   } catch (e: any) {
