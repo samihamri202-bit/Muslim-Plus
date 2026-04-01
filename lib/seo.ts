@@ -18,13 +18,26 @@ export const HADITH_BOOK_SLUGS = [
 
 const FALLBACK_SITE_URL = 'https://quran-pro-v-1.vercel.app';
 
+function normalizeSiteUrl(value: string) {
+  const trimmed = value.trim().replace(/\/$/, '');
+  if (!trimmed) return '';
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+  return `https://${trimmed}`;
+}
+
 export function getSiteUrl() {
-  const candidate = process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_URL;
+  // Explicit env vars always win.
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL;
+  if (explicit) return normalizeSiteUrl(explicit);
 
-  if (!candidate) return FALLBACK_SITE_URL;
-  if (candidate.startsWith('http://') || candidate.startsWith('https://')) return candidate.replace(/\/$/, '');
+  // In preview builds, prefer the production project domain over preview URL.
+  const productionVercelDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (productionVercelDomain) return normalizeSiteUrl(productionVercelDomain);
 
-  return `https://${candidate.replace(/\/$/, '')}`;
+  const deploymentUrl = process.env.VERCEL_URL;
+  if (deploymentUrl) return normalizeSiteUrl(deploymentUrl);
+
+  return FALLBACK_SITE_URL;
 }
 
 export function toAbsoluteUrl(pathname: string) {
