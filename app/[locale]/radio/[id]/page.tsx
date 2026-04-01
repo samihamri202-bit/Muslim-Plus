@@ -65,7 +65,11 @@ export default function SingleRadioPage() {
       resumeTrack();
     } else {
       // Create a single-item playlist for this specific view
-      playTrack({ name: radio.name, url: radio.url , id: radio.id,}, 0, [{ name: radio.name, url: radio.url }]);
+      playTrack(
+        { name: radio.name, url: radio.url, id: radio.id, radioId: radio.id },
+        0,
+        [{ name: radio.name, url: radio.url, id: radio.id, radioId: radio.id }]
+      );
     }
   };
 

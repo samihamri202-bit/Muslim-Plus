@@ -37,6 +37,8 @@ export default function RadioPage() {
   // FIX: Create a proper playlist for the AudioContext
   const radioPlaylist = useMemo(() => {
     return filteredRadios.map(r => ({
+      id: r.id,
+      radioId: r.id,
       name: r.name,
       url: r.url
     }));
@@ -151,7 +153,7 @@ export default function RadioPage() {
                         } else if (isThisTrack && !isPlaying) {
                           resumeTrack();
                         } else {
-                          playTrack({ name: radio.name, url: radio.url, id: radio.id, }, index, radioPlaylist);
+                          playTrack({ name: radio.name, url: radio.url, id: radio.id, radioId: radio.id }, index, radioPlaylist);
                         }
                       }}
                       className={`flex-1 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 transition-all active:scale-95 shadow-lg dark:shadow-none

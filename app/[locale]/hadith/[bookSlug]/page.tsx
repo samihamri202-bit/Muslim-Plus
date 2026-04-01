@@ -1,7 +1,31 @@
 import { getHadithChapters } from "@/lib/api";
 import { Link } from "@/i18n/routing";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
-import { BOOK_MAPPING } from "../page";
+import type { Metadata } from 'next';
+import { createLocalizedMetadata, localeTitle } from '@/lib/seo';
+import { HADITH_BOOK_ENGLISH_NAMES, HADITH_BOOK_MAPPING } from '@/lib/hadithBooks';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ bookSlug: string; locale: string }>;
+}): Promise<Metadata> {
+  const { bookSlug, locale } = await params;
+  const englishName = HADITH_BOOK_ENGLISH_NAMES[bookSlug] || bookSlug.replace(/-/g, ' ');
+  const arabicName = HADITH_BOOK_MAPPING[bookSlug]?.nameAr || englishName;
+
+  return createLocalizedMetadata({
+    locale,
+    pathname: `/hadith/${bookSlug}`,
+    title: localeTitle(locale, arabicName, `${englishName} | Hadith`),
+    description: localeTitle(
+      locale,
+      `استعرض فصول ${arabicName} وتصفح الأبواب المرتبطة به بسهولة.`,
+      `Browse the chapters of ${englishName} and explore the hadith collection.`
+    ),
+    keywords: ['hadith chapters', englishName, arabicName],
+  });
+}
 
 export default async function BookChaptersPage({
   params,
@@ -35,7 +59,7 @@ export default async function BookChaptersPage({
             {isRtl ? "فصول الكتاب" : "Book Chapters"}
           </h1>
           <p className="text-emerald-600 dark:text-emerald-300 font-black uppercase text-xs tracking-[0.3em] bg-emerald-50 dark:bg-emerald-900/30 px-4 py-1 rounded-full inline-block">
-            {isRtl ? BOOK_MAPPING[bookSlug].nameAr : bookSlug.replace('-', ' ')}
+            {isRtl ? (HADITH_BOOK_MAPPING[bookSlug]?.nameAr || bookSlug.replace('-', ' ')) : bookSlug.replace('-', ' ')}
           </p>
         </div>
 

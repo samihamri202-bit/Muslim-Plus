@@ -220,6 +220,27 @@ export async function getAyatTiming(surahId: number, readId: number): Promise<Ay
 
 const HADITH_API_KEY = "$2y$10$zBuvAffB1suCzrtISwbBm6wCQcB32sffTYAuOJK88Nl4qjwC";
 const HADITH_BASE_URL = "https://hadithapi.com/api";
+const HADITH_TIMEOUT_MS = 10000;
+
+async function fetchHadithJson<T>(url: string): Promise<T | null> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), HADITH_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      next: { revalidate: 21600 },
+    });
+
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch (error) {
+    console.error("Hadith API fetch error:", error);
+    return null;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
 export interface HadithBook {
   id: number;
@@ -257,15 +278,19 @@ export interface Hadith {
 }
 
 export async function getHadithBooks(): Promise<HadithBook[]> {
-  const res = await fetch(`${HADITH_BASE_URL}/books?apiKey=${HADITH_API_KEY}`);
-  const data = await res.json();
-  return data.books || [];
+  const data = await fetchHadithJson<{ books?: HadithBook[] }>(
+    `${HADITH_BASE_URL}/books?apiKey=${HADITH_API_KEY}`
+  );
+
+  return data?.books || [];
 }
 
 export async function getHadithChapters(bookSlug: string): Promise<HadithChapter[]> {
-  const res = await fetch(`${HADITH_BASE_URL}/${bookSlug}/chapters?apiKey=${HADITH_API_KEY}`);
-  const data = await res.json();
-  return data.chapters || [];
+  const data = await fetchHadithJson<{ chapters?: HadithChapter[] }>(
+    `${HADITH_BASE_URL}/${bookSlug}/chapters?apiKey=${HADITH_API_KEY}`
+  );
+
+  return data?.chapters || [];
 }
 
 // Add these to your existing api.ts
@@ -296,7 +321,7 @@ export async function getHadiths(
       data: data.hadiths?.data || [],
       last_page: data.hadiths?.last_page || 1
     };
-  } catch (error) {
+  } catch {
     return { data: [], last_page: 1 };
   }
 }
@@ -328,7 +353,7 @@ export async function getGlobalHadiths(
       last_page: data.hadiths?.last_page || 1,
       total: data.hadiths?.total || 0
     };
-  } catch (error) {
+  } catch {
     return { data: [], last_page: 1, total: 0 };
   }
 }

@@ -3,20 +3,29 @@ import { getMushafAyahs, SURAH_LIST, BISMILLAH } from "@/lib/quranpedia";
 import { Link } from "@/i18n/routing";
 import AyahList from "./AyahList";
 import { ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
+import type { Metadata } from 'next';
+import { createLocalizedMetadata, localeTitle } from '@/lib/seo';
 
 interface Props {
   params: Promise<{ locale: string; surahId: string }>;
 }
 
-export async function generateMetadata({ params }: Props) {
-  const { surahId } = await params;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, surahId } = await params;
   const id = parseInt(surahId, 10);
   const surah = SURAH_LIST.find((s) => s.id === id);
   if (!surah) return {};
-  return {
-    title: `${surah.en} — Mushaf | QuranPro`,
-    description: `Read Surah ${surah.en} (${surah.ar}) with full Arabic text and English translation.`,
-  };
+  return createLocalizedMetadata({
+    locale,
+    pathname: `/mushaf/${id}`,
+    title: localeTitle(locale, `سورة ${surah.ar}`, `${surah.en} — Mushaf | QuranPro`),
+    description: localeTitle(
+      locale,
+      `اقرأ سورة ${surah.ar} كاملة مع النص القرآني والآيات المرتبة.`,
+      `Read Surah ${surah.en} (${surah.ar}) with the full Arabic text and translation.`
+    ),
+    keywords: ['quran surah', surah.en, surah.ar],
+  });
 }
 
 

@@ -1,6 +1,7 @@
 import { Link } from '@/i18n/routing';
 import { getReciters, getRadios, getHadithBooks } from '@/lib/api';
 import { getTranslations } from 'next-intl/server';
+import type { Metadata } from 'next';
 import {
   Mic2,
   Radio as RadioIcon,
@@ -12,6 +13,7 @@ import {
   HeartHandshake,
   Clock
 } from 'lucide-react';
+import { createLocalizedMetadata, localeTitle } from '@/lib/seo';
 
 // Mapping for Arabic translations for Hadith Books
 const HADITH_BOOK_MAPPING: Record<string, string> = {
@@ -353,4 +355,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </div>
     </main>
   );
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations('Index');
+
+  return createLocalizedMetadata({
+    locale,
+    pathname: '',
+    title: localeTitle(locale, 'القرآن الكريم - QuranPro', 'QuranPro - Quran Explorer'),
+    description: t('description'),
+    keywords: ['quran', 'mushaf', 'hadith', 'reciters', 'radio', 'videos'],
+  });
 }

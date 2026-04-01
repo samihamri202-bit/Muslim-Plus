@@ -1,19 +1,26 @@
 import { getHadithBooks } from "@/lib/api";
 import { Link } from "@/i18n/routing";
 import { BookOpen, User, List } from "lucide-react";
+import type { Metadata } from 'next';
+import { createLocalizedMetadata, localeTitle } from '@/lib/seo';
+import { HADITH_BOOK_MAPPING } from '@/lib/hadithBooks';
 
-// Mapping for Arabic translations since the API only returns English
-export const BOOK_MAPPING: Record<string, { nameAr: string; writerAr: string }> = {
-  "sahih-bukhari": { nameAr: "صحيح البخاري", writerAr: "الإمام البخاري" },
-  "sahih-muslim": { nameAr: "صحيح مسلم", writerAr: "الإمام مسلم" },
-  "al-tirmidhi": { nameAr: "جامع الترمذي", writerAr: "الإمام الترمذي" },
-  "abu-dawood": { nameAr: "سنن أبي داود", writerAr: "الإمام أبو داود" },
-  "ibn-e-majah": { nameAr: "سنن ابن ماجه", writerAr: "الإمام ابن ماجه" },
-  "sunan-nasai": { nameAr: "سنن النسائي", writerAr: "الإمام النسائي" },
-  "mishkat": { nameAr: "مشكاة المصابيح", writerAr: "الخطيب التبريزي" },
-  "musnad-ahmad": { nameAr: "مسند أحمد", writerAr: "الإمام أحمد بن حنبل" },
-  "al-silsila-sahiha": { nameAr: "السلسلة الصحيحة", writerAr: "العلامة الألباني" },
-};
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+
+  return createLocalizedMetadata({
+    locale,
+    pathname: '/hadith',
+    title: localeTitle(locale, 'كتب الحديث الشريف', 'Hadith Collections'),
+    description: localeTitle(
+      locale,
+      'تصفح كتب الحديث الشريف الموثوقة مع واجهة سهلة للقراءة والانتقال بين الكتب والأبواب.',
+      'Browse authentic hadith collections with a clean interface for reading books and chapters.'
+    ),
+    keywords: ['hadith', 'sahih bukhari', 'sahih muslim', 'كتب الحديث'],
+  });
+}
 
 export default async function HadithPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -36,7 +43,7 @@ export default async function HadithPage({ params }: { params: Promise<{ locale:
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {books.map((book) => {
           // Get translated names or fallback to API data
-          const translation = BOOK_MAPPING[book.bookSlug];
+          const translation = HADITH_BOOK_MAPPING[book.bookSlug];
           const displayName = isRtl && translation ? translation.nameAr : book.bookName;
           const displayWriter = isRtl && translation ? translation.writerAr : book.writerName;
 

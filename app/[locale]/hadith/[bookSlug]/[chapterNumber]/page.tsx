@@ -5,7 +5,7 @@ import { getHadiths, Hadith } from "@/lib/api";
 import { Search, ChevronLeft, ChevronRight, Loader2, Copy, Check, ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Link } from "@/i18n/routing"; // Ensure Link is imported from your i18n config
-import { BOOK_MAPPING } from "../../page";
+import { HADITH_BOOK_MAPPING } from '@/lib/hadithBooks';
 import { removeTashkeel } from "@/lib/arabicSearch";
 interface PageProps {
   params: Promise<{ bookSlug: string; chapterNumber: string; locale: string }>;
@@ -119,7 +119,7 @@ export default function HadithListPage({ params }: PageProps) {
             <div className={`flex items-center gap-2 ${isRtl ? 'flex-row-reverse' : ''}`}>
               <BookOpen size={14} className="text-emerald-500 shrink-0" />
               <h1 className="text-sm font-black text-slate-900 dark:text-slate-100 uppercase tracking-tighter truncate">
-                {isRtl ? BOOK_MAPPING[bookSlug].nameAr : bookSlug.replace('-', ' ')}
+                {isRtl ? (HADITH_BOOK_MAPPING[bookSlug]?.nameAr || bookSlug.replace('-', ' ')) : bookSlug.replace('-', ' ')}
               </h1>
             </div>
             <p className="text-slate-400 dark:text-slate-500 font-bold text-[9px] uppercase tracking-[0.2em]">

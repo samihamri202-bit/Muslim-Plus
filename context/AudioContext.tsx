@@ -1,5 +1,5 @@
 "use client";
-import React, { createContext, useContext, useState, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 export interface Track {
   name: string;
@@ -22,6 +22,7 @@ interface AudioContextType {
   nextTrack: () => void;
   prevTrack: () => void;
   seek: (time: number) => void;
+  stopTrack: () => void;
 }
 
 const AudioContext = createContext<AudioContextType | undefined>(undefined);
@@ -34,11 +35,33 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
   const [duration, setDuration] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  const resetAudioElement = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+  };
+
+  const stopTrack = () => {
+    resetAudioElement();
+    setIsPlaying(false);
+    setProgress(0);
+    setDuration(0);
+    setCurrentTrack(null);
+    setPlaylist([]);
+  };
+
   const playTrack = (track: Track, index: number, newPlaylist: Track[]) => {
     if (currentTrack?.url === track.url) {
       resumeTrack();
       return;
     }
+
+    // Hard-stop previous stream before switching source to avoid overlap.
+    resetAudioElement();
+
     setPlaylist(newPlaylist);
     setCurrentTrack({ ...track, index });
     setIsPlaying(true);
@@ -94,10 +117,26 @@ export const AudioProvider = ({ children }: { children: React.ReactNode }) => {
     setDuration(0);
   };
 
+  useEffect(() => {
+    const handlePageHide = () => {
+      // On refresh/close, ensure streams are fully torn down.
+      resetAudioElement();
+    };
+
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('beforeunload', handlePageHide);
+
+    return () => {
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('beforeunload', handlePageHide);
+      handlePageHide();
+    };
+  }, []);
+
   return (
     <AudioContext.Provider value={{
       currentTrack, isPlaying, progress, duration,
-      playTrack, pauseTrack, resumeTrack, nextTrack, prevTrack, seek
+      playTrack, pauseTrack, resumeTrack, nextTrack, prevTrack, seek, stopTrack
     }}>
       {children}
       {currentTrack && (

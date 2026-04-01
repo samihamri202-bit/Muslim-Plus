@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAudio } from '@/context/AudioContext';
 import MushafViewer from './MushafViewer';
 import { useRouter } from '@/i18n/routing';
@@ -20,20 +20,15 @@ import {
 export default function FloatingPlayer() {
   const {
     currentTrack, isPlaying, progress, duration,
-    pauseTrack, resumeTrack, nextTrack, prevTrack, seek,
+    pauseTrack, resumeTrack, nextTrack, prevTrack, seek, stopTrack,
   } = useAudio();
 
   const [showMushaf, setShowMushaf] = useState(false);
-  const [isDismissed, setIsDismissed] = useState(false);
+  const [dismissedTrackUrl, setDismissedTrackUrl] = useState<string | null>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    if (currentTrack) {
-      setIsDismissed(false);
-    }
-  }, [currentTrack?.url]);
-
-  if (!currentTrack || isDismissed) return null;
+  if (!currentTrack) return null;
+  if (dismissedTrackUrl === currentTrack.url) return null;
 
   const isTafsir = currentTrack.url.toLowerCase().includes('tafsir');
   const isLiveStream = !currentTrack.surahId && !isTafsir;
@@ -66,7 +61,7 @@ export default function FloatingPlayer() {
 
   const handleNavigate = () => {
     if (isLiveStream) {
-      const radioId = (currentTrack as any).radioId || (currentTrack as any).id;
+      const radioId = currentTrack.radioId ?? currentTrack.id;
       if (radioId) {
         router.push(`/radio/${radioId}`);
       } else {
@@ -79,8 +74,8 @@ export default function FloatingPlayer() {
 
   const handleClose = (e: React.MouseEvent) => {
     e.stopPropagation();
-    pauseTrack();
-    setIsDismissed(true);
+    stopTrack();
+    setDismissedTrackUrl(currentTrack.url);
   };
 
   const progressPercentage = duration > 0 ? (progress / duration) * 100 : 0;
@@ -144,7 +139,11 @@ export default function FloatingPlayer() {
               </button>
 
               <button
-                onClick={(e) => { e.stopPropagation(); isPlaying ? pauseTrack() : resumeTrack(); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (isPlaying) pauseTrack();
+                  else resumeTrack();
+                }}
                 className="h-12 w-12 sm:h-14 sm:w-14 bg-white text-slate-900 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xl shadow-white/10"
               >
                 {isPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" className="ml-1" />}
