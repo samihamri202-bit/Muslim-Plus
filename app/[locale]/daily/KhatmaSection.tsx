@@ -1,19 +1,21 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BookOpen, Target, TrendingUp, CheckCircle2, ChevronRight, ChevronLeft, Calendar, RefreshCcw } from "lucide-react";
+import { BookOpen, RefreshCcw } from "lucide-react";
 import { readMushafProgress, MushafProgress } from "@/lib/mushafProgress";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 
+type KhatmaState = {
+  targetDays: number;
+  pagesRead: number;
+  startDate: string;
+  isStarted: boolean;
+};
+
 export default function KhatmaSection({ isRtl }: { isRtl: boolean }) {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [khatmaState, setKhatmaState] = useState<{
-    targetDays: number;
-    pagesRead: number;
-    startDate: string;
-    isStarted: boolean;
-  } | null>(null);
+  const [khatmaState, setKhatmaState] = useState<KhatmaState | null>(null);
 
   const [inputPages, setInputPages] = useState("");
   const [mushafMarker, setMushafMarker] = useState<MushafProgress | null>(null);
@@ -21,14 +23,42 @@ export default function KhatmaSection({ isRtl }: { isRtl: boolean }) {
 
   useEffect(() => {
     const saved = localStorage.getItem("quranpro_khatma");
+    let timeoutId: number | null = null;
+
     if (saved) {
-      setKhatmaState(JSON.parse(saved));
+      timeoutId = window.setTimeout(() => {
+        setKhatmaState(JSON.parse(saved));
+      }, 0);
     }
-    setMushafMarker(readMushafProgress());
+
+    const markerTimeoutId = window.setTimeout(() => {
+      setMushafMarker(readMushafProgress());
+    }, 0);
     setIsLoaded(true);
+
+    return () => {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+      window.clearTimeout(markerTimeoutId);
+    };
   }, []);
 
-  const saveState = (newState: any) => {
+  useEffect(() => {
+    const syncMarker = () => setMushafMarker(readMushafProgress());
+
+    window.addEventListener("storage", syncMarker);
+    window.addEventListener("quranpro:mushaf-progress-updated", syncMarker);
+    window.addEventListener("focus", syncMarker);
+    document.addEventListener("visibilitychange", syncMarker);
+
+    return () => {
+      window.removeEventListener("storage", syncMarker);
+      window.removeEventListener("quranpro:mushaf-progress-updated", syncMarker);
+      window.removeEventListener("focus", syncMarker);
+      document.removeEventListener("visibilitychange", syncMarker);
+    };
+  }, []);
+
+  const saveState = (newState: KhatmaState | null) => {
     setKhatmaState(newState);
     localStorage.setItem("quranpro_khatma", JSON.stringify(newState));
   };

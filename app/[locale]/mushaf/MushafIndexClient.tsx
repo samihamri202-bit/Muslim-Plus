@@ -5,18 +5,12 @@ import { Link } from "@/i18n/routing";
 import { useLocale } from "next-intl";
 import { BookOpen, Search } from "lucide-react";
 import { SURAH_LIST } from "@/lib/quranpedia";
-import { readMushafProgress } from "@/lib/mushafProgress";
+import { MushafProgress, readMushafProgress } from "@/lib/mushafProgress";
 
 type Surah = (typeof SURAH_LIST)[number];
 
 interface Props {
   surahs: Surah[];
-}
-
-interface MushafProgress {
-  surahId: number;
-  pageIndex: number;
-  updatedAt: number;
 }
 
 export default function MushafIndexClient({ surahs }: Props) {
@@ -33,9 +27,15 @@ export default function MushafIndexClient({ surahs }: Props) {
 
     syncProgress();
     window.addEventListener("storage", syncProgress);
+    window.addEventListener("quranpro:mushaf-progress-updated", syncProgress);
+    window.addEventListener("focus", syncProgress);
+    document.addEventListener("visibilitychange", syncProgress);
 
     return () => {
       window.removeEventListener("storage", syncProgress);
+      window.removeEventListener("quranpro:mushaf-progress-updated", syncProgress);
+      window.removeEventListener("focus", syncProgress);
+      document.removeEventListener("visibilitychange", syncProgress);
     };
   }, []);
 
@@ -76,8 +76,8 @@ export default function MushafIndexClient({ surahs }: Props) {
               </h1>
               <p className="mx-auto mt-4 max-w-md text-base font-medium text-slate-500 dark:text-slate-400">
                 {label(
-                  "Read all 114 Surahs in Hafs narration with English translation",
-                  "تصفح القرآن الكريم كاملاً برواية حفص مع الترجمة"
+                  "Read all 114 Surahs in Hafs narration ",
+                  "تصفح القرآن الكريم كاملاً برواية حفص "
                 )}
               </p>
             </div>
@@ -124,39 +124,40 @@ export default function MushafIndexClient({ surahs }: Props) {
       {/* ── Surah grid ── */}
       <div className="mx-auto max-w-7xl px-6 pt-12">
         {filtered.length > 0 ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {filtered.map((surah) => (
               <Link
                 key={surah.id}
                 href={`/mushaf/${surah.id}`}
-                className="group relative flex items-center gap-1 md:flex-col  justify-between rounded-[24px] border border-slate-100 bg-white p-5 text-center shadow-sm transition-all duration-300 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-900/10 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-600/60"
+                className="group relative rounded-[24px] border border-slate-200/70 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-900/10 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-600/60"
               >
-                {/* Number badge */}
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-xs font-black text-slate-500 transition-colors group-hover:bg-emerald-500 group-hover:text-white dark:bg-slate-800 dark:text-slate-400">
-                  {surah.id}
-                </div>
+                <div className={`mb-4 flex items-center justify-between ${isRtl ? 'flex-row-reverse' : ''}`}>
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-xs font-black text-slate-500 transition-colors group-hover:bg-emerald-500 group-hover:text-white dark:bg-slate-800 dark:text-slate-400">
+                    {surah.id}
+                  </div>
 
-                {/* Arabic name */}
-                <p className="text-base font-bold leading-tight text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400"
-                  dir="rtl">
-                  {surah.ar}
-                </p>
-
-                {/* English name */}
-                <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-                  {surah.en}
-                </p>
-
-                {/* Badges */}
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  <span className="rounded-md bg-slate-50 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-400 dark:bg-slate-800 dark:text-slate-500">
-                    {surah.ayahs} {label("ayahs", "آية")}
-                  </span>
-                  <span className={`rounded-md px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${surah.type === "Meccan"
+                  <span className={`rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${surah.type === "Meccan"
                     ? "bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400"
                     : "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
                     }`}>
                     {label(surah.type, surah.type === "Meccan" ? "مكية" : "مدنية")}
+                  </span>
+                </div>
+
+                <p
+                  className="text-2xl font-black leading-tight text-slate-900 transition-colors group-hover:text-emerald-700 dark:text-slate-100 dark:group-hover:text-emerald-400"
+                  dir="rtl"
+                >
+                  {surah.ar}
+                </p>
+
+                <p className="mt-2 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                  {surah.en}
+                </p>
+
+                <div className={`mt-5 flex items-center ${isRtl ? 'justify-start' : 'justify-end'}`}>
+                  <span className="rounded-lg bg-slate-50 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    {surah.ayahs} {label("ayahs", "آية")}
                   </span>
                 </div>
               </Link>

@@ -217,6 +217,14 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
 
   const isFirstPage = currentIndex === 0;
   const isLastPage = currentIndex === totalPages - 1;
+  const savedPageIndex = savedPageForCurrentSurah;
+  const hasSavedMarker = typeof savedPageIndex === "number";
+  const canJumpToSaved = hasSavedMarker && savedPageIndex !== currentIndex;
+
+  const jumpToSavedMarker = () => {
+    if (typeof savedPageIndex !== "number") return;
+    goToPage(savedPageIndex);
+  };
 
   return (
     <>
@@ -255,16 +263,36 @@ export default function AyahList({ ayahs, surahId, locale, prevSurahId, nextSura
 
         {/* ── Pagination ── */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900">
             <p className="text-xs font-bold text-slate-500 dark:text-slate-300">
               {isRtl
-                ? `العلامة: صفحة ${currentIndex + 1}${isMarkerDirty ? " (غير محفوظة)" : ""}`
-                : `Marker: Page ${currentIndex + 1}${isMarkerDirty ? " (unsaved)" : ""}`}
+                ? hasSavedMarker
+                  ? `المحفوظ: صفحة ${savedPageIndex + 1}${isMarkerDirty ? " • الحالي غير محفوظ" : ""}`
+                  : "لا توجد علامة محفوظة بعد"
+                : hasSavedMarker
+                  ? `Saved marker: Page ${savedPageIndex + 1}${isMarkerDirty ? " • current page unsaved" : ""}`
+                  : "No saved marker yet"}
             </p>
-            <button type="button" onClick={saveCurrentMarker}
-              className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white transition-colors hover:bg-emerald-700">
-              {isRtl ? "حفظ" : "Save"}
-            </button>
+
+            <div className="flex items-center gap-2">
+              {canJumpToSaved && (
+                <button
+                  type="button"
+                  onClick={jumpToSavedMarker}
+                  className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 transition-colors hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-900/20 dark:text-emerald-300 dark:hover:bg-emerald-900/30"
+                >
+                  {isRtl ? "إكمال القراءة" : "Continue reading"}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={saveCurrentMarker}
+                className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white transition-colors hover:bg-emerald-700"
+              >
+                {isRtl ? "حفظ" : "Save"}
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center justify-between gap-2" dir="ltr">
@@ -513,15 +541,15 @@ function AyahFragment({ ayah, onPress }: AyahFragmentProps) {
         onClick={() => onPress(ayah.number)}
         aria-label={`تفسير الآية ${ayah.number}`}
         className={[
-          "mx-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full align-middle",
-          "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
+          "mx-2 inline-flex min-w-[2.1rem] h-8 shrink-0 items-center justify-center rounded-xl align-middle px-1",
+          "border border-emerald-200 bg-white text-emerald-700 dark:border-emerald-800/60 dark:bg-slate-900 dark:text-emerald-400",
           "cursor-pointer select-none touch-manipulation",
           "transition-all duration-200 ease-out",
-          "hover:bg-emerald-600 hover:text-white hover:scale-110 hover:shadow-md hover:shadow-emerald-900/20",
+          "hover:bg-emerald-600 hover:border-emerald-600 hover:text-white hover:scale-105 hover:shadow-md hover:shadow-emerald-900/20",
           "active:scale-90",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2",
         ].join(" ")}
-        style={{ fontSize: "0.65rem", fontWeight: 900, lineHeight: 1, verticalAlign: "middle", fontFamily: "sans-serif" }}
+        style={{ fontSize: "0.68rem", fontWeight: 900, lineHeight: 1, verticalAlign: "middle", fontFamily: "sans-serif" }}
       >
         {ayah.number}
       </button>{" "}
