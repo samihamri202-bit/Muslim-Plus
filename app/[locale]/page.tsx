@@ -38,14 +38,52 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const featuredReciters = reciters.slice(0, 8);
   const featuredRadios = radios.slice(0, 6);
   const featuredHadiths = hadithBooks.slice(0, 4);
+  const services = [
+    {
+      title: t('service1'),
+      desc: t('service1Desc'),
+      icon: <Mic2 size={32} />,
+      href: '/reciters',
+      color: 'text-blue-600 dark:text-blue-400',
+      bg: 'bg-blue-50/40 dark:bg-blue-900/10',
+      borderColor: 'hover:border-blue-200 dark:hover:border-blue-800'
+    },
+    {
+      title: t('service2'),
+      desc: t('service2Desc'),
+      icon: <RadioIcon size={32} />,
+      href: '/radio',
+      color: 'text-purple-600 dark:text-purple-400',
+      bg: 'bg-purple-50/40 dark:bg-purple-900/10',
+      borderColor: 'hover:border-purple-200 dark:hover:border-purple-800'
+    },
+    {
+      title: t('service3'),
+      desc: t('service3Desc'),
+      icon: <PlayCircle size={32} />,
+      href: '/videos',
+      color: 'text-teal-600 dark:text-teal-400',
+      bg: 'bg-teal-50/40 dark:bg-teal-900/10',
+      borderColor: 'hover:border-teal-200 dark:hover:border-teal-800'
+    },
+    {
+      title: t('service4'),
+      desc: t('service4Desc'),
+      icon: <HeartHandshake size={32} />,
+      href: '/sadaqah',
+      color: 'text-rose-600 dark:text-rose-400',
+      bg: 'bg-rose-50/40 dark:bg-rose-900/10',
+      borderColor: 'hover:border-rose-200 dark:hover:border-rose-800'
+    },
+  ];
 
   return (
     <main className="min-h-screen bg-slate-50 pb-32 dark:bg-slate-950 overflow-hidden">
       {/* 1. Cinematic Hero Section */}
-      <section className="relative pt-24 pb-40 overflow-hidden">
+      <section className="relative min-h-svh py-24 overflow-hidden flex items-center">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-linear-to-b from-emerald-50/60 dark:from-emerald-900/20 to-transparent -z-10"></div>
 
-        <div className="mx-auto max-w-7xl px-6 text-center">
+        <div className="mx-auto max-w-7xl px-6 text-center w-full">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-100 mb-8 dark:bg-emerald-900/30 dark:border-emerald-800/50 shadow-sm">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -91,36 +129,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {[
-              {
-                title: t('service1'),
-                desc: t('service1Desc'),
-                icon: <Mic2 size={32} />,
-                href: '/reciters',
-                color: 'text-blue-600 dark:text-blue-400',
-                bg: 'bg-blue-50/40 dark:bg-blue-900/10',
-                borderColor: 'hover:border-blue-200 dark:hover:border-blue-800'
-              },
-              {
-                title: t('service2'),
-                desc: t('service2Desc'),
-                icon: <RadioIcon size={32} />,
-                href: '/radio',
-                color: 'text-purple-600 dark:text-purple-400',
-                bg: 'bg-purple-50/40 dark:bg-purple-900/10',
-                borderColor: 'hover:border-purple-200 dark:hover:border-purple-800'
-              },
-              {
-                title: isRtl ? 'تلاوات مرئية' : 'Visual Recitations',
-                desc: isRtl ? 'مجموعة مختارة من التلاوات المصورة بجودة عالية' : 'A curated collection of cinematic Quranic recitations',
-                icon: <PlayCircle size={32} />,
-                href: '/videos',
-                color: 'text-teal-600 dark:text-teal-400',
-                bg: 'bg-teal-50/40 dark:bg-teal-900/10',
-                borderColor: 'hover:border-teal-200 dark:hover:border-teal-800'
-              },
-            ].map((service, i) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 lg:gap-8">
+            {services.map((service, i) => (
               <Link
                 key={i}
                 href={service.href as any}
@@ -153,17 +163,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className={`relative z-10 flex flex-col lg:flex-row items-center justify-between gap-16 ${isRtl ? 'lg:flex-row-reverse' : ''}`}>
             <div className={`max-w-xl ${isRtl ? 'text-right' : 'text-left'}`}>
               <h2 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-800/50 border border-emerald-700/50 text-sm font-black uppercase tracking-[0.2em] text-emerald-300 mb-6 backdrop-blur-md">
-                <BookOpen size={16} />
-                {isRtl ? 'المصحف الرقمي' : 'Digital Mushaf'}
+                <Library size={16} />
+                {isRtl ? 'المصحف والتفسير' : 'Mushaf & Tafsir'}
               </h2>
               <h3 className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-[1.1] tracking-tight">
-                {isRtl ? 'تجربة قراءة تلامس الروح' : 'A Reading Experience that Touches the Soul'}
+                {isRtl ? 'تجربة قراءة وتفسير تلامس الروح' : 'A Reading Experience with Tafsir'}
               </h3>
-              <p className="text-emerald-100/80 text-lg mb-10 leading-relaxed font-medium">
-                {isRtl ? 'خطوط عثمانية أصيلة، ألوان مريحة للعين، وواجهة خالية من المشتتات لتعيش مع آيات الله في أي وقت.' : 'Authentic Uthmani fonts, eye-friendly colors, and a distraction-free interface to connect with the words of Allah anytime.'}
+              <p className="text-emerald-100/80 text-lg mb-6 leading-relaxed font-medium">
+                {isRtl ? 'خطوط عثمانية أصيلة، ألوان مريحة للعين، وواجهة خالية من المشتتات لتعيش مع آيات الله والتفسير في أي وقت.' : 'Authentic Uthmani fonts, eye-friendly colors, and a distraction-free interface to connect with the words of Allah and the tafsir anytime.'}
               </p>
+              <div className="flex flex-wrap gap-2 mb-10">
+                <span className="px-3 py-1 rounded-full bg-white/10 border border-white/10 text-xs font-bold text-emerald-100">{isRtl ? 'التفسير المدمج' : 'Built-in Tafsir'}</span>
+                <span className="px-3 py-1 rounded-full bg-white/10 border border-white/10 text-xs font-bold text-emerald-100">{isRtl ? 'قراءة مريحة' : 'Comfort Reading'}</span>
+              </div>
               <Link href="/mushaf" className="inline-flex items-center gap-3 px-8 py-4 bg-white text-emerald-900 rounded-2xl font-bold hover:bg-emerald-50 transition-all active:scale-95 shadow-xl shadow-white/10 group">
-                <span>{isRtl ? 'تصفح المصحف' : 'Open Mushaf'}</span>
+                <span>{isRtl ? 'تصفح المصحف والتفسير' : 'Open Mushaf & Tafsir'}</span>
                 <ArrowRight size={20} className={`transition-transform group-hover:${isRtl ? '-translate-x-1' : 'translate-x-1'} ${isRtl ? 'rotate-180' : ''}`} />
               </Link>
             </div>
@@ -186,18 +200,26 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div className={`flex items-center gap-3 mb-4 ${isRtl ? 'flex-row-reverse' : ''}`}>
                 <span className="h-px w-10 bg-rose-500"></span>
                 <span className="text-xs font-black uppercase tracking-[0.2em] text-rose-600 dark:text-rose-400">
-                  {isRtl ? 'رفيقك اليومي' : 'Your Daily Companion'}
+                  {isRtl ? 'رفيقك اليومي والختمة' : 'Daily Companion & Khatma'}
                 </span>
               </div>
               <h2 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-slate-100 mb-4 tracking-tight">
-                {isRtl ? 'حصن المسلم ومواقيت الصلاة' : 'Daily Azkar & Prayer Times'}
+                {isRtl ? 'الأذكار ومواقيت الصلاة والختمة' : 'Daily Azkar, Prayer Times & Khatma'}
               </h2>
               <p className="text-slate-500 dark:text-slate-400 font-medium text-lg leading-relaxed">
-                {isRtl ? 'حافظ على أذكارك اليومية وتابع مواقيت الصلاة بدقة حسب موقعك من خلال واجهة تفاعلية.' : 'Maintain your daily supplications and track accurate prayer times based on your location.'}
+                {isRtl ? 'حافظ على أذكارك اليومية وتابع مواقيت الصلاة والختمة بدقة حسب موقعك من خلال واجهة تفاعلية.' : 'Maintain your daily supplications and track accurate prayer times and Khatma progress based on your location.'}
               </p>
+              <div className="flex flex-wrap gap-2 mt-6">
+                <span className="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-xs font-bold border border-rose-100 dark:border-rose-800/40">
+                  {isRtl ? 'الختمة اليومية' : 'Daily Khatma'}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold border border-slate-200 dark:border-slate-700">
+                  {isRtl ? 'متابعة التقدم' : 'Progress Tracking'}
+                </span>
+              </div>
             </div>
             <Link href="/daily" className="shrink-0 group flex items-center gap-3 px-8 py-4 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 rounded-2xl font-bold hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-all border border-rose-100 dark:border-rose-900/50">
-              <span>{isRtl ? 'تصفح قسم يومي' : 'Explore Daily'}</span>
+              <span>{isRtl ? 'تصفح الأذكار والختمة' : 'Explore Azkar & Khatma'}</span>
               <ArrowRight size={20} className={`transition-transform group-hover:${isRtl ? '-translate-x-1' : 'translate-x-1'} ${isRtl ? 'rotate-180' : ''}`} />
             </Link>
           </div>
@@ -221,7 +243,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
               <div className={`w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl p-4 flex items-center justify-between ${isRtl ? 'flex-row-reverse' : ''}`}>
                 <span className="text-slate-400 dark:text-slate-500 font-bold text-sm uppercase tracking-widest">{isRtl ? 'المتبقي' : 'Remaining'}</span>
-                <span className="h-10 w-14 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-xl flex items-center justify-center font-black shadow-md">3</span>
+                <span className="h-10 w-24 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-xl flex items-center justify-center font-black shadow-md text-xs tracking-widest uppercase">{isRtl ? 'الختمة' : 'Khatma'}</span>
               </div>
             </div>
 
@@ -366,6 +388,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     pathname: '',
     title: localeTitle(locale, 'القرآن الكريم - QuranPro', 'QuranPro - Quran Explorer'),
     description: t('description'),
-    keywords: ['quran', 'mushaf', 'hadith', 'reciters', 'radio', 'videos'],
+    keywords: ['quran', 'mushaf', 'tafsir', 'hadith', 'reciters', 'radio', 'videos', 'sadaqah', 'khatma'],
   });
 }

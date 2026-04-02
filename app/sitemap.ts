@@ -6,6 +6,16 @@ import { HADITH_BOOK_ENGLISH_NAMES } from '@/lib/hadithBooks';
 const locales = ['en', 'ar'] as const;
 const staticRoutes = ['', '/mushaf', '/hadith', '/reciters', '/radio', '/videos', '/daily', '/sadaqah'];
 
+function pushEntry(
+  entries: MetadataRoute.Sitemap,
+  url: string,
+  lastModified: Date,
+  priority: number,
+  changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']
+) {
+  entries.push({ url, lastModified, priority, changeFrequency });
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getSiteUrl();
   const entries: MetadataRoute.Sitemap = [];
@@ -13,24 +23,35 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   for (const locale of locales) {
     for (const route of staticRoutes) {
-      entries.push({
-        url: `${siteUrl}${localizedPath(locale, route)}`,
+      const isHome = route === '';
+      const isCollection = route !== '';
+      pushEntry(
+        entries,
+        `${siteUrl}${localizedPath(locale, route)}`,
         lastModified,
-      });
+        isHome ? 1 : isCollection ? 0.8 : 0.6,
+        isHome ? 'weekly' : 'monthly'
+      );
     }
 
     for (const surah of SURAH_LIST) {
-      entries.push({
-        url: `${siteUrl}${localizedPath(locale, `/mushaf/${surah.id}`)}`,
+      pushEntry(
+        entries,
+        `${siteUrl}${localizedPath(locale, `/mushaf/${surah.id}`)}`,
         lastModified,
-      });
+        0.6,
+        'monthly'
+      );
     }
 
     for (const bookSlug of Object.keys(HADITH_BOOK_ENGLISH_NAMES)) {
-      entries.push({
-        url: `${siteUrl}${localizedPath(locale, `/hadith/${bookSlug}`)}`,
+      pushEntry(
+        entries,
+        `${siteUrl}${localizedPath(locale, `/hadith/${bookSlug}`)}`,
         lastModified,
-      });
+        0.6,
+        'monthly'
+      );
     }
   }
 
