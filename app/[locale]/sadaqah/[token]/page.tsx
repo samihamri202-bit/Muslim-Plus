@@ -1,28 +1,17 @@
 import { Metadata } from 'next';
 import SadaqahClient from './SadaqahClient';
 import { createLocalizedMetadata, localeTitle } from '@/lib/seo';
+import { parseSadaqahParam } from '@/lib/sadaqahUrl';
 
 interface PageProps {
   params: Promise<{ locale: string; token: string }>;
 }
 
-function decodeToken(token: string) {
-  try {
-    let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
-    while (base64.length % 4) {
-      base64 += '=';
-    }
-    const decodedString = decodeURIComponent(Buffer.from(base64, 'base64').toString('binary'));
-    return JSON.parse(decodedString);
-  } catch {
-    return null;
-  }
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, token } = await params;
 
-  const data = decodeToken(token);
+  const parsed = parseSadaqahParam(token);
+  const data = parsed.data;
   const name = data?.n || "";
 
   const title = name
@@ -48,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function SadaqahSharedPage({ params }: PageProps) {
   const { locale, token } = await params;
-  const data = decodeToken(token);
+  const parsed = parseSadaqahParam(token);
 
-  return <SadaqahClient token={token} locale={locale} initialData={data} />;
+  return <SadaqahClient token={parsed.tokenKey || token} locale={locale} initialData={parsed.data} />;
 }

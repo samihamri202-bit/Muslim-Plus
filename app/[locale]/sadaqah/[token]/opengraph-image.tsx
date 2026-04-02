@@ -1,29 +1,18 @@
 import { ImageResponse } from 'next/og';
+import { parseSadaqahParam } from '@/lib/sadaqahUrl';
 
 export const runtime = 'edge';
 export const alt = 'صدقة جارية';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-function decodeToken(token: string) {
-  try {
-    let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
-    while (base64.length % 4) {
-      base64 += '=';
-    }
-    const decodedString = decodeURIComponent(atob(base64));
-    return JSON.parse(decodedString);
-  } catch (e) {
-    return { n: 'فاعل خير' };
-  }
-}
-
-export default async function Image({ params }: { params: any }) {
+export default async function Image({ params }: { params: Promise<{ token: string }> }) {
   // فك الـ Params بطريقة آمنة لكل إصدارات Next.js
   const resolvedParams = await Promise.resolve(params);
   const token = resolvedParams.token;
 
-  const data = decodeToken(token);
+  const parsed = parseSadaqahParam(token);
+  const data = parsed.data;
   const name = data?.n || 'فاعل خير';
 
   // جلب الخط العربي الإجباري (بدونه ستظهر مربعات)

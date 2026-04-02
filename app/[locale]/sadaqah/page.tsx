@@ -2,11 +2,18 @@
 
 import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import { useRouter, Link } from '@/i18n/routing';
+import { useRouter } from '@/i18n/routing';
 import { HeartHandshake, Link as LinkIcon, Share2, Plus, User } from 'lucide-react';
+import {
+  buildReadableSadaqahParam,
+  decodeLegacySadaqahToken,
+  encodeLegacySadaqahToken,
+  parseSadaqahParam,
+} from '@/lib/sadaqahUrl';
 
 interface SavedSadaqah {
-  token: string;
+  urlParam: string;
+  tokenKey: string;
   name: string;
   date: string;
 }
@@ -24,47 +31,74 @@ export default function SadaqahCreatePage() {
     const saved = localStorage.getItem('quranpro_sadaqah_links');
     if (saved) {
       try {
-        setSavedLinks(JSON.parse(saved));
-      } catch (e) {}
+        const parsed = JSON.parse(saved) as Array<{
+          token?: string;
+          urlParam?: string;
+          tokenKey?: string;
+          name?: string;
+          date?: string;
+        }>;
+
+        const normalized = parsed
+          .map((item) => {
+            const oldToken = item.token?.trim();
+            const currentParam = item.urlParam?.trim() || oldToken || '';
+            if (!currentParam) return null;
+
+            const parsedParam = parseSadaqahParam(currentParam);
+            const legacyData = oldToken ? decodeLegacySadaqahToken(oldToken) : null;
+
+            return {
+              urlParam: item.urlParam || (parsedParam.data ? buildReadableSadaqahParam(parsedParam.data) : currentParam),
+              tokenKey: item.tokenKey || parsedParam.tokenKey || oldToken || currentParam,
+              name: item.name || parsedParam.data?.n || legacyData?.n || currentParam,
+              date: item.date || new Date().toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US'),
+            } as SavedSadaqah;
+          })
+          .filter((item): item is SavedSadaqah => Boolean(item));
+
+        const timeoutId = window.setTimeout(() => {
+          setSavedLinks(normalized);
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
+      } catch {}
     }
-  }, []);
+  }, [locale]);
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
 
-    const payload = JSON.stringify({ n: name.trim(), g: gender });
-
-    // 🔥 التحديث هنا: تشفير آمن جداً للروابط يحذف علامات == و + و /
-    const token = btoa(encodeURIComponent(payload))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '');
+    const payload = { n: name.trim(), g: gender };
+    const urlParam = buildReadableSadaqahParam(payload);
+    const tokenKey = encodeLegacySadaqahToken(payload);
 
     const newEntry: SavedSadaqah = {
-      token,
+      urlParam,
+      tokenKey,
       name: name.trim(),
       date: new Date().toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')
     };
 
-    const updatedLinks = [newEntry, ...savedLinks.filter(l => l.token !== token)];
+    const updatedLinks = [newEntry, ...savedLinks.filter((l) => l.tokenKey !== tokenKey)];
     localStorage.setItem('quranpro_sadaqah_links', JSON.stringify(updatedLinks));
     setSavedLinks(updatedLinks);
 
-    router.push(`/sadaqah/${token}`);
+    router.push(`/sadaqah/${urlParam}`);
   };
 
-  const removeLink = (token: string, e: React.MouseEvent) => {
+  const removeLink = (tokenKey: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    const updatedLinks = savedLinks.filter(l => l.token !== token);
+    const updatedLinks = savedLinks.filter((l) => l.tokenKey !== tokenKey);
     localStorage.setItem('quranpro_sadaqah_links', JSON.stringify(updatedLinks));
     setSavedLinks(updatedLinks);
   };
 
-  const copyToClipboard = (token: string, e: React.MouseEvent) => {
+  const copyToClipboard = (urlParam: string, e: React.MouseEvent) => {
     e.stopPropagation();
     const lang = locale === 'ar' ? 'ar' : 'en';
-    navigator.clipboard.writeText(`${window.location.origin}/${lang}/sadaqah/${token}`);
+    navigator.clipboard.writeText(`${window.location.origin}/${lang}/sadaqah/${urlParam}`);
     alert(isRtl ? 'تم النسخ!' : 'Copied!');
   };
 
@@ -153,7 +187,7 @@ export default function SadaqahCreatePage() {
 
             <div className="grid gap-4">
               {savedLinks.map((link) => (
-                <div key={link.token} className="group flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-lg transition-all cursor-pointer" onClick={() => router.push(`/sadaqah/${link.token}`)}>
+                <div key={link.tokenKey} className="group flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-lg transition-all cursor-pointer" onClick={() => router.push(`/sadaqah/${link.urlParam}`)}>
                   <div className={`flex items-center gap-4 w-full sm:w-auto ${isRtl ? 'flex-row-reverse text-right' : 'text-left'}`}>
                     <div className="h-12 w-12 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover:bg-emerald-50 group-hover:text-emerald-500 transition-colors">
                       <LinkIcon size={20} />
@@ -165,11 +199,11 @@ export default function SadaqahCreatePage() {
                   </div>
 
                   <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <button onClick={(e) => copyToClipboard(link.token, e)} className="flex-1 sm:flex-none px-4 py-2 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center gap-2">
+                    <button onClick={(e) => copyToClipboard(link.urlParam, e)} className="flex-1 sm:flex-none px-4 py-2 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center gap-2">
                       <Share2 size={16} />
                       {isRtl ? 'نسخ الرابط' : 'Copy Link'}
                     </button>
-                    <button onClick={(e) => removeLink(link.token, e)} className="px-4 py-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl text-sm font-bold transition-colors">
+                    <button onClick={(e) => removeLink(link.tokenKey, e)} className="px-4 py-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl text-sm font-bold transition-colors">
                       {isRtl ? 'حذف' : 'Remove'}
                     </button>
                   </div>
