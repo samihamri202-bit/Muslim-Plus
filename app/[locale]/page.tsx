@@ -200,8 +200,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div className={`flex items-center gap-3 mb-4 ${isRtl ? 'flex-row-reverse' : ''}`}>
                 <span className="h-px w-10 bg-rose-500"></span>
                 <span className="text-xs font-black uppercase tracking-[0.2em] text-rose-600 dark:text-rose-400">
-                  {isRtl ? 'رفيقك اليومي والختمة' : 'Daily Companion & Khatma'}
-                </span>
+          {isRtl ? 'رفيقك اليومي والختمة' : 'Daily Companion & Khatma'}
+        </span>
               </div>
               <h2 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-slate-100 mb-4 tracking-tight">
                 {isRtl ? 'الأذكار ومواقيت الصلاة والختمة' : 'Daily Azkar, Prayer Times & Khatma'}
@@ -210,12 +210,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {isRtl ? 'حافظ على أذكارك اليومية وتابع مواقيت الصلاة والختمة بدقة حسب موقعك من خلال واجهة تفاعلية.' : 'Maintain your daily supplications and track accurate prayer times and Khatma progress based on your location.'}
               </p>
               <div className="flex flex-wrap gap-2 mt-6">
-                <span className="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-xs font-bold border border-rose-100 dark:border-rose-800/40">
-                  {isRtl ? 'الختمة اليومية' : 'Daily Khatma'}
-                </span>
+        <span className="px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 text-xs font-bold border border-rose-100 dark:border-rose-800/40">
+          {isRtl ? 'الختمة اليومية' : 'Daily Khatma'}
+        </span>
                 <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold border border-slate-200 dark:border-slate-700">
-                  {isRtl ? 'متابعة التقدم' : 'Progress Tracking'}
-                </span>
+          {isRtl ? 'متابعة التقدم' : 'Progress Tracking'}
+        </span>
               </div>
             </div>
             <Link href="/daily" className="shrink-0 group flex items-center gap-3 px-8 py-4 bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 rounded-2xl font-bold hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-all border border-rose-100 dark:border-rose-900/50">
@@ -242,8 +242,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </p>
               </div>
               <div className={`w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-2xl p-4 flex items-center justify-between ${isRtl ? 'flex-row-reverse' : ''}`}>
-                <span className="text-slate-400 dark:text-slate-500 font-bold text-sm uppercase tracking-widest">{isRtl ? 'المتبقي' : 'Remaining'}</span>
-                <span className="h-10 w-24 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-xl flex items-center justify-center font-black shadow-md text-xs tracking-widest uppercase">{isRtl ? 'الختمة' : 'Khatma'}</span>
+                <span className="text-slate-900 dark:text-slate-100 font-black">{isRtl ? 'أستغفر الله' : 'Astaghfirullah'}</span>
+                <span className="h-10 px-5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-xl flex items-center justify-center font-black shadow-md text-sm tracking-widest">100</span>
               </div>
             </div>
 
