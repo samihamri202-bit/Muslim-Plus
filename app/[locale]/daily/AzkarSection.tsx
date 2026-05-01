@@ -5,22 +5,18 @@ import { getAzkar, getPrayerTimes, Zikr } from "@/lib/api";
 import { Loader2, HeartHandshake, ChevronRight, ChevronLeft, CheckCircle2 } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 
-// Helper to get the current prayer period key (used for storage)
-// Returns a string like "fajr", "dhuhr", etc. based on the current time and prayer schedule
+// Helper to get a storage key for the next prayer period.
+// We compute the next upcoming prayer (e.g. 'maghrib') and attach the date of that prayer
+// so keys look like `2026-4-1_maghrib` when Maghrib is the next prayer.
 const getCurrentPrayerKey = (prayerTimes: Record<string, string> | null | undefined): string => {
   const now = new Date();
-  const hours = now.getHours();
-  const minutes = now.getMinutes();
-  const currentTime = hours * 60 + minutes; // minutes since midnight
 
-  // If prayer times are not available, just return date-based key
   if (!prayerTimes) {
     const date = new Date();
-    const dateStr = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    const dateStr = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
     return `${dateStr}_default`;
   }
 
-  // Parse prayer times and find which prayer period we're in
   const prayers = [
     { name: 'fajr', time: prayerTimes.Fajr || prayerTimes.fajr },
     { name: 'dhuhr', time: prayerTimes.Dhuhr || prayerTimes.dhuhr },
@@ -29,32 +25,51 @@ const getCurrentPrayerKey = (prayerTimes: Record<string, string> | null | undefi
     { name: 'isha', time: prayerTimes.Isha || prayerTimes.isha },
   ];
 
-  let currentPrayer = 'fajr'; // default
-  for (let i = 0; i < prayers.length; i++) {
-    // Skip if time is undefined or empty
-    if (!prayers[i].time) continue;
-    
-    const timeParts = prayers[i].time.split(':');
-    if (timeParts.length < 2) continue; // Invalid time format
-    
-    const prayerHours = parseInt(timeParts[0], 10);
-    const prayerMinutes = parseInt(timeParts[1], 10);
-    
-    if (isNaN(prayerHours) || isNaN(prayerMinutes)) continue; // Invalid numbers
-    
-    const prayerTimeInMinutes = prayerHours * 60 + prayerMinutes;
+  // Helper to parse a time string into a Date on a given base date
+  const parseToDate = (timeStr: string | undefined, base: Date): Date | null => {
+    if (!timeStr) return null;
+    const raw = String(timeStr).trim();
+    const isPM = /pm/i.test(raw);
+    const isAM = /am/i.test(raw);
+    const parts = raw.replace(/[^0-9:]/g, '').split(':');
+    if (parts.length < 2) return null;
+    let hh = parseInt(parts[0], 10);
+    const mm = parseInt(parts[1], 10);
+    if (isNaN(hh) || isNaN(mm)) return null;
+    if (isPM && hh < 12) hh += 12;
+    if (isAM && hh === 12) hh = 0;
+    const d = new Date(base);
+    d.setHours(hh, mm, 0, 0);
+    return d;
+  };
 
-    if (currentTime >= prayerTimeInMinutes) {
-      currentPrayer = prayers[i].name;
-    } else {
-      break;
+  // Find the first prayer whose time is > now (upcoming today)
+  for (const p of prayers) {
+    const pd = parseToDate(p.time, new Date());
+    if (!pd) continue;
+    if (pd.getTime() > now.getTime()) {
+      const dateStr = `${pd.getFullYear()}-${pd.getMonth() + 1}-${pd.getDate()}`;
+      return `${dateStr}_${p.name}`;
     }
   }
 
-  // Create a storage key with today's date and prayer period
-  const date = new Date();
-  const dateStr = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-  return `${dateStr}_${currentPrayer}`;
+  // If none found (all today's prayers passed), use Fajr time for tomorrow if available
+  const fajr = prayers.find((p) => p.name === 'fajr');
+  if (fajr && fajr.time) {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const pd = parseToDate(fajr.time, tomorrow);
+    if (pd) {
+      const dateStr = `${pd.getFullYear()}-${pd.getMonth() + 1}-${pd.getDate()}`;
+      return `${dateStr}_fajr`;
+    }
+  }
+
+  // Fallback: tomorrow with fajr label
+  const fallback = new Date();
+  fallback.setDate(fallback.getDate() + 1);
+  const dateStr = `${fallback.getFullYear()}-${fallback.getMonth() + 1}-${fallback.getDate()}`;
+  return `${dateStr}_fajr`;
 };
 
 export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
@@ -81,7 +96,10 @@ export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
           navigator.geolocation.getCurrentPosition(
             async (position) => {
               const { latitude, longitude } = position.coords;
-              const times = await getPrayerTimes(latitude, longitude);
+              const apiRes = await getPrayerTimes(latitude, longitude);
+              // The prayer API returns an envelope like { code: 200, data: { times: { Fajr: '04:xx', ... }, ... } }
+              // Normalize to the times object so getCurrentPrayerKey can read Fajr/Dhuhr/etc.
+              const times = apiRes?.data?.times || apiRes?.times || apiRes || null;
               if (times) {
                 setPrayerTimes(times);
                 const key = getCurrentPrayerKey(times);
@@ -152,6 +170,60 @@ export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // If the active category is the post-Salam azkar and we later obtain a prayer-based key,
+  // prefer the prayer-based storage key. This will migrate any existing date-based entry
+  // into the prayer-based key to avoid having duplicate/conflicting keys like:
+  // - quranpro_azkar_أذكار بعد السلام من الصلاة المفروضة_2026-4-1
+  // - quranpro_azkar_أذكار بعد السلام من الصلاة المفروضة_2026-5-1_maghrib
+  // Migration strategy:
+  // 1) If prayer-based key exists in localStorage, load it and set counts.
+  // 2) Otherwise, if a date-based key exists (created earlier), move it to the prayer-based key
+  //    and remove the old date-based key.
+  useEffect(() => {
+    const migratePostSalamKey = () => {
+      const category = 'أذكار بعد السلام من الصلاة المفروضة';
+      if (activeCategory !== category) return;
+      if (!azkarData || !Array.isArray(azkarData[category])) return;
+      if (!currentPrayerKey) return; // nothing to migrate yet
+
+      const prayerStorageKey = `quranpro_azkar_${category}_${currentPrayerKey}`;
+
+      // Build today's date key with consistent month formatting
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+      const dateStorageKey = `quranpro_azkar_${category}_${dateStr}`;
+
+      try {
+        const prayerStored = localStorage.getItem(prayerStorageKey);
+        if (prayerStored) {
+          // Prayer-based data already exists — use it
+          const parsed = JSON.parse(prayerStored);
+          if (parsed && parsed.data) setCounts(parsed.data);
+          return;
+        }
+
+        const dateStored = localStorage.getItem(dateStorageKey);
+        if (dateStored) {
+          // Migrate date-based storage into prayer-based storage so we only have one canonical key
+          localStorage.setItem(prayerStorageKey, dateStored);
+          try {
+            localStorage.removeItem(dateStorageKey);
+          } catch (e) {
+            // not critical if remove fails on some browsers (e.g., storage restrictions)
+            console.warn('Unable to remove old date-based azkar storage key', dateStorageKey, e);
+          }
+          const parsed = JSON.parse(dateStored);
+          if (parsed && parsed.data) setCounts(parsed.data);
+        }
+      } catch (e) {
+        console.error('Error migrating azkar storage keys', e);
+      }
+    };
+
+    migratePostSalamKey();
+    // Re-run whenever the prayer-based key, azkar data, or active category changes
+  }, [currentPrayerKey, azkarData, activeCategory]);
+
   const initializeCounts = (azkarList: Zikr[], category: string, prayerKey?: string) => {
     // Only use prayer-time reset for "أذكار بعد السلام من الصلاة المفروضة"
     // All other categories reset daily at midnight
@@ -164,7 +236,8 @@ export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
     } else {
       // Daily reset (date-based) for all other categories
       const date = new Date();
-      const dateStr = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+      // Use getMonth() + 1 to keep the same human-readable month format used elsewhere
+      const dateStr = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
       storageKey = `quranpro_azkar_${category}_${dateStr}`;
     }
     
@@ -216,7 +289,8 @@ export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
       } else {
         // Daily reset (date-based) for all other categories
         const date = new Date();
-        const dateStr = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+        // Keep month format consistent: getMonth() + 1
+        const dateStr = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
         storageKey = `quranpro_azkar_${activeCategory}_${dateStr}`;
       }
       
