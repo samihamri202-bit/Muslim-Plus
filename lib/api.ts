@@ -223,23 +223,48 @@ const HADITH_BASE_URL = "https://hadithapi.com/api";
 const HADITH_TIMEOUT_MS = 10000;
 
 async function fetchHadithJson<T>(url: string): Promise<T | null> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), HADITH_TIMEOUT_MS);
+  const maxRetries = 1; // number of retries on abort/network errors
 
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      next: { revalidate: 21600 },
-    });
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), HADITH_TIMEOUT_MS);
 
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch (error) {
-    console.error("Hadith API fetch error:", error);
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
+    try {
+      const res = await fetch(url, {
+        signal: controller.signal,
+        next: { revalidate: 21600 },
+      });
+
+      if (!res.ok) return null;
+      return (await res.json()) as T;
+    } catch (error: unknown) {
+      // Detect AbortError robustly (covers DOMException or Error)
+      const errorString = String(error || '');
+      const isAbort = (error instanceof Error && error.name === 'AbortError') || errorString.includes('AbortError');
+
+      if (isAbort) {
+        // Debug log for aborted requests. Retry if we haven't exhausted attempts.
+        console.debug(`Hadith API fetch aborted (timeout) attempt=${attempt} url=${url}`);
+
+        if (attempt < maxRetries) {
+          // exponential backoff before retrying
+          const backoff = 200 * Math.pow(2, attempt);
+          // eslint-disable-next-line no-await-in-loop
+          await new Promise((r) => setTimeout(r, backoff));
+          continue; // retry
+        }
+        // final abort
+        return null;
+      }
+
+      console.error('Hadith API fetch error:', error);
+      return null;
+    } finally {
+      clearTimeout(timeoutId);
+    }
   }
+
+  return null;
 }
 
 export interface HadithBook {
@@ -275,6 +300,7 @@ export interface Hadith {
     chapterArabic: string;
     chapterEnglish: string;
   };
+  description?: string; // commentary / explanation for the hadith (if available)
 }
 
 export async function getHadithBooks(): Promise<HadithBook[]> {
@@ -282,10 +308,38 @@ export async function getHadithBooks(): Promise<HadithBook[]> {
     `${HADITH_BASE_URL}/books?apiKey=${HADITH_API_KEY}`
   );
 
-  return data?.books || [];
+  const books = data?.books || [];
+
+  // Ensure Nawawi's 40 is available locally as it's not always present in the external API
+  const exists = books.find((b) => b.bookSlug === 'nawawi-40');
+  if (!exists) {
+    books.unshift({
+      id: 999999,
+      bookName: "Nawawi's Forty Hadiths",
+      writerName: 'Imam Nawawi',
+      bookSlug: 'nawawi-40',
+      hadiths_count: '40',
+      chapters_count: '1',
+    });
+  }
+
+  return books;
 }
 
 export async function getHadithChapters(bookSlug: string): Promise<HadithChapter[]> {
+  // Special-case nawawi-40 which is stored as a single JSON file in this project
+  if (bookSlug === 'nawawi-40') {
+    return [
+      {
+        id: 1,
+        chapterNumber: '1',
+        chapterEnglish: "Nawawi's Forty",
+        chapterArabic: 'الأحاديث الأربعون النووية',
+        bookSlug: 'nawawi-40',
+      },
+    ];
+  }
+
   const data = await fetchHadithJson<{ chapters?: HadithChapter[] }>(
     `${HADITH_BASE_URL}/${bookSlug}/chapters?apiKey=${HADITH_API_KEY}`
   );
@@ -311,6 +365,67 @@ export async function getHadiths(
   }
 
   const url = `${HADITH_BASE_URL}/hadiths?apiKey=${HADITH_API_KEY}&book=${bookSlug}&chapter=${chapterNumber}&paginate=25&page=${page}${searchParam}`;
+
+  // Special handling for Nawawi 40: fetch the JSON from the GitHub raw file and adapt
+  if (bookSlug === 'nawawi-40') {
+    try {
+      const res = await fetch('https://raw.githubusercontent.com/osamayy/40-hadith-nawawi-db/main/40-hadith-nawawi.json');
+      if (!res.ok) return { data: [], last_page: 1 };
+
+      // Define the expected shape of the nawawi JSON entries
+      interface NawawiHadithRaw {
+        number?: string | number;
+        hadith?: string;
+        arabic?: string;
+        text?: string;
+        description?: string;
+        english?: string;
+        reference?: string;
+        [key: string]: unknown;
+      }
+
+      const raw: NawawiHadithRaw[] = await res.json();
+
+      // Map the JSON structure into our Hadith interface
+      const mapped = raw.map((item, idx) => {
+        return {
+          id: 1000000 + idx,
+          hadithNumber: item.number ? String(item.number) : String(idx + 1),
+          hadithArabic: (item.hadith || item.arabic || item.text || '') as string,
+          // English translation field if present in the source
+          hadithEnglish: (item.english || item.translation || '') as string,
+          // The 'description' in the source JSON is typically commentary/explanation (often Arabic)
+          description: (item.description || item.meaning || '') as string,
+          englishNarrator: (item.reference || '') as string,
+          status: 'Unknown',
+          bookSlug: 'nawawi-40',
+          book: { bookName: "Nawawi's Forty Hadiths", bookSlug: 'nawawi-40' },
+          chapter: { chapterArabic: 'الأحاديث الأربعون النووية', chapterEnglish: "Nawawi's Forty" },
+        } as Hadith;
+      });
+
+      // Apply simple locale-aware filtering
+      let filtered = mapped;
+      if (query) {
+        const q = query.toLowerCase();
+        if (locale === 'ar') {
+          filtered = mapped.filter((h) => (h.hadithArabic || '').toLowerCase().includes(q));
+        } else {
+          filtered = mapped.filter((h) => (h.hadithEnglish || '').toLowerCase().includes(q));
+        }
+      }
+
+      const perPage = 25;
+      const last_page = Math.max(1, Math.ceil(filtered.length / perPage));
+      const start = (page - 1) * perPage;
+      const pageData = filtered.slice(start, start + perPage);
+
+      return { data: pageData, last_page };
+    } catch (e) {
+      console.error('Nawawi fetch error', e);
+      return { data: [], last_page: 1 };
+    }
+  }
 
   try {
     const res = await fetch(url);

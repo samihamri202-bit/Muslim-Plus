@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, use, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, use } from "react";
 import { getHadiths, Hadith } from "@/lib/api";
-import { Search, ChevronLeft, ChevronRight, Loader2, Copy, Check, ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, Loader2, Copy, Check, ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Link } from "@/i18n/routing"; // Ensure Link is imported from your i18n config
 import { HADITH_BOOK_MAPPING } from '@/lib/hadithBooks';
@@ -26,6 +26,7 @@ export default function HadithListPage({ params }: PageProps) {
   const [lastPage, setLastPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
 
   const isRtl = locale === 'ar';
 
@@ -40,21 +41,27 @@ export default function HadithListPage({ params }: PageProps) {
       .replace(/\s+/g, " ")
       .trim();
 
-  const updateUrl = (newPage: number, newQuery: string) => {
+  const updateUrl = useCallback((newPage: number, newQuery: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", newPage.toString());
     if (newQuery) params.set("q", newQuery);
     else params.delete("q");
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
-  };
 
-  const fetchContent = async (targetPage = page, targetQuery = searchQuery) => {
+    // Avoid pushing the same URL repeatedly which can cause a navigation/render loop
+    const nextQuery = params.toString();
+    const currentQuery = searchParams.toString();
+    if (nextQuery === currentQuery) return;
+
+    router.push(`${pathname}?${nextQuery}`, { scroll: false });
+  }, [pathname, router, searchParams]);
+
+  const fetchContent = useCallback(async (targetPage = page, targetQuery = searchQuery) => {
     setLoading(true);
     const result = await getHadiths(bookSlug, chapterNumber, targetPage, targetQuery, locale);
     setHadiths(result.data);
     setLastPage(result.last_page);
     setLoading(false);
-  };
+  }, [bookSlug, chapterNumber, locale, page, searchQuery]);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -63,7 +70,7 @@ export default function HadithListPage({ params }: PageProps) {
     }, 0);
 
     return () => window.clearTimeout(timeoutId);
-  }, [page]);
+  }, [page, fetchContent, updateUrl, searchQuery]);
 
   const normalizedQuery = useMemo(
     () => normalizeHadithSearch(searchQuery),
@@ -98,6 +105,43 @@ export default function HadithListPage({ params }: PageProps) {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const toggleExpanded = (id: number) => {
+    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const renderDescription = (desc?: string, id?: number) => {
+    if (!desc) return null;
+    const key = id ?? 0;
+    const isExpanded = !!expanded[key];
+    const previewLength = 320;
+
+    // preserve newlines
+    const content = isExpanded || desc.length <= previewLength ? desc : desc.slice(0, previewLength).trim() + '...';
+
+    return (
+      <div className="mt-4 text-slate-500 dark:text-slate-400 leading-relaxed text-sm font-medium">
+        <div style={{ whiteSpace: 'pre-wrap' }}>{content}</div>
+        {desc.length > previewLength && (
+          <button
+            onClick={() => toggleExpanded(key)}
+            className="mt-2 inline-flex items-center gap-2 text-emerald-600 hover:underline text-sm font-bold"
+            aria-expanded={isExpanded}
+          >
+            {isExpanded ? (
+              <>
+                {isRtl ? 'عرض أقل' : 'Show less'} <ChevronUp size={14} />
+              </>
+            ) : (
+              <>
+                {isRtl ? 'عرض المزيد' : 'Show more'} <ChevronDown size={14} />
+              </>
+            )}
+          </button>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -180,6 +224,7 @@ export default function HadithListPage({ params }: PageProps) {
                   <p className="text-xl md:text-2xl font-bold text-slate-800 dark:text-slate-200 leading-[1.8] font-arabic text-right">
                     {h.hadithArabic}
                   </p>
+                  {renderDescription(h.description, h.id)}
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -189,6 +234,7 @@ export default function HadithListPage({ params }: PageProps) {
                   <p className="text-slate-700 dark:text-slate-200 leading-relaxed font-medium text-base md:text-lg">
                     &quot;{h.hadithEnglish}&quot;
                   </p>
+                  {renderDescription(h.description, h.id)}
                 </div>
               )}
             </div>

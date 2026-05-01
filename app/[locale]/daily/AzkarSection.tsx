@@ -1,14 +1,60 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getAzkar, Zikr } from "@/lib/api";
+import { getAzkar, getPrayerTimes, Zikr } from "@/lib/api";
 import { Loader2, HeartHandshake, ChevronRight, ChevronLeft, CheckCircle2 } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 
-// Helper to get today's date as a simple string
-const getTodayString = () => {
+// Helper to get the current prayer period key (used for storage)
+// Returns a string like "fajr", "dhuhr", etc. based on the current time and prayer schedule
+const getCurrentPrayerKey = (prayerTimes: Record<string, string> | null | undefined): string => {
+  const now = new Date();
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const currentTime = hours * 60 + minutes; // minutes since midnight
+
+  // If prayer times are not available, just return date-based key
+  if (!prayerTimes) {
+    const date = new Date();
+    const dateStr = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    return `${dateStr}_default`;
+  }
+
+  // Parse prayer times and find which prayer period we're in
+  const prayers = [
+    { name: 'fajr', time: prayerTimes.Fajr || prayerTimes.fajr },
+    { name: 'dhuhr', time: prayerTimes.Dhuhr || prayerTimes.dhuhr },
+    { name: 'asr', time: prayerTimes.Asr || prayerTimes.asr },
+    { name: 'maghrib', time: prayerTimes.Maghrib || prayerTimes.maghrib },
+    { name: 'isha', time: prayerTimes.Isha || prayerTimes.isha },
+  ];
+
+  let currentPrayer = 'fajr'; // default
+  for (let i = 0; i < prayers.length; i++) {
+    // Skip if time is undefined or empty
+    if (!prayers[i].time) continue;
+    
+    const timeParts = prayers[i].time.split(':');
+    if (timeParts.length < 2) continue; // Invalid time format
+    
+    const prayerHours = parseInt(timeParts[0], 10);
+    const prayerMinutes = parseInt(timeParts[1], 10);
+    
+    if (isNaN(prayerHours) || isNaN(prayerMinutes)) continue; // Invalid numbers
+    
+    const prayerTimeInMinutes = prayerHours * 60 + prayerMinutes;
+
+    if (currentTime >= prayerTimeInMinutes) {
+      currentPrayer = prayers[i].name;
+    } else {
+      break;
+    }
+  }
+
+  // Create a storage key with today's date and prayer period
   const date = new Date();
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+  const dateStr = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+  return `${dateStr}_${currentPrayer}`;
 };
 
 export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
@@ -23,6 +69,47 @@ export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
   const [activeCategory, setActiveCategory] = useState<string>("");
   const [counts, setCounts] = useState<Record<number, number>>({});
   const [azkarLoading, setAzkarLoading] = useState(true);
+  const [prayerTimes, setPrayerTimes] = useState<Record<string, string> | null>(null);
+  const [currentPrayerKey, setCurrentPrayerKey] = useState<string>("");
+
+  // Fetch Prayer Times based on user's location
+  useEffect(() => {
+    const fetchPrayerTimes = async () => {
+      try {
+        // Get user's geolocation
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            async (position) => {
+              const { latitude, longitude } = position.coords;
+              const times = await getPrayerTimes(latitude, longitude);
+              if (times) {
+                setPrayerTimes(times);
+                const key = getCurrentPrayerKey(times);
+                setCurrentPrayerKey(key);
+              }
+            },
+            (error) => {
+              console.warn("Geolocation error, using default prayer times:", error);
+              // You can set a default location or handle gracefully
+            }
+          );
+        }
+      } catch (error) {
+        console.error("Error fetching prayer times:", error);
+      }
+    };
+
+    fetchPrayerTimes();
+    // Update prayer key every minute to catch prayer time changes
+    const interval = setInterval(() => {
+      if (prayerTimes) {
+        const key = getCurrentPrayerKey(prayerTimes);
+        setCurrentPrayerKey(key);
+      }
+    }, 60000); // check every minute
+
+    return () => clearInterval(interval);
+  }, [prayerTimes]);
 
   // 3. Fetch Azkar
   useEffect(() => {
@@ -65,10 +152,23 @@ export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const initializeCounts = (azkarList: Zikr[], category: string) => {
-    const storageKey = `quranpro_azkar_${category}`;
+  const initializeCounts = (azkarList: Zikr[], category: string, prayerKey?: string) => {
+    // Only use prayer-time reset for "أذكار بعد السلام من الصلاة المفروضة"
+    // All other categories reset daily at midnight
+    const isPostSalamAzkar = category === 'أذكار بعد السلام من الصلاة المفروضة';
+    
+    let storageKey: string;
+    if (isPostSalamAzkar && prayerKey) {
+      // Prayer-time based reset for post-Salam azkar
+      storageKey = `quranpro_azkar_${category}_${prayerKey}`;
+    } else {
+      // Daily reset (date-based) for all other categories
+      const date = new Date();
+      const dateStr = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+      storageKey = `quranpro_azkar_${category}_${dateStr}`;
+    }
+    
     const storedData = localStorage.getItem(storageKey);
-    const today = getTodayString();
 
     let parsed = null;
     try {
@@ -77,7 +177,8 @@ export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
       console.error("Error parsing local storage data", e);
     }
 
-    if (parsed && parsed.date === today && parsed.data) {
+    // If we have stored data for this period, use it; otherwise, initialize fresh
+    if (parsed && parsed.data) {
       setCounts(parsed.data);
     } else {
       const initialCounts: Record<number, number> = {};
@@ -88,13 +189,13 @@ export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
         });
       }
       setCounts(initialCounts);
-      localStorage.setItem(storageKey, JSON.stringify({ date: today, data: initialCounts }));
+      localStorage.setItem(storageKey, JSON.stringify({ data: initialCounts }));
     }
   };
 
   const handleCategoryChange = (cat: string) => {
     setActiveCategory(cat);
-    initializeCounts(azkarData[cat], cat);
+    initializeCounts(azkarData[cat], cat, currentPrayerKey);
 
     const params = new URLSearchParams(searchParams.toString());
     params.set("cat", cat);
@@ -106,8 +207,20 @@ export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
       const newCounts = { ...counts, [index]: counts[index] - 1 };
       setCounts(newCounts);
 
-      const today = getTodayString();
-      localStorage.setItem(`quranpro_azkar_${activeCategory}`, JSON.stringify({ date: today, data: newCounts }));
+      // Use the same logic as initializeCounts for storage key
+      const isPostSalamAzkar = activeCategory === 'أذكار بعد السلام من الصلاة المفروضة';
+      let storageKey: string;
+      if (isPostSalamAzkar && currentPrayerKey) {
+        // Prayer-time based reset for post-Salam azkar
+        storageKey = `quranpro_azkar_${activeCategory}_${currentPrayerKey}`;
+      } else {
+        // Daily reset (date-based) for all other categories
+        const date = new Date();
+        const dateStr = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+        storageKey = `quranpro_azkar_${activeCategory}_${dateStr}`;
+      }
+      
+      localStorage.setItem(storageKey, JSON.stringify({ data: newCounts }));
     }
   };
 
@@ -182,8 +295,7 @@ export default function AzkarSection({ isRtl }: { isRtl: boolean }) {
                 const isComplete = counts[index] === 0;
                 const totalCount = parseInt(zikr?.count) || 1;
                 const progress = isComplete ? 100 : ((totalCount - counts[index]) / totalCount) * 100;
-
-                // 🧹 دالة تنظيف صارمة
+                
                 const rawContent = zikr?.content || "";
                 const cleanContent = typeof rawContent === 'string'
                   ? rawContent.replace(/\\n/g, " ").replace(/[\[\]']/g, "").replace(/,/g, " ").replace(/;/g, "").replace(/"/g, "").replace(/\s+/g, " ").trim()

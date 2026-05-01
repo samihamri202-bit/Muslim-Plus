@@ -8,6 +8,7 @@ export const HADITH_BOOK_MAPPING: Record<string, { nameAr: string; writerAr: str
   mishkat: { nameAr: 'مشكاة المصابيح', writerAr: 'الخطيب التبريزي' },
   'musnad-ahmad': { nameAr: 'مسند أحمد', writerAr: 'الإمام أحمد بن حنبل' },
   'al-silsila-sahiha': { nameAr: 'السلسلة الصحيحة', writerAr: 'العلامة الألباني' },
+  'nawawi-40': { nameAr: 'الأحاديث الأربعون النووية', writerAr: 'الإمام النووي' },
 };
 
 export const HADITH_BOOK_ENGLISH_NAMES: Record<string, string> = {
@@ -20,5 +21,6 @@ export const HADITH_BOOK_ENGLISH_NAMES: Record<string, string> = {
   mishkat: 'Mishkat al-Masabih',
   'musnad-ahmad': 'Musnad Ahmad',
   'al-silsila-sahiha': 'Al-Silsila al-Sahiha',
+  'nawawi-40': `Nawawi's Forty Hadiths`,
 };
 
