@@ -57,20 +57,29 @@ export default function Navbar() {
             className={`flex items-center justify-between py-3 ${isRtl ? "flex-row-reverse" : ""
             }`}
           >
-            {/* Logo */}
+                        {/* Logo */}
             <Link
               href="/"
               onClick={closeMenu}
               className={`group flex items-center gap-3 ${isRtl ? "flex-row-reverse" : ""
               }`}
             >
-              <div className="h-11 w-11 rounded-2xl bg-linear-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center font-black text-lg shadow-lg group-hover:shadow-emerald-500/30 group-hover:scale-105 transition-all duration-300">
-                Q
+              <div className="h-11 w-11 rounded-2xl bg-linear-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center font-black text-xl shadow-lg group-hover:shadow-emerald-500/30 group-hover:scale-105 transition-all duration-300">
+                {isRtl ? "م" : "M"}
               </div>
               <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-                Quran<span className="text-emerald-600 dark:text-emerald-400">Pro</span>
+                {isRtl ? (
+                  <>
+                    مسلم <span className="text-emerald-600 dark:text-emerald-400">برو</span>
+                  </>
+                ) : (
+                  <>
+                    Muslim<span className="text-emerald-600 dark:text-emerald-400">Pro</span>
+                  </>
+                )}
               </span>
             </Link>
+
 
             {/* Desktop Links */}
             <div
