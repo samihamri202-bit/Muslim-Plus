@@ -139,7 +139,6 @@ export default function AdhanPage() {
       const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       const mainPrayers = prayerTimes.filter((p) => p.key !== "Sunrise");
 
-      // تشغيل الأذان تلقائياً عند دخول وقت الصلاة
       if (adhanEnabled && now.getSeconds() === 0) {
         const matchedPrayer = mainPrayers.find((p) => p.time === nowHHMM);
         const playKey = `${matchedPrayer?.key}-${nowHHMM}`;
@@ -257,4 +256,5 @@ export default function AdhanPage() {
               </div>
             </div>
 
-            <div className="mt-2 flex items-center gap-2 text-xs sm:text-sm text-slate-300 bg-black/30 px-4 py-2 rounded-2xl border border-white/10">
+
+      
