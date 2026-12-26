@@ -41,6 +41,10 @@ export async function generateMetadata({
       template: isAr ? '%s | سامي للقرآن الكريم' : '%s | SamiQuran',
     },
     description: siteDesc,
+    icons: {
+      icon: '/logo.png',
+      apple: '/logo.png',
+    },
     keywords: [
       'سامي للقرآن الكريم',
       'سامي للقرآن',
