@@ -1,6 +1,6 @@
- "use client";
+"use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { 
@@ -13,6 +13,18 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+
+  // اكتشاف الهاتف أو الحاسوب
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkScreen = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkScreen();
+    window.addEventListener("resize", checkScreen);
+    return () => window.removeEventListener("resize", checkScreen);
+  }, []);
 
   const isAr = !pathname?.startsWith("/en");
   const langPrefix = isAr ? "/ar" : "/en";
@@ -33,6 +45,146 @@ export default function Navbar() {
     { name: isAr ? "صدقة جارية" : "Sadaqah", href: `${langPrefix}/sadaqah`, icon: HeartHandshake },
   ];
 
+  // =========================================================================
+  // 1. تصميم الهاتف فقط (أيقونات صغيرة ومضغوطة للشاشة الصغيرة)
+  // =========================================================================
+  if (isMobile) {
+    return (
+      <>
+        {/* الشريط العلوي للهاتف */}
+        <div className="fixed top-2.5 left-2.5 right-2.5 z-30 flex items-center justify-between pointer-events-none">
+          <Link 
+            href={langPrefix} 
+            className="pointer-events-auto flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-sm border border-[#D4AF37]/30 shadow-md"
+          >
+            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] flex items-center justify-center text-[#08080A] font-black text-xs">
+              س
+            </div>
+            <span className="font-extrabold text-xs bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] bg-clip-text text-transparent">
+              {isAr ? "سامي للقرآن" : "SamiQuran"}
+            </span>
+          </Link>
+
+          <div className="pointer-events-auto flex items-center gap-1.5">
+            <button
+              onClick={() => router.back()}
+              aria-label={isAr ? "رجوع" : "Back"}
+              className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm border border-[#D4AF37]/40 text-[#F3E5AB] flex items-center justify-center shadow-md cursor-pointer"
+            >
+              <Undo2 size={14} />
+            </button>
+
+            <Link
+              href={toggleLangHref}
+              className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm border border-[#D4AF37]/40 text-[#D4AF37] flex items-center justify-center text-[10px] font-black shadow-md"
+            >
+              {isAr ? "EN" : "ع"}
+            </Link>
+          </div>
+        </div>
+
+        {/* زر القائمة العائم للهاتف (مصغر حتى لا يغطي الشاشة) */}
+        {!isOpen && (
+          <button
+            onClick={() => setIsOpen(true)}
+            aria-label={isAr ? "فتح القائمة" : "Open Menu"}
+            className={`fixed bottom-5 ${isAr ? "right-3" : "left-3"} z-40 w-11 h-11 rounded-full bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#8A6208] p-[1.5px] shadow-xl cursor-pointer`}
+          >
+            <div className="w-full h-full rounded-full bg-[#0A0A0D]/90 backdrop-blur-md flex flex-col items-center justify-center text-[#F3E5AB]">
+              <Menu size={16} className="text-[#D4AF37]" />
+              <span className="text-[7px] font-bold text-[#F3E5AB]">
+                {isAr ? "القائمة" : "Menu"}
+              </span>
+            </div>
+          </button>
+        )}
+
+        {isOpen && (
+          <div
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1.5px]"
+          />
+        )}
+
+        {/* القائمة الجانبية للهاتف */}
+        <aside
+          dir={isAr ? "rtl" : "ltr"}
+          className={`fixed top-0 ${isAr ? "right-0 border-l" : "left-0 border-r"} z-50 h-screen w-64 bg-[#0A0A0D]/90 backdrop-blur-md border-[#D4AF37]/35 p-3.5 flex flex-col justify-between shadow-2xl transition-transform duration-300
+          ${isOpen ? "translate-x-0" : isAr ? "translate-x-full" : "-translate-x-full"}`}
+        >
+          <div>
+            <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-[#D4AF37]/25">
+              <Link href={langPrefix} onClick={() => setIsOpen(false)} className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] flex items-center justify-center text-[#08080A] font-black text-sm">
+                  س
+                </div>
+                <div>
+                  <h2 className="font-extrabold text-sm text-[#F3E5AB]">
+                    {isAr ? "سامي للقرآن" : "SamiQuran"}
+                  </h2>
+                  <p className="text-[9px] text-[#D4AF37]/80">
+                    {isAr ? "تلاوة • أذكار • تدبر" : "Quran • Azkar • Reflect"}
+                  </p>
+                </div>
+              </Link>
+
+              <button
+                onClick={() => setIsOpen(false)}
+                className="p-1.5 rounded-full bg-[#16161C]/80 border border-[#D4AF37]/30 text-[#F3E5AB] cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <nav className="space-y-1 overflow-y-auto max-h-[calc(100vh-150px)] pl-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsOpen(false)}
+                    className={`flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all ${
+                      isActive
+                        ? "bg-gradient-to-r from-[#D4AF37]/30 to-[#AA7C11]/15 text-[#F3E5AB] border border-[#D4AF37]"
+                        : "text-gray-200 hover:text-[#F3E5AB] hover:bg-white/10"
+                    }`}
+                  >
+                    <Icon size={15} className={isActive ? "text-[#F3E5AB]" : "text-[#D4AF37]"} />
+                    <span className="text-xs font-semibold">{item.name}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="flex gap-1.5 pt-2 border-t border-[#D4AF37]/20">
+            <button
+              onClick={() => { setIsOpen(false); router.back(); }}
+              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-[#141418]/85 border border-[#D4AF37]/35 text-[#F3E5AB] font-bold text-[11px] cursor-pointer"
+            >
+              <Undo2 size={13} />
+              <span>{isAr ? "رجوع" : "Back"}</span>
+            </button>
+
+            <Link
+              href={toggleLangHref}
+              onClick={() => setIsOpen(false)}
+              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-[#141418]/85 border border-[#D4AF37]/35 text-[#D4AF37] font-bold text-[11px]"
+            >
+              <Globe size={13} />
+              <span>{isAr ? "English" : "عربي"}</span>
+            </Link>
+          </div>
+        </aside>
+      </>
+    );
+  }
+
+  // =========================================================================
+  // 2. تصميم الحاسوب فقط (كما كان تماماً بدون أي تغيير)
+  // =========================================================================
   return (
     <>
       <div className="fixed top-4 left-4 right-4 z-30 flex items-center justify-between pointer-events-none">
@@ -162,4 +314,5 @@ export default function Navbar() {
     </>
   );
 }
+
 
