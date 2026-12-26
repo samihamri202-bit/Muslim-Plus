@@ -212,23 +212,13 @@ export default function AdhanPage() {
   };
 
   return (
-    <div
-      dir="rtl"
-      className="relative min-h-screen w-full overflow-hidden text-white font-sans selection:bg-amber-500/30"
-    >
+    <div dir="rtl" className="relative min-h-screen w-full overflow-hidden text-white font-sans selection:bg-amber-500/30">
       <div className="fixed inset-0 bg-gradient-to-b from-slate-950/85 via-slate-900/75 to-slate-950/95 backdrop-blur-[2px]" />
 
-      <audio
-        ref={audioRef}
-        onEnded={() => setIsPlayingTest(false)}
-        preload="none"
-      />
+      <audio ref={audioRef} onEnded={() => setIsPlayingTest(false)} preload="none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
         <header className="relative rounded-3xl bg-white/[0.06] border border-white/15 backdrop-blur-xl p-6 sm:p-10 shadow-2xl overflow-hidden">
-          <div className="absolute -top-24 -left-24 w-72 h-72 bg-amber-500/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-
           <div className="relative flex flex-col items-center text-center gap-4">
             <div className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-amber-200/90 bg-white/10 border border-white/10 px-4 py-1.5 rounded-full">
               <span className="flex items-center gap-1.5">
@@ -248,13 +238,22 @@ export default function AdhanPage() {
                 المتبقي على أذان <span className="text-amber-400 font-bold text-lg">{nextPrayerName}</span>
               </p>
 
-              <div
-                dir="ltr"
-                className="text-5xl sm:text-7xl md:text-8xl font-black tracking-wider font-mono bg-gradient-to-b from-white via-amber-100 to-amber-400 bg-clip-text text-transparent drop-shadow-[0_10px_25px_rgba(251,191,36,0.25)] py-2"
-              >
+              <div dir="ltr" className="text-5xl sm:text-7xl md:text-8xl font-black tracking-wider font-mono bg-gradient-to-b from-white via-amber-100 to-amber-400 bg-clip-text text-transparent py-2">
                 {countdown}
               </div>
             </div>
+
+            <div className="mt-2 flex items-center gap-2 text-xs sm:text-sm text-slate-300 bg-black/30 px-4 py-2 rounded-2xl border border-white/10">
+              <Volume2 className="w-4 h-4 text-amber-400" />
+              <span>المؤذن المختار:</span>
+              <span className="font-bold text-white">{selectedMuezzin.name}</span>
+            </div>
+          </div>
+        </header>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <section className="lg:col-span-8 space-y-4">
+            <div className="flex items-center justify-between px-2">
 
 
       
