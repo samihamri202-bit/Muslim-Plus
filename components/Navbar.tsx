@@ -43,7 +43,7 @@
             className={`flex items-center justify-between py-3 ${isRtl ? "flex-row-reverse" : ""
             }`}
           >
-                        {/* Logo */}
+                                    {/* Logo */}
             <Link
               href="/"
               onClick={closeMenu}
@@ -51,32 +51,20 @@
               }`}
             >
               <div className="h-11 w-11 rounded-2xl bg-linear-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center font-black text-xl shadow-lg group-hover:shadow-emerald-500/30 group-hover:scale-105 transition-all duration-300">
-                {isRtl ? "م" : "M"}
+                {isRtl ? "س" : "S"}
               </div>
               <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
                 {isRtl ? (
                   <>
-                    مسلم <span className="text-emerald-600 dark:text-emerald-400">برو</span>
+                    سامي <span className="text-emerald-600 dark:text-emerald-400">للقرآن</span>
                   </>
                 ) : (
                   <>
-                    Muslim<span className="text-emerald-600 dark:text-emerald-400">Pro</span>
+                    Sami<span className="text-emerald-600 dark:text-emerald-400">Quran</span>
                   </>
                 )}
               </span>
             </Link>
-
-
-            {/* Desktop Links */}
-            <div
-              className={`hidden lg:flex items-center gap-1.5 relative ${isRtl ? "flex-row-reverse" : ""
-              }`}
-            >
-              {navLinks.map((link) => {
-                // To keep the active state working nicely even for subpages like /sadaqah/token
-                const active = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
-                return (
-                  <Link
                     key={link.href}
                     href={link.href}
                     onClick={closeMenu}
