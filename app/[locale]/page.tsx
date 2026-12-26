@@ -90,7 +90,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </p>
 
           <div className="flex flex-wrap justify-center gap-6">
-            {/* زر اقرأ المصحف بالذهبي الفاخر */}
             <Link
               href="/mushaf"
               className="px-10 py-5 bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] text-[#08080A] rounded-2xl font-extrabold shadow-[0_0_30px_rgba(212,175,55,0.4)] hover:brightness-110 transition-all active:scale-95"
@@ -98,10 +97,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {isRtl ? 'اقرأ المصحف' : 'Read Quran'}
             </Link>
 
-            {/* زر ابدأ الاستماع بالزجاج الشفاف العصري ويتحول للأبيض عند النقر */}
             <Link
               href="/reciters"
-              className="px-10 py-5 bg-white/10 backdrop-blur-md text-[#F3E5AB] border border-[#D4AF37]/45 rounded-2xl font-bold hover:bg-white/20 hover:border-[#F3E5AB] active:bg-white active:text-[#08080A] transition-all shadow-lg active:scale-95"
+              className="px-10 py-5 bg-white/10 text-[#F3E5AB] border border-[#D4AF37]/45 rounded-2xl font-bold hover:bg-white/20 hover:border-[#F3E5AB] active:bg-white active:text-[#08080A] transition-all shadow-lg active:scale-95"
             >
               {t('startListening')}
             </Link>
@@ -127,10 +125,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <Link
                 key={i}
                 href={service.href as any}
-                className="group relative p-8 md:p-10 bg-[#121216]/90 rounded-[36px] border border-[#D4AF37]/25 hover:border-[#D4AF37] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_35px_rgba(212,175,55,0.18)] active:scale-95"
+                className="group relative p-8 md:p-10 bg-[#121216]/90 rounded-[36px] border border-[#D4AF37]/25 hover:border-[#D4AF37] transition-all duration-300 hover:-translate-y-1 active:scale-95"
               >
                 <div className={`flex flex-col items-center sm:items-start gap-6 ${isRtl ? 'text-center sm:text-right' : 'text-center sm:text-left'}`}>
-                  <div className="w-16 h-16 rounded-2xl bg-[#1A1A20] border border-[#D4AF37]/30 flex items-center justify-center text-[#D4AF37] group-hover:bg-[#D4AF37] group-hover:text-[#08080A] group-hover:scale-110 transition-all duration-300">
+                  <div className="w-16 h-16 rounded-2xl bg-[#1A1A20] border border-[#D4AF37]/30 flex items-center justify-center text-[#D4AF37] group-hover:bg-[#D4AF37] group-hover:text-[#08080A] transition-all duration-300">
                     {service.icon}
                   </div>
                   <div className="flex-1">
@@ -148,10 +146,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
 
         {/* 3. قسم المصحف والتفسير */}
-        <section className="relative bg-[#111115] border border-[#D4AF37]/35 rounded-[44px] overflow-hidden p-10 lg:p-20 text-white shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
-          <div className="absolute -top-40 -right-40 w-96 h-96 bg-[#D4AF37] rounded-full blur-[140px] opacity-15 pointer-events-none" />
-          <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-[#AA7C11] rounded-full blur-[140px] opacity-15 pointer-events-none" />
-
+        <section className="relative bg-[#111115] border border-[#D4AF37]/35 rounded-[44px] overflow-hidden p-10 lg:p-20 text-white shadow-2xl">
           <div className={`relative z-10 flex flex-col lg:flex-row items-center justify-between gap-16 ${isRtl ? 'lg:flex-row-reverse' : ''}`}>
             <div className={`max-w-xl ${isRtl ? 'text-right' : 'text-left'}`}>
               <h2 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1C1C22] border border-[#D4AF37]/40 text-sm font-black uppercase tracking-[0.2em] text-[#F3E5AB] mb-6">
@@ -168,15 +163,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <span className="px-3.5 py-1.5 rounded-full bg-[#1A1A20] border border-[#D4AF37]/30 text-xs font-bold text-[#F3E5AB]">{isRtl ? 'التفسير المدمج' : 'Built-in Tafsir'}</span>
                 <span className="px-3.5 py-1.5 rounded-full bg-[#1A1A20] border border-[#D4AF37]/30 text-xs font-bold text-[#F3E5AB]">{isRtl ? 'قراءة مريحة' : 'Comfort Reading'}</span>
               </div>
-              <Link href="/mushaf" className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] text-[#08080A] rounded-2xl font-extrabold hover:brightness-110 transition-all active:scale-95 shadow-[0_0_25px_rgba(212,175,55,0.35)] group">
+              <Link href="/mushaf" className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] text-[#08080A] rounded-2xl font-extrabold hover:brightness-110 transition-all active:scale-95 group">
                 <span>{isRtl ? 'تصفح المصحف والتفسير' : 'Open Mushaf & Tafsir'}</span>
-                <ArrowRight size={20} className={`transition-transform ${isRtl ? 'rotate-180' : ''}`} />
+                <ArrowRight size={20} className={isRtl ? 'rotate-180' : ''} />
               </Link>
             </div>
 
             <div className="relative w-full lg:w-1/2 aspect-square lg:aspect-video bg-[#0A0A0D] rounded-[36px] border border-[#D4AF37]/30 flex items-center justify-center overflow-hidden shadow-2xl">
               <BookOpen size={120} className="text-[#D4AF37]/15 absolute" />
-              <div className="quran-text text-[#F3E5AB] text-3xl md:text-5xl leading-loose text-center px-10 select-none drop-shadow-[0_0_15px_rgba(212,175,55,0.4)]">
+              <div className="quran-text text-[#F3E5AB] text-3xl md:text-5xl leading-loose text-center px-10 select-none">
                 بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
               </div>
             </div>
@@ -194,3 +189,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </span>
               </div>
               <h2 className="text-3xl md:text-5xl font-black text-white mb-4 tracking-tight">
+                {isRtl ? 'الأذكار ومواقيت الصلاة والختمة' : 'Daily Azkar, Prayer Times & Khatma'}
+              </h2>
+              <p className="text-gray-400 font-medium text-lg leading-relaxed">
+                {isRtl ? 'حافظ على أذكارك اليومية وتابع مواقيت الصلاة والختمة بدقة حسب موقعك من خلال واجهة تفاعلية.' : 'Maintain your daily supplications and track accurate prayer times and Khatma progress based on your location.'}
+              </p>
+            </div>
+            <Link href="/daily" className="shrink-0 group flex items-center gap-3 px-8 py-4 bg-[#141418] text-[#F3E5AB] rounded-2xl font-bold hover:border-[#D4AF37] transition-all border border-[#D4AF37]/35">
