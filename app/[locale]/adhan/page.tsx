@@ -8,22 +8,21 @@ import {
 } from "lucide-react";
 
 const P = "https://";
-
 const BACKGROUNDS = [
   {
     id: "kaaba",
     name: "الكعبة المشرفة",
-    url: P + "https://unsplash.com",
+    url: "/haidan-zY26j3pA65Y-unsplash.jpg",
   },
   {
     id: "madinah",
     name: "المسجد النبوي",
-    url: P + "https://unsplash.com",
+    url: "/jubair-hossain-WuIroq-Q1hY-unsplash.jpg",
   },
   {
     id: "alaqsa",
     name: "المسجد الأقصى",
-    url: P + "https://unsplash.com",
+    url: "/yuval-zukerman-L6eC5CMAj-k-unsplash.jpg",
   },
 ];
 const MUEZZINS = [
