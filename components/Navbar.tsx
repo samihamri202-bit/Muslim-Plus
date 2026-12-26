@@ -44,6 +44,7 @@ export default function Navbar() {
     { href: "/sadaqah", label: isRtl ? "صدقة جارية" : "Sadaqah" }, // <-- السطر الجديد
     { href: "/tasbih", label: isRtl ? "السبحة" : "Tasbih" },
      { href: "/hifz", label: isRtl ? "التسميع" : "Hifz" },
+    { href: "/adhan", label: isRtl ? "الأذان" : "Adhan" },
   ];
   return (
     <>
