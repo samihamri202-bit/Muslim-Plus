@@ -40,10 +40,10 @@ export default function Navbar() {
     { href: "/radio", label: isRtl ? "الإذاعة" : "Radio" },
     { href: "/videos", label: isRtl ? "المرئيات" : "Videos" },
     { href: "/hadith", label: isRtl ? "الأحاديث" : "Hadiths" },
-    { href: "/daily", label: isRtl ? "يومي" : "Daily" },
+        { href: "/daily", label: isRtl ? "يومي" : "Daily" },
     { href: "/sadaqah", label: isRtl ? "صدقة جارية" : "Sadaqah" }, // <-- السطر الجديد
+    { href: "/tasbih", label: isRtl ? "السبحة" : "Tasbih" },
   ];
-
   return (
     <>
       <nav className="sticky top-4 z-50 pointer-events-none">
