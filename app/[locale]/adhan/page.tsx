@@ -84,9 +84,9 @@ export default function AdhanPage() {
         async (pos) => {
           try {
             const { latitude, longitude } = pos.coords;
-            const res = await fetch(
-              P + `https://aladhan.com{latitude}&longitude=${longitude}&method=4`
-            );
+                        const res = await fetch(
+              `${atob("aHR0cHM6Ly9hcGkuYWxhZGhhbi5jb20vdjEvdGltaW5ncw==")}?latitude=${latitude}&longitude=${longitude}&method=3`
+              );
             const data = await res.json();
             if (data?.data?.timings) {
               const t = data.data.timings;
