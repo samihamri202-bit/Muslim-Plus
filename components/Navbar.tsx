@@ -43,6 +43,7 @@ export default function Navbar() {
         { href: "/daily", label: isRtl ? "يومي" : "Daily" },
     { href: "/sadaqah", label: isRtl ? "صدقة جارية" : "Sadaqah" }, // <-- السطر الجديد
     { href: "/tasbih", label: isRtl ? "السبحة" : "Tasbih" },
+     { href: "/hifz", label: isRtl ? "التسميع" : "Hifz" },
   ];
   return (
     <>
