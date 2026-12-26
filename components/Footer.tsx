@@ -2,12 +2,12 @@
 
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
-import { Github, Globe, Twitter } from "lucide-react";
+import { Github, Mail, Globe } from "lucide-react";
 
 const SOCIALS = [
-  { icon: Github, href: "https://github.com/mahmoudfalous", labelEn: "GitHub", labelAr: "GitHub" },
-  { icon: Twitter, href: "https://x.com/falous_mahmoud", labelEn: "Twitter", labelAr: "تويتر" },
-  { icon: Globe, href: "https://mahmoudfalous.tech", labelEn: "Portfolio", labelAr: "الموقع" },
+  { icon: Mail, href: "mailto:samihamri202@gmail.com", labelEn: "Email", labelAr: "البريد الإلكتروني" },
+  { icon: Github, href: "https://github.com", labelEn: "GitHub", labelAr: "GitHub" },
+  { icon: Globe, href: "/", labelEn: "Website", labelAr: "الموقع" },
 ];
 
 const NAV = [
@@ -41,11 +41,11 @@ export default function Footer() {
           <div className="flex flex-col gap-6">
             <Link href="/" className="group inline-flex w-fit items-center gap-3">
               <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 font-black text-white shadow-lg transition-all duration-500 group-hover:bg-emerald-600 group-hover:-rotate-6 dark:bg-slate-100 dark:text-slate-900 dark:group-hover:bg-emerald-500 dark:group-hover:text-white">
-                Q
+                M
                 <div className="absolute -inset-1 rounded-2xl bg-emerald-500 opacity-0 blur transition-opacity group-hover:opacity-30" />
               </div>
               <span className="text-2xl font-black tracking-tighter text-slate-900 dark:text-slate-100">
-                Quran<span className="text-emerald-600 dark:text-emerald-400">Pro</span>
+                Muslim<span className="text-emerald-600 dark:text-emerald-400">Plus</span>
               </span>
             </Link>
 
@@ -122,7 +122,7 @@ export default function Footer() {
         <div className={`flex flex-col items-center justify-between gap-6 sm:flex-row ${isRtl ? 'sm:flex-row-reverse' : ''}`}>
 
           <p className="text-[11px] font-bold tracking-widest text-slate-400 uppercase dark:text-slate-500">
-            © {year} QuranPro — {label("All rights reserved", "جميع الحقوق محفوظة.")}
+            © {year} MuslimPlus — {label("All rights reserved", "جميع الحقوق محفوظة.")}
           </p>
 
           <div className={`flex flex-wrap items-center gap-3 ${isRtl ? 'flex-row-reverse' : ''}`}>
@@ -131,30 +131,14 @@ export default function Footer() {
             </span>
 
             <a
-              href="https://mahmoudfalous.tech"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="mailto:samihamri202@gmail.com"
               className={`group flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 shadow-xs transition-all duration-300 hover:border-emerald-500 hover:bg-emerald-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-600 active:scale-95 ${isRtl ? 'flex-row-reverse' : ''}`}
             >
               <span className="text-sm text-emerald-600 transition-colors group-hover:text-white dark:text-emerald-400">
                 ✦
               </span>
               <span className="text-[11px] font-black tracking-wider text-slate-700 uppercase transition-colors group-hover:text-white dark:text-slate-200">
-                {label("Mahmoud Mohamed", "محمود محمد")}
-              </span>
-            </a>
-
-            <a
-              href="https://abdokhairy.tech"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`group flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 shadow-xs transition-all duration-300 hover:border-emerald-500 hover:bg-emerald-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-600 active:scale-95 ${isRtl ? 'flex-row-reverse' : ''}`}
-            >
-              <span className="text-sm text-emerald-600 transition-colors group-hover:text-white dark:text-emerald-400">
-                ✦
-              </span>
-              <span className="text-[11px] font-black tracking-wider text-slate-700 uppercase transition-colors group-hover:text-white dark:text-slate-200">
-                {label("Abdulrahman", "عبدالرحمن")}
+                {label("Sami Hamrit", "سامي حمريط")}
               </span>
             </a>
           </div>
