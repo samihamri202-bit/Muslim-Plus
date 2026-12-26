@@ -41,11 +41,19 @@ export default function Footer() {
           <div className="flex flex-col gap-6">
             <Link href="/" className="group inline-flex w-fit items-center gap-3">
               <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 font-black text-white shadow-lg transition-all duration-500 group-hover:bg-emerald-600 group-hover:-rotate-6 dark:bg-slate-100 dark:text-slate-900 dark:group-hover:bg-emerald-500 dark:group-hover:text-white">
-                M
+                {isRtl ? "س" : "S"}
                 <div className="absolute -inset-1 rounded-2xl bg-emerald-500 opacity-0 blur transition-opacity group-hover:opacity-30" />
               </div>
               <span className="text-2xl font-black tracking-tighter text-slate-900 dark:text-slate-100">
-                Muslim<span className="text-emerald-600 dark:text-emerald-400">Plus</span>
+                {isRtl ? (
+                  <>
+                    سامي <span className="text-emerald-600 dark:text-emerald-400">للقرآن</span>
+                  </>
+                ) : (
+                  <>
+                    Sami<span className="text-emerald-600 dark:text-emerald-400">Quran</span>
+                  </>
+                )}
               </span>
             </Link>
 
@@ -122,7 +130,7 @@ export default function Footer() {
         <div className={`flex flex-col items-center justify-between gap-6 sm:flex-row ${isRtl ? 'sm:flex-row-reverse' : ''}`}>
 
           <p className="text-[11px] font-bold tracking-widest text-slate-400 uppercase dark:text-slate-500">
-            © {year} MuslimPlus — {label("All rights reserved", "جميع الحقوق محفوظة.")}
+            © {year} {label("SamiQuran — All rights reserved", "سامي للقرآن — جميع الحقوق محفوظة.")}
           </p>
 
           <div className={`flex flex-wrap items-center gap-3 ${isRtl ? 'flex-row-reverse' : ''}`}>
@@ -148,3 +156,4 @@ export default function Footer() {
     </footer>
   );
 }
+
