@@ -1,183 +1,253 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { 
-  BookOpen, Mic, Radio, Video, ScrollText, 
-  Sparkles, HeartHandshake, CircleDot, CheckCircle2, 
-  Clock, X, Globe, Undo2, Menu
-} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useLocale } from "next-intl";
+import { Play, Pause, RotateCcw, Eye, EyeOff, BookOpenCheck } from "lucide-react";
+import { SURAH_LIST } from "@/lib/quranpedia";
 
-export default function Navbar() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
-
-  const isAr = !pathname?.startsWith("/en");
-  const langPrefix = isAr ? "/ar" : "/en";
-  const toggleLangHref = isAr 
-    ? pathname?.replace("/ar", "/en") || "/en" 
-    : pathname?.replace("/en", "/ar") || "/ar";
-
-  const navItems = [
-    { name: isAr ? "المصحف الشريف" : "Holy Quran", href: `${langPrefix}`, icon: BookOpen },
-    { name: isAr ? "القراء" : "Reciters", href: `${langPrefix}/reciters`, icon: Mic },
-    { name: isAr ? "الإذاعة المباشرة" : "Live Radio", href: `${langPrefix}/radio`, icon: Radio },
-    { name: isAr ? "المرئيات" : "Videos", href: `${langPrefix}/videos`, icon: Video },
-    { name: isAr ? "الأحاديث النبوية" : "Hadith", href: `${langPrefix}/hadith`, icon: ScrollText },
-    { name: isAr ? "الأذكار" : "Azkar", href: `${langPrefix}/daily`, icon: Sparkles },
-    { name: isAr ? "السبحة والاستغفار" : "Tasbih", href: `${langPrefix}/tasbih`, icon: CircleDot },
-    { name: isAr ? "التسميع الذكي" : "Recitation Test", href: `${langPrefix}/tasmee`, icon: CheckCircle2 },
-    { name: isAr ? "مواقيت الأذان" : "Prayer & Adhan", href: `${langPrefix}/adhan`, icon: Clock },
-    { name: isAr ? "صدقة جارية" : "Sadaqah", href: `${langPrefix}/sadaqah`, icon: HeartHandshake },
-  ];
-
-  return (
-    <>
-      {/* شريط علوي رفيع وشفاف للشعار وزر الرجوع */}
-      <header className="sticky top-0 z-30 flex items-center justify-between px-5 py-3 bg-[#08080A]/65 backdrop-blur-md border-b border-[#D4AF37]/20">
-        <Link href={langPrefix} className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] flex items-center justify-center text-[#08080A] font-black text-lg shadow-[0_0_15px_rgba(212,175,55,0.4)]">
-            س
-          </div>
-          <span className="font-extrabold text-lg bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] bg-clip-text text-transparent">
-            {isAr ? "سامي للقرآن" : "SamiQuran"}
-          </span>
-        </Link>
-
-        <div className="flex items-center gap-2">
-          {/* زر الرجوع للصفحة السابقة أينما كنت */}
-          <button
-            onClick={() => router.back()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#141418]/80 border border-[#D4AF37]/30 text-[#F3E5AB] hover:border-[#F3E5AB] text-xs font-bold transition-all active:scale-90 cursor-pointer"
-          >
-            <Undo2 size={15} className="text-[#D4AF37]" />
-            <span>{isAr ? "رجوع" : "Back"}</span>
-          </button>
-
-          {/* زر اللغة */}
-          <Link
-            href={toggleLangHref}
-            className="px-3 py-1.5 rounded-full bg-[#141418]/80 border border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#08080A] text-xs font-bold transition-all active:scale-90"
-          >
-            {isAr ? "EN" : "عربي"}
-          </Link>
-        </div>
-      </header>
-
-      {/* الدائرة الذهبية الجوهرية الثابتة في الجانب (واضحة للجميع لفتح القائمة) */}
-      {!isOpen && (
-        <button
-          onClick={() => setIsOpen(true)}
-          aria-label={isAr ? "فتح القائمة" : "Open Menu"}
-          className={`fixed top-1/2 -translate-y-1/2 ${isAr ? "right-3" : "left-3"} z-40 w-14 h-14 rounded-full bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#8A6208] p-[2px] shadow-[0_0_25px_rgba(212,175,55,0.5)] hover:scale-105 hover:shadow-[0_0_35px_rgba(243,229,171,0.85)] active:scale-95 transition-all duration-300 cursor-pointer`}
-        >
-          <div className="w-full h-full rounded-full bg-[#0A0A0D]/85 backdrop-blur-md flex flex-col items-center justify-center text-[#F3E5AB]">
-            <Menu size={20} className="text-[#D4AF37]" />
-            <span className="text-[9px] font-bold text-[#F3E5AB] mt-0.5">
-              {isAr ? "القائمة" : "Menu"}
-            </span>
-          </div>
-        </button>
-      )}
-
-      {/* طبقة شفافة خفيفة تُظهر ما أسفل القائمة بوضوح */}
-      {isOpen && (
-        <div
-          onClick={() => setIsOpen(false)}
-          className="fixed inset-0 z-40 bg-black/20 backdrop-blur-[1.5px] transition-opacity duration-300"
-        />
-      )}
-
-      {/* القائمة الجانبية الشفافة التي تظهر وتُطوى بضغطة زر */}
-      <aside
-        dir={isAr ? "rtl" : "ltr"}
-        className={`fixed top-0 ${isAr ? "right-0 border-l" : "left-0 border-r"} z-50 h-screen w-72 sm:w-80 bg-[#0A0A0D]/75 backdrop-blur-md border-[#D4AF37]/35 p-5 flex flex-col justify-between shadow-[0_0_40px_rgba(0,0,0,0.75)] transition-transform duration-300 ease-out
-        ${isOpen ? "translate-x-0" : isAr ? "translate-x-full" : "-translate-x-full"}`}
-      >
-        <div>
-          {/* رأس القائمة */}
-          <div className="flex items-center justify-between mb-5 pb-3.5 border-b border-[#D4AF37]/25">
-            <Link href={langPrefix} onClick={() => setIsOpen(false)} className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] flex items-center justify-center text-[#08080A] font-black text-lg shadow-[0_0_15px_rgba(212,175,55,0.4)]">
-                س
-              </div>
-              <div>
-                <h2 className="font-extrabold text-base text-[#F3E5AB]">
-                  {isAr ? "سامي للقرآن" : "SamiQuran"}
-                </h2>
-                <p className="text-[11px] text-[#D4AF37]/80">
-                  {isAr ? "تلاوة • أذكار • تدبر" : "Quran • Azkar • Reflect"}
-                </p>
-              </div>
-            </Link>
-
-            {/* زر إغلاق القائمة وإعادتها للجانب */}
-            <button
-              onClick={() => setIsOpen(false)}
-              title={isAr ? "طي القائمة" : "Close Menu"}
-              className="p-2 rounded-full bg-[#16161C]/80 border border-[#D4AF37]/30 text-[#F3E5AB] hover:bg-[#D4AF37] hover:text-[#08080A] transition-all cursor-pointer"
-            >
-              <X size={18} />
-            </button>
-          </div>
-
-          {/* روابط الأقسام */}
-          <nav className="space-y-1.5 overflow-y-auto max-h-[calc(100vh-195px)] pl-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href;
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  className={`group relative flex items-center gap-3.5 px-4 py-2.5 rounded-2xl font-medium transition-all duration-300 active:scale-95
-                    ${
-                      isActive
-                        ? "bg-gradient-to-r from-[#D4AF37]/30 to-[#AA7C11]/15 text-[#F3E5AB] border border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.3)]"
-                        : "text-gray-200 hover:text-[#F3E5AB] hover:bg-white/10 border border-transparent hover:border-[#D4AF37]/35"
-                    }`}
-                >
-                  <Icon
-                    size={19}
-                    className={`transition-transform duration-300 group-hover:scale-110 ${
-                      isActive ? "text-[#F3E5AB]" : "text-[#D4AF37]"
-                    }`}
-                  />
-                  <span className="text-sm font-semibold">{item.name}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* أزرار سفلية سريعة: رجوع + تغيير اللغة */}
-        <div className="flex gap-2 pt-3 border-t border-[#D4AF37]/20">
-          <button
-            onClick={() => {
-              setIsOpen(false);
-              router.back();
-            }}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#141418]/85 border border-[#D4AF37]/35 text-[#F3E5AB] hover:bg-[#D4AF37] hover:text-[#08080A] font-bold text-xs transition-all active:scale-95 cursor-pointer"
-          >
-            <Undo2 size={15} />
-            <span>{isAr ? "رجوع" : "Back"}</span>
-          </button>
-
-          <Link
-            href={toggleLangHref}
-            onClick={() => setIsOpen(false)}
-            className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#141418]/85 border border-[#D4AF37]/35 text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#08080A] font-bold text-xs transition-all active:scale-95"
-          >
-            <Globe size={15} />
-            <span>{isAr ? "English" : "عربي"}</span>
-          </Link>
-        </div>
-      </aside>
-    </>
-  );
+interface Ayah {
+  number: number;
+  numberInSurah: number;
+  text: string;
+  audio: string;
 }
 
+export default function TasmeePage() {
+  const locale = useLocale();
+  const isAr = locale === "ar";
+
+  const [surahId, setSurahId] = useState(1);
+  const [ayahs, setAyahs] = useState<Ayah[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [fromAyah, setFromAyah] = useState(1);
+  const [toAyah, setToAyah] = useState(7);
+  const [repeatCount, setRepeatCount] = useState(3);
+
+  const [currentAyahIndex, setCurrentAyahIndex] = useState(0);
+  const [currentRepeat, setCurrentRepeat] = useState(1);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [hideText, setHideText] = useState(false);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+    setIsPlaying(false);
+    fetch(`https://alquran.cloud{surahId}/ar.alafasy`)
+      .then((res) => res.json())
+      .then((data) => {
+        const list: Ayah[] = data.data.ayahs;
+        setAyahs(list);
+        setFromAyah(1);
+        setToAyah(Math.min(5, list.length));
+        setCurrentAyahIndex(0);
+        setCurrentRepeat(1);
+        setLoading(false);
+      });
+  }, [surahId]);
+
+  const selectedAyahs = ayahs.slice(fromAyah - 1, toAyah);
+  const activeAyah = selectedAyahs[currentAyahIndex];
+
+  useEffect(() => {
+    if (!audioRef.current || !activeAyah) return;
+    audioRef.current.src = activeAyah.audio;
+    if (isPlaying) {
+      audioRef.current.play().catch(() => setIsPlaying(false));
+    }
+  }, [currentAyahIndex, activeAyah, isPlaying]);
+
+  const handleEnded = () => {
+    if (currentRepeat < repeatCount) {
+      setCurrentRepeat((prev) => prev + 1);
+      if (audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play();
+      }
+    } else if (currentAyahIndex + 1 < selectedAyahs.length) {
+      setCurrentRepeat(1);
+      setCurrentAyahIndex((prev) => prev + 1);
+    } else {
+      setIsPlaying(false);
+      setCurrentRepeat(1);
+      setCurrentAyahIndex(0);
+    }
+  };
+
+  const togglePlay = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      audioRef.current.play();
+      setIsPlaying(true);
+    }
+  };
+
+  return (
+    <main className="min-h-screen px-4 py-12 mx-auto max-w-4xl">
+      <div className="text-center mb-10">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4 bg-amber-500/10 border border-amber-500/30 text-amber-400">
+          <BookOpenCheck size={28} />
+        </div>
+        <h1 className="text-3xl md:text-5xl font-black bg-clip-text text-transparent mb-3">
+          {isAr ? "مُعلّم الحفظ والتسميع الذكي" : "Smart Quran Memorization"}
+        </h1>
+        <p className="text-slate-400 text-sm md:text-base">
+          {isAr
+            ? "اختر السورة والآيات وعدد مرات التكرار للحفظ بالاستماع والقراءة"
+            : "Select a Surah, Ayah range, and repeat count to memorize by listening & reading"}
+        </p>
+      </div>
+
+      {/* إعدادات الحفظ */}
+      <div className="bg-slate-900 rounded-3xl p-6 mb-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+          <label className="block text-xs text-amber-400 font-bold mb-2">
+            {isAr ? "اختر السورة" : "Surah"}
+          </label>
+          <select
+            value={surahId}
+            onChange={(e) => setSurahId(Number(e.target.value))}
+            className="w-full rounded-xl bg-black/60 border border-amber-500/30 p-3 text-sm text-white outline-none"
+          >
+            {SURAH_LIST.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.id}. {isAr ? s.ar : s.en}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs text-amber-400 font-bold mb-2">
+            {isAr ? "من الآية" : "From Ayah"}
+          </label>
+          <input
+            type="number"
+            min={1}
+            max={ayahs.length || 1}
+            value={fromAyah}
+            onChange={(e) => {
+              const val = Math.max(1, Number(e.target.value));
+              setFromAyah(val);
+              setCurrentAyahIndex(0);
+              setCurrentRepeat(1);
+            }}
+            className="w-full rounded-xl bg-black/60 border border-amber-500/30 p-3 text-sm text-white outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs text-amber-400 font-bold mb-2">
+            {isAr ? "إلى الآية" : "To Ayah"}
+          </label>
+          <input
+            type="number"
+            min={fromAyah}
+            max={ayahs.length || 1}
+            value={toAyah}
+            onChange={(e) => {
+              const val = Math.min(ayahs.length, Math.max(fromAyah, Number(e.target.value)));
+              setToAyah(val);
+              setCurrentAyahIndex(0);
+              setCurrentRepeat(1);
+            }}
+            className="w-full rounded-xl bg-black/60 border border-amber-500/30 p-3 text-sm text-white outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs text-amber-400 font-bold mb-2">
+            {isAr ? "تكرار كل آية" : "Repeat Each Ayah"}
+          </label>
+          <select
+            value={repeatCount}
+            onChange={(e) => {
+              setRepeatCount(Number(e.target.value));
+              setCurrentRepeat(1);
+            }}
+            className="w-full rounded-xl bg-black/60 border border-amber-500/30 p-3 text-sm text-white outline-none"
+          >
+            {[1, 2, 3, 5, 7, 10, 15, 20].map((n) => (
+              <option key={n} value={n}>
+                {n} {isAr ? "مرات" : "times"}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* بطاقة عرض الآية والتكرار */}
+      {loading ? (
+        <div className="text-center py-20 text-amber-400 font-bold">
+          {isAr ? "جاري تحميل الآيات..." : "Loading Ayahs..."}
+        </div>
+      ) : (
+        activeAyah && (
+          <div className="bg-slate-900 rounded-3xl p-8 text-center">
+            <div className="flex items-center justify-between text-xs font-bold text-amber-400 mb-6">
+              <span>
+                {isAr
+                  ? `الآية ${activeAyah.numberInSurah} من ${toAyah}`
+                  : `Ayah ${activeAyah.numberInSurah} of ${toAyah}`}
+              </span>
+              <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30">
+                {isAr
+                  ? `التكرار: ${currentRepeat} / ${repeatCount}`
+                  : `Repeat: ${currentRepeat} / ${repeatCount}`}
+              </span>
+            </div>
+
+            <p
+              dir="rtl"
+              className={`quran-text text-3xl md:text-4xl leading-loose my-8 transition-all duration-300 ${
+                hideText ? "blur-md select-none opacity-40" : "text-white"
+              }`}
+            >
+              {activeAyah.text} ﴿{activeAyah.numberInSurah}﴾
+            </p>
+
+            {/* أزرار التحكم */}
+            <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
+              <button
+                onClick={togglePlay}
+                className="bg-blue-600 px-8 py-3.5 rounded-2xl font-black flex items-center gap-2 cursor-pointer"
+              >
+                {isPlaying ? <Pause size={20} /> : <Play size={20} />}
+                {isPlaying
+                  ? isAr ? "إيقاف مؤقت" : "Pause"
+                  : isAr ? "ابدأ التلاوة والتكرار" : "Start Memorizing"}
+              </button>
+
+              <button
+                onClick={() => {
+                  setCurrentAyahIndex(0);
+                  setCurrentRepeat(1);
+                }}
+                className="px-5 py-3.5 rounded-2xl border border-amber-500/40 text-amber-300 font-bold flex items-center gap-2 hover:bg-amber-500/10 cursor-pointer"
+              >
+                <RotateCcw size={18} />
+                {isAr ? "إعادة من البداية" : "Restart"}
+              </button>
+
+              <button
+                onClick={() => setHideText(!hideText)}
+                className="px-5 py-3.5 rounded-2xl border border-amber-500/40 text-amber-300 font-bold flex items-center gap-2 hover:bg-amber-500/10 cursor-pointer"
+              >
+                {hideText ? <Eye size={18} /> : <EyeOff size={18} />}
+                {hideText
+                  ? isAr ? "إظهار الآية" : "Show Text"
+                  : isAr ? "إخفاء للتسميع" : "Hide to Test"}
+              </button>
+            </div>
+
+            <audio ref={audioRef} onEnded={handleEnded} className="hidden" />
+          </div>
+        )
+      )}
+    </main>
+  );
+}
