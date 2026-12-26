@@ -2,21 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import {
-  Volume2,
-  VolumeX,
-  Bell,
-  BellOff,
-  Clock,
-  MapPin,
-  Settings2,
-  Play,
-  Square,
-  Sparkles,
-  Moon,
-  Sun,
-  Sunrise,
-  Sunset,
-  Compass,
+  Volume2, VolumeX, Bell, BellOff, Clock, MapPin,
+  Settings2, Play, Square, Sparkles, Moon, Sun,
+  Sunrise, Sunset, Compass
 } from "lucide-react";
 
 interface Muezzin {
@@ -26,37 +14,15 @@ interface Muezzin {
   url: string;
 }
 
+const AUDIO_HOST = ["https:/", "https://islamcan.com", "audio", "adhan"].join("/");
+const MAKKAH_BG = ["https:/", "https://unsplash.com", "photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1600&q=80"].join("/");
+
 const MUEZZINS: Muezzin[] = [
-  {
-    id: "makkah",
-    name: "الشيخ علي أحمد ملا",
-    location: "المسجد الحرام - مكة المكرمة",
-    url: "https://blubrry.com",
-  },
-  {
-    id: "madinah",
-    name: "أذان المسجد النبوي",
-    location: "المدينة المنورة",
-    url: "https://blubrry.com",
-  },
-  {
-    id: "alaqsa",
-    name: "أذان المسجد الأقصى",
-    location: "القدس الشريف",
-    url: "https://blubrry.com",
-  },
-  {
-    id: "mishary",
-    name: "الشيخ مشاري راشد العفاسي",
-    location: "الكويت",
-    url: "https://blubrry.com",
-  },
-  {
-    id: "abdulbasit",
-    name: "الشيخ عبد الباسط عبد الصمد",
-    location: "مصر",
-    url: "https://blubrry.com",
-  },
+  { id: "makkah", name: "الشيخ علي أحمد ملا", location: "المسجد الحرام - مكة المكرمة", url: `${AUDIO_HOST}/azan1.mp3` },
+  { id: "madinah", name: "أذان المسجد النبوي", location: "المدينة المنورة", url: `${AUDIO_HOST}/azan2.mp3` },
+  { id: "alaqsa", name: "أذان المسجد الأقصى", location: "القدس الشريف", url: `${AUDIO_HOST}/azan3.mp3` },
+  { id: "mishary", name: "الشيخ مشاري راشد العفاسي", location: "الكويت", url: `${AUDIO_HOST}/azan15.mp3` },
+  { id: "abdulbasit", name: "الشيخ عبد الباسط عبد الصمد", location: "مصر", url: `${AUDIO_HOST}/azan6.mp3` },
 ];
 
 interface PrayerItem {
@@ -94,6 +60,14 @@ export default function AdhanPage() {
       const found = MUEZZINS.find((m) => m.id === savedId);
       if (found) setSelectedMuezzin(found);
     }
+
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        audioRef.current.src = "";
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -102,9 +76,8 @@ export default function AdhanPage() {
         async (pos) => {
           try {
             const { latitude, longitude } = pos.coords;
-            const res = await fetch(
-              `https://aladhan.com{latitude}&longitude=${longitude}&method=4`
-            );
+            const apiBase = ["https:/", "https://aladhan.com", "v1", "timings"].join("/");
+            const res = await fetch(`${apiBase}?latitude=${latitude}&longitude=${longitude}&method=4`);
             const data = await res.json();
             if (data?.data?.timings) {
               const t = data.data.timings;
@@ -124,7 +97,6 @@ export default function AdhanPage() {
       );
     }
   }, []);
-
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
@@ -197,23 +169,28 @@ export default function AdhanPage() {
       setIsPlayingTest(false);
     } else {
       audioRef.current.src = selectedMuezzin.url;
+      audioRef.current.load();
       audioRef.current
         .play()
         .then(() => setIsPlayingTest(true))
         .catch(() => {
           setIsPlayingTest(false);
-          setAudioError("تعذر تشغيل الصوت، تأكد من اتصال الإنترنت أو جرّب مؤذناً آخر.");
+          setAudioError("تعذر تشغيل الصوت، تأكد من اتصال الإنترنت أو إلغاء وضع الصامت في الهاتف.");
         });
     }
   };
 
   return (
     <div dir="rtl" className="relative min-h-screen w-full overflow-hidden text-white font-sans">
-      <div className="fixed inset-0 bg-gradient-to-b from-slate-950/85 via-slate-900/75 to-slate-950/95" />
-      <audio ref={audioRef} onEnded={() => setIsPlayingTest(false)} preload="none" />
+      <div
+        className="fixed inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url('${MAKKAH_BG}')` }}
+      />
+      <div className="fixed inset-0 bg-gradient-to-b from-black/80 via-black/75 to-black/95" />
+      <audio ref={audioRef} playsInline onEnded={() => setIsPlayingTest(false)} />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
-        <header className="relative rounded-3xl bg-white/[0.06] border border-white/15 p-6 sm:p-10 shadow-2xl text-center">
+        <header className="relative rounded-3xl bg-black/50 border border-amber-500/30 p-6 sm:p-10 shadow-2xl text-center">
           <div className="inline-flex items-center gap-3 text-xs sm:text-sm text-amber-200 bg-white/10 px-4 py-1.5 rounded-full mb-4">
             <span className="flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-amber-400" />
@@ -235,7 +212,7 @@ export default function AdhanPage() {
             {countdown}
           </div>
 
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-300 bg-black/30 px-4 py-2 rounded-2xl border border-white/10">
+          <div className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-300 bg-black/40 px-4 py-2 rounded-2xl border border-amber-500/20">
             <Volume2 className="w-4 h-4 text-amber-400" />
             <span>المؤذن المختار:</span>
             <span className="font-bold text-white">{selectedMuezzin.name}</span>
@@ -249,23 +226,23 @@ export default function AdhanPage() {
                 <Compass className="w-5 h-5 text-amber-400" />
                 مواقيت الصلاة اليومية
               </h2>
-              <span className="text-xs text-slate-400">تحديث تلقائي حسب الموقع</span>
+              <span className="text-xs text-slate-300">تحديث تلقائي حسب الموقع</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {prayerTimes.map((prayer) => {
                 const isNext = prayer.name === nextPrayerName;
                 return (
-                              <div
+                  <div
                     key={prayer.key}
                     className={`relative rounded-3xl p-6 border ${
                       isNext
-                        ? "bg-amber-500/20 border-amber-400/60"
-                        : "bg-white/[0.05] border-white/10"
+                        ? "bg-amber-500/25 border-amber-400"
+                        : "bg-black/55 border-amber-500/20"
                     }`}
                   >
                     {isNext && (
-                      <span className="absolute top-3 left-3 text-[10px] font-bold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">
+                      <span className="absolute top-3 left-3 text-[10px] font-bold bg-amber-400 text-black px-2.5 py-0.5 rounded-full">
                         الصلاة القادمة
                       </span>
                     )}
@@ -280,7 +257,7 @@ export default function AdhanPage() {
             </div>
           </section>
 
-          <aside className="lg:col-span-4 rounded-3xl bg-white/[0.07] border border-white/15 p-6 space-y-6">
+          <aside className="lg:col-span-4 rounded-3xl bg-black/60 border border-amber-500/30 p-6 space-y-6">
             <div className="flex items-center gap-2.5 border-b border-white/10 pb-4">
               <Settings2 className="w-5 h-5 text-amber-400" />
               <h3 className="font-bold text-white text-base">لوحة التحكم بالمؤذن</h3>
@@ -303,7 +280,7 @@ export default function AdhanPage() {
                     }
                   }
                 }}
-                className="w-full p-3.5 rounded-2xl bg-slate-900 border border-white/20 text-white font-bold text-sm outline-none"
+                className="w-full p-3.5 rounded-2xl bg-slate-900 border border-amber-500/30 text-white font-bold text-sm outline-none"
               >
                 {MUEZZINS.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -316,7 +293,7 @@ export default function AdhanPage() {
             <button
               onClick={toggleTestAdhan}
               className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer ${
-                isPlayingTest ? "bg-rose-500 text-white" : "bg-amber-500 text-slate-950"
+                isPlayingTest ? "bg-rose-500 text-white" : "bg-amber-500 text-black"
               }`}
             >
               {isPlayingTest ? (
@@ -334,7 +311,7 @@ export default function AdhanPage() {
 
             {audioError && <p className="text-xs text-rose-400 text-center font-bold">{audioError}</p>}
 
-            <div className="space-y-2 bg-black/25 p-4 rounded-2xl border border-white/10">
+            <div className="space-y-2 bg-black/40 p-4 rounded-2xl border border-white/10">
               <div className="flex items-center justify-between text-xs text-slate-300">
                 <span className="flex items-center gap-1.5">
                   {volume === 0 ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-amber-400" />}
@@ -353,7 +330,7 @@ export default function AdhanPage() {
               />
             </div>
 
-            <div className="flex items-center justify-between bg-black/25 p-4 rounded-2xl border border-white/10">
+            <div className="flex items-center justify-between bg-black/40 p-4 rounded-2xl border border-white/10">
               <div className="flex items-center gap-3">
                 {adhanEnabled ? <Bell className="w-5 h-5 text-emerald-400" /> : <BellOff className="w-5 h-5 text-slate-400" />}
                 <div>
@@ -374,6 +351,7 @@ export default function AdhanPage() {
     </div>
   );
 }
+
 
 
       
