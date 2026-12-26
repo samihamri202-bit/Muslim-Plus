@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-export const SITE_NAME = 'QuranPro';
+export const SITE_NAME = 'SamiQuran | سامي للقرآن';
 export const SITE_DESCRIPTION =
-  'Explore the Noble Quran, hadith collections, reciters, radio stations, videos, and daily Islamic tools in Arabic and English.';
+  'منصة سامي للقرآن بإشراف سامي حمريط — تصفح القرآن الكريم، استمع لأشهر القراء، مواقيت الصلاة والأذان، والأحاديث النبوية. Explore the Noble Quran, hadith collections, reciters, Adhan, and daily Islamic tools by Sami Hamrit.';
 
 export const HADITH_BOOK_SLUGS = [
   'sahih-bukhari',
@@ -16,7 +16,7 @@ export const HADITH_BOOK_SLUGS = [
   'al-silsila-sahiha',
 ];
 
-const FALLBACK_SITE_URL = 'https://quran-pro-v-1.vercel.app';
+const FALLBACK_SITE_URL = 'https://vercel.app';
 
 function normalizeSiteUrl(value: string) {
   const trimmed = value.trim().replace(/\/$/, '');
@@ -108,4 +108,3 @@ export function createLocalizedMetadata({
 export function localeTitle(locale: string, arabic: string, english: string) {
   return locale === 'ar' ? arabic : english;
 }
-
