@@ -3,135 +3,89 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --background: #08080A;
-  --foreground: #FAFAFA;
+:root, .dark {
+  --background: #08080A !important;
+  --foreground: #FAFAFA !important;
   --gold-light: #F3E5AB;
   --gold-primary: #D4AF37;
   --gold-dark: #AA7C11;
-  --card-surface: rgba(18, 18, 22, 0.85);
-}
-
-.dark {
-  --background: #08080A;
-  --foreground: #FAFAFA;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-gold: var(--gold-primary);
+  --color-background: #08080A;
+  --color-foreground: #FAFAFA;
+  --color-gold: #D4AF37;
   --font-sans: "Tajawal", sans-serif;
   --font-quran: "Amiri", serif;
 }
 
-/* خلفية سوداء ملكية مع زخرفة هندسية إسلامية ذهبية خافتة */
+/* خلفية سوداء ملكية مع زخرفة هندسية إسلامية ذهبية */
+html, body, main {
+  background-color: #08080A !important;
+  color: #FAFAFA !important;
+  font-family: "Tajawal", sans-serif !important;
+}
+
 body {
-  background-color: var(--background);
   background-image: 
-    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14) 0%, transparent 55%),
-    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://w3.org fill='none' fill-rule='evenodd'%3E%3Cg stroke='%23D4AF37' stroke-width='0.6' stroke-opacity='0.08'%3E%3Cpath d='M30 0l8.66 15H21.34L30 0zm0 60l8.66-15H21.34L30 60zM0 30l15-8.66v17.32L0 30zm60 0L45 21.34v17.32L60 30zM30 15l10.6 10.6L30 36.2 19.4 25.6 30 15z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  background-attachment: fixed;
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  min-height: 100vh;
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.16) 0%, transparent 55%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://w3.org fill='none' fill-rule='evenodd'%3E%3Cg stroke='%23D4AF37' stroke-width='0.7' stroke-opacity='0.12'%3E%3Cpath d='M30 0l8.66 15H21.34L30 0zm0 60l8.66-15H21.34L30 60zM0 30l15-8.66v17.32L0 30zm60 0L45 21.34v17.32L60 30zM30 15l10.6 10.6L30 36.2 19.4 25.6 30 15z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
+  background-attachment: fixed !important;
 }
 
-/* نص ذهبي فاخر متدرج للعناوين */
-.gold-text {
-  background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA7C11 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* تحويل كل الأزرار والخلفيات الزرقاء القديمة في الموقع إلى ذهبي ملكي */
+[class*="bg-blue-"], [class*="bg-indigo-"], [class*="bg-sky-"], [class*="bg-cyan-"] {
+  background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA7C11 100%) !important;
+  color: #08080A !important;
+  border-color: #F3E5AB !important;
+  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.35) !important;
 }
 
-/* خط قرآني ملكي */
-.quran-text {
-  font-family: var(--font-quran);
-  line-height: 2.3;
+/* تحويل كل النصوص والأيقونات الزرقاء القديمة إلى ذهبي لامع */
+[class*="text-blue-"], [class*="text-indigo-"], [class*="text-sky-"], [class*="text-cyan-"] {
+  color: #D4AF37 !important;
 }
 
-/* بطاقات جوهرية عصرية مع بريق ذهبي عند النقر والمرور */
-.luxury-card {
-  position: relative;
-  overflow: hidden;
-  background: var(--card-surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(212, 175, 55, 0.22);
-  border-radius: 1.25rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(243, 229, 171, 0.1);
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  cursor: pointer;
+/* تحويل التدرجات اللونية للنصوص (مثل عبارة نور الهدى) إلى ذهب خالص متوهج */
+[class*="from-blue-"], [class*="from-indigo-"], [class*="from-sky-"], [class*="from-emerald-"], .bg-clip-text {
+  background-image: linear-gradient(135deg, #FFF3C4 0%, #D4AF37 45%, #AA7C11 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 2px 12px rgba(212, 175, 55, 0.3));
 }
 
-/* لمعة ضوئية جوهرية تمر على البطاقة */
-.luxury-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(243, 229, 171, 0.12),
-    transparent
-  );
-  transform: skewX(-25deg);
-  transition: left 0.65s ease;
-  pointer-events: none;
+/* تحويل الحدود الزرقاء القديمة إلى حدود ذهبية */
+[class*="border-blue-"], [class*="border-indigo-"], [class*="border-sky-"] {
+  border-color: rgba(212, 175, 55, 0.45) !important;
 }
 
-.luxury-card:hover::before {
-  left: 150%;
+/* تحويل البطاقات البيضاء والرمادية إلى بطاقات سوداء زجاجية بإطار ذهبي */
+.bg-white, .bg-\[\#FDFCF9\], .bg-slate-50, .bg-slate-900, .bg-slate-950, .dark\:bg-slate-900, .dark\:bg-slate-950 {
+  background-color: rgba(18, 18, 22, 0.85) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(212, 175, 55, 0.25) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
+  transition: all 0.3s ease !important;
 }
 
-.luxury-card:hover {
-  border-color: rgba(212, 175, 55, 0.65);
-  box-shadow: 0 15px 35px rgba(212, 175, 55, 0.15), inset 0 0 15px rgba(212, 175, 55, 0.08);
-  transform: translateY(-3px);
+.bg-white:hover, .bg-slate-900:hover, .luxury-card:hover {
+  border-color: #D4AF37 !important;
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.25) !important;
+  transform: translateY(-2px);
 }
 
-/* تأثير جوهري مضيء لحظة النقر */
-.luxury-card:active {
+.bg-white:active, .bg-slate-900:active, .luxury-card:active {
   transform: scale(0.98);
-  border-color: #F3E5AB;
-  box-shadow: 0 0 25px rgba(212, 175, 55, 0.45), inset 0 0 20px rgba(243, 229, 171, 0.2);
+  border-color: #F3E5AB !important;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.5) !important;
 }
 
-/* أزرار ذهبية جوهرية */
-.luxury-btn {
-  background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%);
-  color: #08080A;
-  font-weight: 700;
-  border-radius: 0.85rem;
-  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
-  transition: all 0.25s ease;
+.text-slate-900, .text-slate-800, .text-gray-900, .text-black {
+  color: #FAFAFA !important;
 }
 
-.luxury-btn:hover {
-  box-shadow: 0 6px 25px rgba(243, 229, 171, 0.5);
-  filter: brightness(1.1);
-}
-
-.luxury-btn:active {
-  transform: scale(0.95);
-  box-shadow: 0 0 30px rgba(243, 229, 171, 0.8);
-}
-
-/* شريط التمرير */
-::-webkit-scrollbar {
-  width: 7px;
-}
-::-webkit-scrollbar-track {
-  background: #08080A;
-}
-::-webkit-scrollbar-thumb {
-  background: #3A2E12;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #D4AF37;
+.quran-text {
+  font-family: "Amiri", serif !important;
+  line-height: 2.3;
 }
 
