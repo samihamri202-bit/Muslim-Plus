@@ -31,31 +31,31 @@ const MUEZZINS: Muezzin[] = [
     id: "makkah",
     name: "الشيخ علي أحمد ملا",
     location: "المسجد الحرام - مكة المكرمة",
-    url: "https://islamcan.com",
+    url: "https://blubrry.com",
   },
   {
     id: "madinah",
-    name: "الشيخ عصام بخاري",
-    location: "المسجد النبوي - المدينة المنورة",
-    url: "https://islamcan.com",
+    name: "أذان المسجد النبوي",
+    location: "المدينة المنورة",
+    url: "https://blubrry.com",
   },
   {
     id: "alaqsa",
     name: "أذان المسجد الأقصى",
     location: "القدس الشريف",
-    url: "https://islamcan.com",
+    url: "https://blubrry.com",
   },
   {
     id: "mishary",
     name: "الشيخ مشاري راشد العفاسي",
     location: "الكويت",
-    url: "https://islamcan.com",
+    url: "https://blubrry.com",
   },
   {
     id: "abdulbasit",
     name: "الشيخ عبد الباسط عبد الصمد",
     location: "مصر",
-    url: "https://islamcan.com",
+    url: "https://blubrry.com",
   },
 ];
 
@@ -72,9 +72,10 @@ export default function AdhanPage() {
   const [adhanEnabled, setAdhanEnabled] = useState(true);
   const [volume, setVolume] = useState(0.8);
   const [currentTime, setCurrentTime] = useState<string>("");
-  const [countdown, setCountdown] = useState<string>("01:24:35");
+  const [countdown, setCountdown] = useState<string>("00:00:00");
   const [nextPrayerName, setNextPrayerName] = useState<string>("العصر");
   const [city, setCity] = useState<string>("مكة المكرمة");
+  const [audioError, setAudioError] = useState<string>("");
   const [prayerTimes, setPrayerTimes] = useState<PrayerItem[]>([
     { key: "Fajr", name: "الفجر", time: "05:12", icon: <Sunrise className="w-5 h-5 text-amber-300" /> },
     { key: "Sunrise", name: "الشروق", time: "06:34", icon: <Sun className="w-5 h-5 text-orange-300" /> },
@@ -85,6 +86,7 @@ export default function AdhanPage() {
   ]);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const lastPlayedPrayerRef = useRef<string>("");
 
   useEffect(() => {
     const savedId = localStorage.getItem("selected_muezzin");
@@ -108,12 +110,12 @@ export default function AdhanPage() {
               const t = data.data.timings;
               setCity(data.data.meta?.timezone?.split("/")[1]?.replace("_", " ") || "موقعك الحالي");
               setPrayerTimes([
-                { key: "Fajr", name: "الفجر", time: t.Fajr, icon: <Sunrise className="w-5 h-5 text-amber-300" /> },
-                { key: "Sunrise", name: "الشروق", time: t.Sunrise, icon: <Sun className="w-5 h-5 text-orange-300" /> },
-                { key: "Dhuhr", name: "الظهر", time: t.Dhuhr, icon: <Sun className="w-5 h-5 text-yellow-400" /> },
-                { key: "Asr", name: "العصر", time: t.Asr, icon: <Sun className="w-5 h-5 text-amber-400" /> },
-                { key: "Maghrib", name: "المغرب", time: t.Maghrib, icon: <Sunset className="w-5 h-5 text-rose-400" /> },
-                { key: "Isha", name: "العشاء", time: t.Isha, icon: <Moon className="w-5 h-5 text-indigo-300" /> },
+                { key: "Fajr", name: "الفجر", time: t.Fajr.slice(0, 5), icon: <Sunrise className="w-5 h-5 text-amber-300" /> },
+                { key: "Sunrise", name: "الشروق", time: t.Sunrise.slice(0, 5), icon: <Sun className="w-5 h-5 text-orange-300" /> },
+                { key: "Dhuhr", name: "الظهر", time: t.Dhuhr.slice(0, 5), icon: <Sun className="w-5 h-5 text-yellow-400" /> },
+                { key: "Asr", name: "العصر", time: t.Asr.slice(0, 5), icon: <Sun className="w-5 h-5 text-amber-400" /> },
+                { key: "Maghrib", name: "المغرب", time: t.Maghrib.slice(0, 5), icon: <Sunset className="w-5 h-5 text-rose-400" /> },
+                { key: "Isha", name: "العشاء", time: t.Isha.slice(0, 5), icon: <Moon className="w-5 h-5 text-indigo-300" /> },
               ]);
             }
           } catch {}
@@ -134,7 +136,20 @@ export default function AdhanPage() {
         })
       );
 
+      const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       const mainPrayers = prayerTimes.filter((p) => p.key !== "Sunrise");
+
+      // تشغيل الأذان تلقائياً عند دخول وقت الصلاة
+      if (adhanEnabled && now.getSeconds() === 0) {
+        const matchedPrayer = mainPrayers.find((p) => p.time === nowHHMM);
+        const playKey = `${matchedPrayer?.key}-${nowHHMM}`;
+        if (matchedPrayer && lastPlayedPrayerRef.current !== playKey && audioRef.current) {
+          lastPlayedPrayerRef.current = playKey;
+          audioRef.current.src = selectedMuezzin.url;
+          audioRef.current.play().then(() => setIsPlayingTest(true)).catch(() => {});
+        }
+      }
+
       let targetDate: Date | null = null;
       let upcomingName = "الفجر";
 
@@ -170,7 +185,7 @@ export default function AdhanPage() {
     updateClock();
     const timer = setInterval(updateClock, 1000);
     return () => clearInterval(timer);
-  }, [prayerTimes]);
+  }, [prayerTimes, adhanEnabled, selectedMuezzin]);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -180,14 +195,20 @@ export default function AdhanPage() {
 
   const toggleTestAdhan = () => {
     if (!audioRef.current) return;
+    setAudioError("");
     if (isPlayingTest) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
       setIsPlayingTest(false);
     } else {
       audioRef.current.src = selectedMuezzin.url;
-      audioRef.current.play().catch(() => {});
-      setIsPlayingTest(true);
+      audioRef.current
+        .play()
+        .then(() => setIsPlayingTest(true))
+        .catch(() => {
+          setIsPlayingTest(false);
+          setAudioError("تعذر تشغيل الصوت، تأكد من اتصال الإنترنت أو جرّب مؤذناً آخر.");
+        });
     }
   };
 
@@ -196,12 +217,6 @@ export default function AdhanPage() {
       dir="rtl"
       className="relative min-h-screen w-full overflow-hidden text-white font-sans selection:bg-amber-500/30"
     >
-      <div
-        className="fixed inset-0 bg-cover bg-center bg-no-repeat scale-105 transition-transform duration-1000"
-        style={{
-          backgroundImage: `url('https://unsplash.com')`,
-        }}
-      />
       <div className="fixed inset-0 bg-gradient-to-b from-slate-950/85 via-slate-900/75 to-slate-950/95 backdrop-blur-[2px]" />
 
       <audio
@@ -243,179 +258,3 @@ export default function AdhanPage() {
             </div>
 
             <div className="mt-2 flex items-center gap-2 text-xs sm:text-sm text-slate-300 bg-black/30 px-4 py-2 rounded-2xl border border-white/10">
-              <Volume2 className="w-4 h-4 text-amber-400" />
-              <span>المؤذن المختار:</span>
-              <span className="font-bold text-white">{selectedMuezzin.name}</span>
-            </div>
-          </div>
-        </header>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <section className="lg:col-span-8 space-y-4">
-            <div className="flex items-center justify-between px-2">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <Compass className="w-5 h-5 text-amber-400" />
-                مواقيت الصلاة اليومية
-              </h2>
-              <span className="text-xs text-slate-400">تحديث تلقائي حسب الموقع</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {prayerTimes.map((prayer) => {
-                const isNext = prayer.name === nextPrayerName;
-                return (
-                  <div
-                    key={prayer.key}
-                                        className={`group relative rounded-3xl p-6 transition-all duration-300 border backdrop-blur-xl overflow-hidden ${
-                      isNext
-                        ? "bg-gradient-to-br from-amber-500/25 via-amber-500/10 to-slate-900/60 border-amber-400/60 shadow-[0_0_35px_rgba(251,191,36,0.2)] scale-[1.02]"
-                        : "bg-white/[0.05] hover:bg-white/[0.1] border-white/10 hover:border-white/25 hover:-translate-y-1"
-                    }`}
-                  >
-                    {isNext && (
-                      <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full shadow">
-                        الصلاة القادمة
-                      </span>
-                    )}
-
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="p-3 rounded-2xl bg-white/10 border border-white/10 group-hover:scale-110 transition-transform">
-                        {prayer.icon}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <h3 className="text-lg font-bold text-slate-100">{prayer.name}</h3>
-                      <p
-                        dir="ltr"
-                        className={`text-3xl font-extrabold font-mono tracking-tight text-right ${
-                          isNext ? "text-amber-300" : "text-white"
-                        }`}
-                      >
-                        {prayer.time}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          <aside className="lg:col-span-4 rounded-3xl bg-white/[0.07] border border-white/15 backdrop-blur-xl p-6 shadow-2xl space-y-6">
-            <div className="flex items-center gap-2.5 border-b border-white/10 pb-4">
-              <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400">
-                <Settings2 className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-white text-base">لوحة التحكم بالمؤذن</h3>
-                <p className="text-xs text-slate-400">تخصيص الصوت والتنبيهات</p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 block">
-                اختر صوت المؤذن
-              </label>
-              <select
-                value={selectedMuezzin.id}
-                onChange={(e) => {
-                  const found = MUEZZINS.find((m) => m.id === e.target.value);
-                  if (found) {
-                    setSelectedMuezzin(found);
-                    localStorage.setItem("selected_muezzin", found.id);
-                    if (isPlayingTest && audioRef.current) {
-                      audioRef.current.pause();
-                      setIsPlayingTest(false);
-                    }
-                  }
-                }}
-                className="w-full p-3.5 rounded-2xl bg-slate-900/80 border border-white/20 text-white font-bold text-sm outline-none focus:border-amber-400 transition-colors"
-              >
-                {MUEZZINS.map((m) => (
-                  <option key={m.id} value={m.id} className="bg-slate-900 text-white">
-                    {m.name} ({m.location})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <button
-              onClick={toggleTestAdhan}
-              className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg ${
-                isPlayingTest
-                  ? "bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/25"
-                  : "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/25"
-              }`}
-            >
-              {isPlayingTest ? (
-                <>
-                  <Square className="w-4 h-4 fill-current" />
-                  إيقاف تجربة الأذان
-                </>
-              ) : (
-                <>
-                  <Play className="w-4 h-4 fill-current" />
-                  استماع وتجربة الأذان
-                </>
-              )}
-            </button>
-
-            <div className="space-y-2 bg-black/25 p-4 rounded-2xl border border-white/10">
-              <div className="flex items-center justify-between text-xs text-slate-300">
-                <span className="flex items-center gap-1.5">
-                  {volume === 0 ? (
-                    <VolumeX className="w-4 h-4 text-rose-400" />
-                  ) : (
-                    <Volume2 className="w-4 h-4 text-amber-400" />
-                  )}
-                  مستوى صوت الأذان
-                </span>
-                <span className="font-mono font-bold text-amber-400">
-                  {Math.round(volume * 100)}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={volume}
-                onChange={(e) => setVolume(parseFloat(e.target.value))}
-                className="w-full accent-amber-400 cursor-pointer h-1.5 bg-white/20 rounded-lg"
-              />
-            </div>
-
-            <div className="flex items-center justify-between bg-black/25 p-4 rounded-2xl border border-white/10">
-              <div className="flex items-center gap-3">
-                {adhanEnabled ? (
-                  <Bell className="w-5 h-5 text-emerald-400" />
-                ) : (
-                  <BellOff className="w-5 h-5 text-slate-400" />
-                )}
-                <div>
-                  <p className="text-sm font-bold text-white">تنبيه الأذان التلقائي</p>
-                  <p className="text-[11px] text-slate-400">
-                    {adhanEnabled ? "مفعّل عند دخول الوقت" : "متوقف حالياً"}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setAdhanEnabled(!adhanEnabled)}
-                className={`w-12 h-6 rounded-full transition-colors p-1 ${
-                  adhanEnabled ? "bg-emerald-500" : "bg-slate-700"
-                }`}
-              >
-                <div
-                  className={`w-4 h-4 rounded-full bg-white transition-transform ${
-                    adhanEnabled ? "-translate-x-6" : "translate-x-0"
-                  }`}
-                />
-              </button>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </div>
-  );
-}
-
