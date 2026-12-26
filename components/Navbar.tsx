@@ -1,196 +1,133 @@
 "use client";
 
-import { useLocale } from "next-intl";
-import { Link, usePathname } from "@/i18n/routing";
-import { useState, useEffect } from "react";
-import { Languages, ChevronRight, ChevronLeft } from "lucide-react";
-import ThemeToggle from "./ThemeToggle";
-import LuxuryEnhancer from "./LuxuryEnhancer";
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { 
+  BookOpen, Mic, Radio, Video, ScrollText, 
+  Sparkles, HeartHandshake, CircleDot, CheckCircle2, 
+  Clock, Menu, X, Globe 
+} from "lucide-react";
 
 export default function Navbar() {
-  const locale = useLocale();
   const pathname = usePathname();
-  const nextLocale = locale === "ar" ? "en" : "ar";
-  const isRtl = locale === "ar";
+  const [isOpen, setIsOpen] = useState(false);
 
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const isAr = !pathname?.startsWith("/en");
+  const langPrefix = isAr ? "/ar" : "/en";
+  const toggleLangHref = isAr 
+    ? pathname?.replace("/ar", "/en") || "/en" 
+    : pathname?.replace("/en", "/ar") || "/ar";
 
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    if (isMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => { document.body.style.overflow = 'unset'; };
-  }, [isMenuOpen]);
-
-  const closeMenu = () => setIsMenuOpen(false);
-
-  const navLinks = [
-    { href: "/mushaf", label: isRtl ? "المصحف" : "Mushaf" },
-    { href: "/reciters", label: isRtl ? "القراء" : "Reciters" },
-    { href: "/radio", label: isRtl ? "الإذاعة" : "Radio" },
-    { href: "/videos", label: isRtl ? "المرئيات" : "Videos" },
-    { href: "/hadith", label: isRtl ? "الأحاديث" : "Hadiths" },
-    { href: "/daily", label: isRtl ? "يومي" : "Daily" },
-    { href: "/sadaqah", label: isRtl ? "صدقة جارية" : "Sadaqah" },
-    { href: "/tasbih", label: isRtl ? "السبحة" : "Tasbih" },
-    { href: "/hifz", label: isRtl ? "التسميع" : "Hifz" },
-    { href: "/adhan", label: isRtl ? "الأذان" : "Adhan" },
+  const navItems = [
+    { name: isAr ? "المصحف الشريف" : "Holy Quran", href: `${langPrefix}`, icon: BookOpen },
+    { name: isAr ? "القراء" : "Reciters", href: `${langPrefix}/reciters`, icon: Mic },
+    { name: isAr ? "الإذاعة المباشرة" : "Live Radio", href: `${langPrefix}/radio`, icon: Radio },
+    { name: isAr ? "المرئيات" : "Videos", href: `${langPrefix}/videos`, icon: Video },
+    { name: isAr ? "الأحاديث النبوية" : "Hadith", href: `${langPrefix}/hadith`, icon: ScrollText },
+    { name: isAr ? "الأذكار" : "Azkar", href: `${langPrefix}/daily`, icon: Sparkles },
+    { name: isAr ? "السبحة والاستغفار" : "Tasbih", href: `${langPrefix}/tasbih`, icon: CircleDot },
+    { name: isAr ? "التسميع الذكي" : "Recitation Test", href: `${langPrefix}/tasmee`, icon: CheckCircle2 },
+    { name: isAr ? "مواقيت الأذان" : "Prayer & Adhan", href: `${langPrefix}/adhan`, icon: Clock },
+    { name: isAr ? "صدقة جارية" : "Sadaqah", href: `${langPrefix}/sadaqah`, icon: HeartHandshake },
   ];
 
   return (
     <>
-      <LuxuryEnhancer />
-      <nav className="sticky top-4 z-50 pointer-events-none">
-        <div
-          className={`pointer-events-auto mx-auto max-w-6xl px-4 transition-all duration-500 ${isScrolled
-            ? "bg-white/80 dark:bg-slate-950/80 backdrop-blur-2xl shadow-xl shadow-slate-200/20 dark:shadow-black/40 border border-slate-200/50 dark:border-slate-800/60"
-            : "bg-white/40 dark:bg-slate-950/40 backdrop-blur-md border border-transparent"
-          } rounded-3xl mx-4 sm:mx-auto`}
-        >
-          <div
-            className={`flex items-center justify-between py-3 ${isRtl ? "flex-row-reverse" : ""}`}
-          >
-            {/* Logo */}
-            <Link
-              href="/"
-              onClick={closeMenu}
-              className={`group flex items-center gap-3 ${isRtl ? "flex-row-reverse" : ""}`}
-            >
-              <div className="h-11 w-11 rounded-2xl bg-linear-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center font-black text-xl shadow-lg group-hover:shadow-emerald-500/30 group-hover:scale-105 transition-all duration-300">
-                {isRtl ? "س" : "S"}
-              </div>
-              <span className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-                {isRtl ? (
-                  <>
-                    سامي <span className="text-emerald-600 dark:text-emerald-400">للقرآن</span>
-                  </>
-                ) : (
-                  <>
-                    Sami<span className="text-emerald-600 dark:text-emerald-400">Quran</span>
-                  </>
-                )}
-              </span>
-            </Link>
-
-            {/* Desktop Links */}
-            <div
-              className={`hidden lg:flex items-center gap-1.5 relative ${isRtl ? "flex-row-reverse" : ""}`}
-            >
-              {navLinks.map((link) => {
-                const active = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={closeMenu}
-                    className={`relative px-4 py-2.5 text-sm font-bold rounded-xl transition-all duration-300 ${active
-                      ? "text-emerald-700 dark:text-emerald-400"
-                      : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                    }`}
-                  >
-                    {active && (
-                      <span className="absolute inset-0 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl -z-10" />
-                    )}
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* Actions (Desktop & Mobile Trigger) */}
-            <div
-              className={`flex items-center gap-3 ${isRtl ? "flex-row-reverse" : ""}`}
-            >
-              <div className="hidden lg:block">
-                <ThemeToggle />
-              </div>
-
-              {/* Language Switcher (Desktop) */}
-              <Link
-                href={pathname}
-                locale={nextLocale}
-                className="hidden lg:flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-xs font-bold hover:border-emerald-500 dark:hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:shadow-sm transition-all active:scale-95"
-              >
-                <Languages size={16} />
-                <span className="mt-0.5">{isRtl ? "English" : "العربية"}</span>
-              </Link>
-
-              {/* Animated Mobile Hamburger Button */}
-              <button
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="lg:hidden relative h-11 w-11 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center gap-[5px] active:scale-95 transition-all"
-                aria-label="Toggle Menu"
-              >
-                <span className={`block h-[2px] w-5 rounded-full bg-slate-700 dark:bg-slate-300 transition-all duration-300 ${isMenuOpen ? "rotate-45 translate-y-[7px]" : ""}`} />
-                <span className={`block h-[2px] w-5 rounded-full bg-slate-700 dark:bg-slate-300 transition-all duration-300 ${isMenuOpen ? "opacity-0" : ""}`} />
-                <span className={`block h-[2px] w-5 rounded-full bg-slate-700 dark:bg-slate-300 transition-all duration-300 ${isMenuOpen ? "-rotate-45 -translate-y-[7px]" : ""}`} />
-              </button>
-            </div>
+      {/* شريط علوي رفيع للهواتف فقط */}
+      <header className="lg:hidden sticky top-0 z-50 flex items-center justify-between px-5 py-4 bg-[#08080A]/90 backdrop-blur-xl border-b border-[#D4AF37]/25">
+        <Link href={langPrefix} className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] flex items-center justify-center text-[#08080A] font-extrabold text-xl shadow-[0_0_15px_rgba(212,175,55,0.4)]">
+            س
           </div>
-        </div>
+          <span className="font-bold text-lg bg-gradient-to-r from-[#F3E5AB] to-[#D4AF37] bg-clip-text text-transparent">
+            {isAr ? "سامي للقرآن" : "SamiQuran"}
+          </span>
+        </Link>
 
-        {/* --- Mobile App Drawer --- */}
-        <div
-          className={`pointer-events-auto lg:hidden absolute left-4 right-4 top-20 rounded-[32px] border border-slate-200/60 dark:border-slate-700/60 bg-white/95 dark:bg-slate-900/95 shadow-2xl backdrop-blur-2xl transition-all duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] origin-top ${isMenuOpen
-            ? "opacity-100 scale-y-100 translate-y-0"
-            : "opacity-0 scale-y-95 -translate-y-4 pointer-events-none"
-          }`}
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="p-2.5 rounded-xl bg-[#121216] border border-[#D4AF37]/40 text-[#D4AF37] active:scale-90 transition-all shadow-[0_0_15px_rgba(212,175,55,0.15)]"
         >
-          <div className="p-3 flex flex-col gap-1.5">
-            {navLinks.map((link) => {
-              const active = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
+          {isOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </header>
+
+      {/* القائمة الجانبية الفخمة (تظهر دائماً على الكمبيوتر وتُفتح بالزر على الهاتف) */}
+      <aside
+        dir={isAr ? "rtl" : "ltr"}
+        className={`fixed top-0 ${isAr ? "right-0 border-l" : "left-0 border-r"} z-40 h-screen w-72 bg-[#0A0A0D]/95 backdrop-blur-2xl border-[#D4AF37]/25 p-5 flex flex-col justify-between transition-transform duration-300 ease-out
+        ${isOpen ? "translate-x-0" : isAr ? "translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+      >
+        <div>
+          {/* شعار المنصة */}
+          <Link href={langPrefix} onClick={() => setIsOpen(false)} className="flex items-center gap-3.5 mb-8 p-2">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] flex items-center justify-center text-[#08080A] font-black text-2xl shadow-[0_0_25px_rgba(212,175,55,0.45)]">
+              س
+            </div>
+            <div>
+              <h1 className="font-extrabold text-xl bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#AA7C11] bg-clip-text text-transparent">
+                {isAr ? "سامي للقرآن" : "SamiQuran"}
+              </h1>
+              <p className="text-xs text-[#D4AF37]/70 mt-0.5">
+                {isAr ? "منصة القرآن والسنة" : "Quran & Sunnah"}
+              </p>
+            </div>
+          </Link>
+
+          {/* روابط الأقسام بتأثير جوهري عند النقر */}
+          <nav className="space-y-1.5 overflow-y-auto max-h-[calc(100vh-210px)] pr-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.href;
+
               return (
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={closeMenu}
-                  className={`flex items-center justify-between p-4 rounded-2xl font-bold transition-all active:scale-[0.98] ${isRtl ? "flex-row-reverse" : ""} ${active
-                    ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "bg-transparent text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                  }`}
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIsOpen(false)}
+                  className={`group relative flex items-center gap-3.5 px-4 py-3 rounded-xl font-medium transition-all duration-300 overflow-hidden active:scale-95
+                    ${
+                      isActive
+                        ? "bg-gradient-to-r from-[#D4AF37]/25 to-[#AA7C11]/10 text-[#F3E5AB] border border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.25)]"
+                        : "text-gray-300 hover:text-[#F3E5AB] hover:bg-[#16161C] border border-transparent hover:border-[#D4AF37]/30"
+                    }`}
                 >
-                  <span className="text-base">{link.label}</span>
-                  {active && (
-                    isRtl ? <ChevronLeft size={18} /> : <ChevronRight size={18} />
+                  {/* خط ذهبي مضيء بجانب العنصر النشط */}
+                  {isActive && (
+                    <span className={`absolute ${isAr ? "right-0" : "left-0"} top-2 bottom-2 w-1 rounded-full bg-[#F3E5AB] shadow-[0_0_10px_#F3E5AB]`} />
                   )}
+
+                  <Icon
+                    size={20}
+                    className={`transition-transform duration-300 group-hover:scale-110 ${
+                      isActive ? "text-[#F3E5AB] drop-shadow-[0_0_8px_rgba(243,229,171,0.8)]" : "text-[#D4AF37]/80"
+                    }`}
+                  />
+                  <span className="text-sm font-semibold">{item.name}</span>
                 </Link>
               );
             })}
-
-            <div className="h-px w-full bg-slate-100 dark:bg-slate-800/80 my-2" />
-
-            {/* Mobile Bottom Actions (Theme + Language Grid) */}
-            <div className={`grid grid-cols-2 gap-3 ${isRtl ? 'direction-rtl' : ''}`}>
-              <ThemeToggle />
-
-              <Link
-                href={pathname}
-                locale={nextLocale}
-                onClick={closeMenu}
-                className={`flex items-center justify-center gap-2 p-3 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 text-slate-700 dark:text-slate-200 font-bold active:bg-slate-100 dark:active:bg-slate-800 transition-colors ${isRtl ? 'flex-row-reverse' : ''}`}
-              >
-                <Languages size={18} className="text-emerald-600 dark:text-emerald-400" />
-                <span className="text-sm mt-0.5">{isRtl ? "English" : "العربية"}</span>
-              </Link>
-            </div>
-          </div>
+          </nav>
         </div>
-      </nav>
 
-      {/* Backdrop Overlay for Mobile Menu */}
-      <div
-        className={`fixed inset-0 bg-slate-900/20 dark:bg-black/40 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300 ${isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-        onClick={closeMenu}
-      />
+        {/* زر تغيير اللغة في أسفل القائمة */}
+        <Link
+          href={toggleLangHref}
+          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#141418] border border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#08080A] font-bold text-sm transition-all active:scale-95"
+        >
+          <Globe size={18} />
+          <span>{isAr ? "English Interface" : "الواجهة العربية"}</span>
+        </Link>
+      </aside>
+
+      {/* خلفية معتمة عند فتح القائمة في الهاتف */}
+      {isOpen && (
+        <div
+          onClick={() => setIsOpen(false)}
+          className="fixed inset-0 z-30 bg-black/70 backdrop-blur-sm lg:hidden"
+        />
+      )}
     </>
   );
 }
