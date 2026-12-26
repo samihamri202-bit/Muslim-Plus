@@ -5,7 +5,7 @@ import { Link, usePathname } from "@/i18n/routing";
 import { useState, useEffect } from "react";
 import { Languages, ChevronRight, ChevronLeft } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
-
+import LuxuryEnhancer from "./LuxuryEnhancer";
 export default function Navbar() {
   const locale = useLocale();
   const pathname = usePathname();
@@ -47,7 +47,7 @@ export default function Navbar() {
     { href: "/adhan", label: isRtl ? "الأذان" : "Adhan" },
   ];
   return (
-    <>
+    <><LuxuryEnhancer />
       <nav className="sticky top-4 z-50 pointer-events-none">
         <div
           className={`pointer-events-auto mx-auto max-w-6xl px-4 transition-all duration-500 ${isScrolled
