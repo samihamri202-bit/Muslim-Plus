@@ -97,26 +97,4 @@ body {
   font-family: "Amiri", serif !important;
   line-height: 2.3;
 }
-/* تحويل زر الاستماع والأزرار الملونة المتبقية إلى أبيض لؤلؤي فخم */
-a[href*="reciters"], a[href*="radio"],
-[class*="bg-teal-"], [class*="bg-emerald-"], [class*="bg-violet-"], [class*="bg-purple-"],
-[class*="from-blue-"]:not(.bg-clip-text), [class*="to-blue-"]:not(.bg-clip-text),
-[class*="from-indigo-"]:not(.bg-clip-text), [class*="to-indigo-"]:not(.bg-clip-text),
-[class*="from-emerald-"]:not(.bg-clip-text), [class*="to-emerald-"]:not(.bg-clip-text),
-[class*="from-teal-"]:not(.bg-clip-text), [class*="to-teal-"]:not(.bg-clip-text) {
-  background: linear-gradient(135deg, #FFFFFF 0%, #F3F4F6 100%) !important;
-  color: #08080A !important;
-  border: 1px solid #FFFFFF !important;
-  box-shadow: 0 0 25px rgba(255, 255, 255, 0.35) !important;
-  transition: all 0.25s ease !important;
-}
-
-a[href*="reciters"]:hover, a[href*="radio"]:hover,
-[class*="bg-teal-"]:hover, [class*="bg-emerald-"]:hover,
-[class*="from-blue-"]:not(.bg-clip-text):hover, [class*="from-emerald-"]:not(.bg-clip-text):hover {
-  background: #FFFFFF !important;
-  box-shadow: 0 0 35px rgba(255, 255, 255, 0.8) !important;
-  transform: translateY(-2px) scale(1.02) !important;
-}
-
 
