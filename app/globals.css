@@ -19,7 +19,6 @@
   --font-quran: "Amiri", serif;
 }
 
-/* خلفية سوداء ملكية مع زخرفة هندسية إسلامية ذهبية */
 html, body, main {
   background-color: #08080A !important;
   color: #FAFAFA !important;
@@ -33,15 +32,36 @@ body {
   background-attachment: fixed !important;
 }
 
-/* تحويل كل الأزرار والخلفيات الزرقاء القديمة في الموقع إلى ذهبي ملكي */
+/* تحويل الأزرار الزرقاء (مثل استمع واقرأ) إلى تصميم زجاجي شفاف عصري يتحول للأبيض عند النقر */
 [class*="bg-blue-"], [class*="bg-indigo-"], [class*="bg-sky-"], [class*="bg-cyan-"] {
-  background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA7C11 100%) !important;
-  color: #08080A !important;
-  border-color: #F3E5AB !important;
-  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.35) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  color: #F3E5AB !important;
+  border: 1px solid rgba(212, 175, 55, 0.45) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
 }
 
-/* تحويل كل النصوص والأيقونات الزرقاء القديمة إلى ذهبي لامع */
+/* عند تمرير الفأرة فوق الزر */
+[class*="bg-blue-"]:hover, [class*="bg-indigo-"]:hover, [class*="bg-sky-"]:hover, [class*="bg-cyan-"]:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: #F3E5AB !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.35) !important;
+  transform: translateY(-2px);
+}
+
+/* عند الضغط/النقر على الزر: يتحول إلى أبيض ناصع متوهج */
+[class*="bg-blue-"]:active, [class*="bg-indigo-"]:active, [class*="bg-sky-"]:active, [class*="bg-cyan-"]:active {
+  background: #FFFFFF !important;
+  color: #08080A !important;
+  border-color: #FFFFFF !important;
+  box-shadow: 0 0 35px rgba(255, 255, 255, 0.85) !important;
+  transform: scale(0.96) !important;
+}
+
+/* تحويل النصوص والأيقونات الزرقاء إلى ذهبي لامع */
 [class*="text-blue-"], [class*="text-indigo-"], [class*="text-sky-"], [class*="text-cyan-"] {
   color: #D4AF37 !important;
 }
@@ -54,12 +74,7 @@ body {
   filter: drop-shadow(0 2px 12px rgba(212, 175, 55, 0.3));
 }
 
-/* تحويل الحدود الزرقاء القديمة إلى حدود ذهبية */
-[class*="border-blue-"], [class*="border-indigo-"], [class*="border-sky-"] {
-  border-color: rgba(212, 175, 55, 0.45) !important;
-}
-
-/* تحويل البطاقات البيضاء والرمادية إلى بطاقات سوداء زجاجية بإطار ذهبي */
+/* البطاقات السوداء الزجاجية */
 .bg-white, .bg-\[\#FDFCF9\], .bg-slate-50, .bg-slate-900, .bg-slate-950, .dark\:bg-slate-900, .dark\:bg-slate-950 {
   background-color: rgba(18, 18, 22, 0.85) !important;
   backdrop-filter: blur(16px) !important;
@@ -74,12 +89,6 @@ body {
   transform: translateY(-2px);
 }
 
-.bg-white:active, .bg-slate-900:active, .luxury-card:active {
-  transform: scale(0.98);
-  border-color: #F3E5AB !important;
-  box-shadow: 0 0 30px rgba(212, 175, 55, 0.5) !important;
-}
-
 .text-slate-900, .text-slate-800, .text-gray-900, .text-black {
   color: #FAFAFA !important;
 }
@@ -88,4 +97,5 @@ body {
   font-family: "Amiri", serif !important;
   line-height: 2.3;
 }
+
 
