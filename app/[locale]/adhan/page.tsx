@@ -389,22 +389,6 @@ export default function AdhanPage() {
     </div>
   );
 }
-const P = "https://";
-
-const BACKGROUNDS = [
-  { id: "kaaba", name: "الكعبة المشرفة", url: P + "https://unsplash.com" },
-  { id: "madinah", name: "المسجد النبوي", url: P + "https://unsplash.com" },
-  { id: "alaqsa", name: "المسجد الأقصى", url: P + "https://unsplash.com" },
-];
-
-const MUEZZINS = [
-  { id: "makkah", name: "الشيخ علي أحمد ملا", location: "المسجد الحرام", url: P + "https://blubrry.com" },
-  { id: "madinah", name: "أذان المسجد النبوي", location: "المدينة المنورة", url: P + "https://blubrry.com" },
-  { id: "alaqsa", name: "أذان المسجد الأقصى", location: "القدس الشريف", url: P + "https://blubrry.com" },
-  { id: "mishary", name: "مشاري راشد العفاسي", location: "الكويت", url: P + "https://blubrry.com" },
-  { id: "abdulbasit", name: "عبد الباسط عبد الصمد", location: "مصر", url: P + "https://blubrry.com" },
-];
-
 
 
 
