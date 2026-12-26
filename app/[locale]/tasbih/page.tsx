@@ -1,37 +1,37 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Volume2, VolumeX, RotateCcw, Sparkles, Award, CheckCircle2 } from "lucide-react";
+import { Volume2, VolumeX, RotateCcw, Sparkles, Award, X, ArrowLeft } from "lucide-react";
 
 const DHIKR_LIST = [
   {
     id: 1,
     text: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
     target: 100,
-    reward: "تهانينا! لقد أتممت 100 استغفار. قال ﷺ: «طُوبَى لِمَنْ وَجَدَ فِي صَحِيفَتِهِ اسْتِغْفَارًا كَثِيرًا»، وهو سبب للمغفرة وتفريج الهموم والرزق."
+    reward: "تهانينا! أتممت 100 استغفار. قال ﷺ: «طُوبَى لِمَنْ وَجَدَ فِي صَحِيفَتِهِ اسْتِغْفَارًا كَثِيرًا»، وهو سبب للمغفرة وتفريج الهموم والرزق."
   },
   {
     id: 2,
     text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
     target: 100,
-    reward: "تهانينا! لقد كسبت بإذن الله (ألف حسنة) وحُطَّت خطاياك وإن كانت مثل زبد البحر؛ لقوله ﷺ: «من قال سبحان الله وبحمده في يوم مائة مرة حُطَّت خطاياه وإن كانت مثل زبد البحر»."
+    reward: "تهانينا! كسبت بإذن الله (ألف حسنة) وحُطَّت خطاياك وإن كانت مثل زبد البحر؛ لقوله ﷺ: «من قال سبحان الله وبحمده في يوم مائة مرة حُطَّت خطاياه وإن كانت مثل زبد البحر»."
   },
   {
     id: 3,
     text: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
     target: 100,
-    reward: "تهانينا! لقد أتممت 100 صلاة على النبي ﷺ. قال ﷺ: «مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا»، أي كسبت ألف صلاة من الله ومُحيت عنك ألف سيئة."
+    reward: "تهانينا! أتممت 100 صلاة على النبي ﷺ. قال ﷺ: «مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا»، أي كسبت ألف صلاة من الله ومُحيت عنك ألف سيئة."
   },
   {
     id: 4,
     text: "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ",
     target: 33,
-    reward: "تهانينا! لقد أتممت 33 تسبيحة. هذه الكلمات هي أحب الكلام إلى الله، وهي الباقيات الصالحات التي تملأ الميزان حسنات."
+    reward: "تهانينا! أتممت 33 تسبيحة. هذه الكلمات هي أحب الكلام إلى الله، وهي الباقيات الصالحات التي تملأ الميزان حسنات."
   },
 ];
 
-// جعلناها 16 حبة كبيرة لكي تكون واضحة ومريحة للعين عند الدوران
-const TOTAL_BEADS = 16;
+// 12 كرية كبيرة متباعدة لكي تظهر كبيرة وواضحة ويربط بينها خيط
+const TOTAL_BEADS = 12;
 
 export default function CircularTasbihWaterfall() {
   const [count, setCount] = useState(0);
@@ -39,7 +39,7 @@ export default function CircularTasbihWaterfall() {
   const [selectedDhikr, setSelectedDhikr] = useState(DHIKR_LIST[0]);
   const [isWaterOn, setIsWaterOn] = useState(false);
   const [pulse, setPulse] = useState(false);
-  const [showCelebration, setShowCelebration] = useState(false);
+  const [showNotification, setShowNotification] = useState(false);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const waterGainRef = useRef<GainNode | null>(null);
@@ -59,16 +59,16 @@ export default function CircularTasbihWaterfall() {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "triangle";
-      osc.frequency.setValueAtTime(580, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + 0.05);
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.055);
 
-      gain.gain.setValueAtTime(0.32, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+      gain.gain.setValueAtTime(0.35, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.055);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + 0.055);
+      osc.stop(ctx.currentTime + 0.06);
     } catch {}
   };
 
@@ -123,8 +123,6 @@ export default function CircularTasbihWaterfall() {
   }, []);
 
   const handleCount = () => {
-    if (showCelebration) return;
-
     playBeadSound();
     if (navigator.vibrate) navigator.vibrate(25);
 
@@ -137,10 +135,9 @@ export default function CircularTasbihWaterfall() {
     setPulse(true);
     setTimeout(() => setPulse(false), 160);
 
-    // إظهار التهنئة عند الوصول إلى الهدف (100 أو 33)
     if (next === selectedDhikr.target) {
       if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-      setShowCelebration(true);
+      setShowNotification(true);
     }
   };
 
@@ -149,7 +146,7 @@ export default function CircularTasbihWaterfall() {
     const nextDhikr = DHIKR_LIST[(currentIndex + 1) % DHIKR_LIST.length];
     setSelectedDhikr(nextDhikr);
     setCount(0);
-    setShowCelebration(false);
+    setShowNotification(false);
   };
 
   const activeBeadIndex = count % TOTAL_BEADS;
@@ -157,46 +154,88 @@ export default function CircularTasbihWaterfall() {
 
   return (
     <div dir="rtl" className="relative min-h-screen overflow-hidden flex flex-col items-center justify-center px-4 py-20 text-white select-none">
-      {/* خلفية الشلال العصري المتحرك */}
-      <div className="fixed inset-0 -z-30 bg-gradient-to-b from-[#04151f] via-[#082f3a] to-[#062229]" />
-      
-      {/* تيارات الشلال المنسابة */}
-      <div
-        className="fixed inset-0 -z-20 opacity-40"
-        style={{
-          backgroundImage:
-            "linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.15) 50%, transparent 100%), repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 2px, transparent 2px, transparent 28px)",
-          backgroundSize: "100% 220px, 100% 100%",
-          animation: "waterfallStream 1.8s linear infinite",
-        }}
-      />
+      {/* فيديو الشلال السويسري في الخلفية */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="fixed inset-0 -z-30 h-full w-full object-cover"
+      >
+        <source src="/14295693_3840_2160_30fps%20(1).mp4" type="video/mp4" />
+      </video>
 
-      {/* ضباب ورذاذ أسفل الشلال */}
-      <div className="fixed bottom-0 left-0 right-0 h-56 -z-10 bg-gradient-to-t from-cyan-400/20 via-teal-500/5 to-transparent blur-2xl pointer-events-none" />
+      {/* طبقة تعتيم فخمة لإبراز الخرزات الذهبية والنصوص */}
+      <div className="fixed inset-0 -z-20 bg-gradient-to-b from-black/65 via-[#06181c]/50 to-black/75 backdrop-blur-[1px]" />
 
-      <style>{`
-        @keyframes waterfallStream {
-          0% { background-position: 0 0, 0 0; }
-          100% { background-position: 0 220px, 0 0; }
-        }
-      `}</style>
+      {/* ── إشعار التهنئة الذهبي الملكي في الجانب الأيمن ── */}
+      {showNotification && (
+        <div
+          dir="rtl"
+          className="fixed top-20 right-3 sm:right-6 z-50 w-[calc(100vw-24px)] max-w-sm sm:max-w-md rounded-2xl bg-gradient-to-br from-[#FFF3C4] via-[#E5C158] to-[#B8860B] border-2 border-[#FFF8DC] p-4 sm:p-5 text-[#141005] shadow-[0_20px_50px_rgba(212,175,55,0.45)] transition-all duration-300"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-[#141005] flex items-center justify-center text-[#F3E5AB] shadow-md">
+                <Award size={22} />
+              </div>
+              <div>
+                <span className="text-[11px] sm:text-xs font-extrabold text-[#3D2E08] block">
+                  إنجاز رائع • أتممت {selectedDhikr.target} تسبيحة
+                </span>
+                <h3 className="text-base sm:text-lg font-black text-[#141005]">
+                  تقبّل الله طاعتك!
+                </h3>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowNotification(false)}
+              aria-label="إغلاق الإشعار"
+              className="p-1.5 rounded-lg bg-[#141005]/10 hover:bg-[#141005]/20 text-[#141005] transition cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <p className="mt-3 text-sm sm:text-base text-[#141005] leading-relaxed font-bold bg-white/40 p-3 rounded-xl border border-[#141005]/15">
+            {selectedDhikr.reward}
+          </p>
+
+          <div className="mt-3.5 flex items-center justify-end gap-2">
+            <button
+              onClick={() => { setCount(0); setShowNotification(false); }}
+              className="px-3.5 py-2 rounded-xl bg-[#141005]/15 hover:bg-[#141005]/25 text-xs sm:text-sm font-extrabold text-[#141005] transition cursor-pointer"
+            >
+              إعادة العداد
+            </button>
+            <button
+              onClick={handleNextDhikr}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#141005] hover:bg-[#2A220C] text-[#FFF3C4] text-xs sm:text-sm font-black shadow-md cursor-pointer"
+            >
+              <span>الذكر التالي</span>
+              <ArrowLeft size={15} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* الشريط العلوي */}
-      <div className="w-full max-w-md flex items-center justify-between gap-3 mb-4 bg-white/10 backdrop-blur-xl border border-white/15 rounded-2xl p-3 shadow-lg">
+      <div className="w-full max-w-md flex items-center justify-between gap-3 mb-4 bg-black/50 backdrop-blur-xl border border-[#D4AF37]/30 rounded-2xl p-3 shadow-xl">
         <button
           onClick={toggleWater}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
             isWaterOn
-              ? "bg-cyan-500/30 text-cyan-200 border border-cyan-400/40"
-              : "bg-white/10 text-slate-200 hover:bg-white/20"
+              ? "bg-[#D4AF37]/25 text-[#F3E5AB] border border-[#D4AF37]/50"
+              : "bg-white/10 text-slate-200 hover:bg-white/15"
           }`}
         >
-          {isWaterOn ? <Volume2 size={17} /> : <VolumeX size={17} />}
+          {isWaterOn ? <Volume2 size={17} className="text-[#D4AF37]" /> : <VolumeX size={17} />}
           <span>{isWaterOn ? "صوت الشلال يعمل" : "تشغيل صوت الشلال"}</span>
         </button>
 
-        <div className="text-xs sm:text-sm font-bold text-cyan-200">
-          الإجمالي: <span className="text-white text-base font-black">{totalCount}</span>
+        <div className="text-xs sm:text-sm font-bold text-[#D4AF37]">
+          الإجمالي: <span className="text-[#F3E5AB] text-base font-black">{totalCount}</span>
         </div>
       </div>
 
@@ -209,13 +248,13 @@ export default function CircularTasbihWaterfall() {
             if (found) {
               setSelectedDhikr(found);
               setCount(0);
-              setShowCelebration(false);
+              setShowNotification(false);
             }
           }}
-          className="w-full p-3 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 text-white text-xs sm:text-sm font-bold text-center outline-none shadow cursor-pointer"
+          className="w-full p-3 rounded-2xl bg-black/50 backdrop-blur-xl border border-[#D4AF37]/30 text-[#F3E5AB] text-xs sm:text-sm font-bold text-center outline-none shadow-lg cursor-pointer"
         >
           {DHIKR_LIST.map((d) => (
-            <option key={d.id} value={d.id} className="bg-slate-900 text-white">
+            <option key={d.id} value={d.id} className="bg-[#0A0A0D] text-[#F3E5AB]">
               {d.text}
             </option>
           ))}
@@ -223,55 +262,65 @@ export default function CircularTasbihWaterfall() {
       </div>
 
       {/* بطاقة نص الذكر */}
-      <div className="w-full max-w-md text-center mb-5 px-4 py-3.5 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/15 shadow-xl">
-        <p className="text-base sm:text-xl font-extrabold leading-relaxed text-white">
+      <div className="w-full max-w-md text-center mb-5 px-4 py-4 rounded-3xl bg-black/50 backdrop-blur-xl border border-[#D4AF37]/30 shadow-2xl">
+        <p className="text-base sm:text-xl font-extrabold leading-relaxed text-[#F3E5AB]">
           {selectedDhikr.text}
         </p>
-        <p className="text-xs text-cyan-300 mt-1 flex items-center justify-center gap-1">
+        <p className="text-xs text-[#D4AF37] mt-1.5 flex items-center justify-center gap-1 font-bold">
           <Sparkles size={13} /> الهدف: {selectedDhikr.target}
         </p>
       </div>
 
-      {/* مجسم السبحة الدائرية المتحركة (16 حبة كبيرة تدور حول العداد) */}
+      {/* مجسم السبحة الحقيقية (كريات كبيرة يربط بينها خيط ذهبي وتدور مع الضغط) */}
       <div
         onClick={handleCount}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => e.key === " " && handleCount()}
-        className="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center cursor-pointer my-2 group"
+        className="relative w-80 h-80 sm:w-96 sm:h-96 flex items-center justify-center cursor-pointer my-1 group"
       >
-        {/* خيط الحلقة الدائرية */}
-        <div className="absolute inset-5 rounded-full border-2 border-dashed border-cyan-300/35" />
-
-        {/* حبات السبحة الكبيرة التي تدور مع الضغط */}
+        {/* مجموعة الكريات والخيوط التي تدور معاً */}
         <div
           className="absolute inset-0 transition-transform duration-300 ease-out"
           style={{ transform: `rotate(${rotationAngle}deg)` }}
         >
           {Array.from({ length: TOTAL_BEADS }).map((_, i) => {
             const angle = (i * 360) / TOTAL_BEADS;
+            const threadAngle = angle + 180 / TOTAL_BEADS;
             const isPassed = i < activeBeadIndex;
             const isCurrent = i === activeBeadIndex;
 
             return (
-              <div
-                key={i}
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-                style={{
-                  transform: `rotate(${angle}deg) translateY(-122px)`,
-                }}
-              >
+              <div key={i}>
+                {/* الخيط الذهبي الصغير الذي يربط بين كل كرية والتي تليها */}
                 <div
-                  className={`rounded-full transition-all duration-200 relative overflow-hidden ${
-                    isCurrent
-                      ? "w-9 h-9 bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#8A6208] shadow-[0_0_20px_#fcd34d] ring-2 ring-amber-200 scale-110"
-                      : isPassed
-                      ? "w-7 h-7 bg-gradient-to-br from-cyan-300 via-cyan-500 to-teal-800 shadow-[0_0_12px_#67e8f9]"
-                      : "w-7 h-7 bg-gradient-to-br from-white/50 via-teal-600/50 to-slate-800/80 border border-white/25"
-                  }`}
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+                  style={{
+                    transform: `rotate(${threadAngle}deg) translateY(-136px)`,
+                  }}
                 >
-                  {/* لمعة ثلاثية الأبعاد على كل خرزة */}
-                  <div className="w-2.5 h-2.5 rounded-full bg-white/50 blur-[0.5px] m-1" />
+                  <div className="w-8 h-[3px] bg-gradient-to-r from-[#8A6208] via-[#F3E5AB] to-[#8A6208] rounded-full shadow-sm" />
+                </div>
+
+                {/* الكرية الكبيرة المجسمة */}
+                <div
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
+                  style={{
+                    transform: `rotate(${angle}deg) translateY(-136px)`,
+                  }}
+                >
+                  <div
+                    className={`rounded-full transition-all duration-200 relative overflow-hidden ${
+                      isCurrent
+                        ? "w-12 h-12 bg-gradient-to-br from-[#FFF8DC] via-[#D4AF37] to-[#6E4E04] shadow-[0_6px_25px_rgba(212,175,55,0.9)] ring-2 ring-[#FFF3C4] scale-110"
+                        : isPassed
+                        ? "w-10 h-10 bg-gradient-to-br from-emerald-300 via-emerald-600 to-emerald-950 shadow-[0_4px_15px_rgba(16,185,129,0.65)] border border-emerald-300/60"
+                        : "w-10 h-10 bg-gradient-to-br from-[#4A3B2C] via-[#261D15] to-[#0F0B08] shadow-[0_6px_14px_rgba(0,0,0,0.85)] border border-[#D4AF37]/45"
+                    }`}
+                  >
+                    {/* لمعة زجاجية ثلاثية الأبعاد لإعطاء الكرية شكلاً حقيقياً بارزاً */}
+                    <div className="w-3.5 h-2 rounded-full bg-white/45 blur-[0.5px] m-1.5 -rotate-12" />
+                  </div>
                 </div>
               </div>
             );
@@ -280,14 +329,14 @@ export default function CircularTasbihWaterfall() {
 
         {/* الدائرة المركزية للضغط والعداد */}
         <div
-          className={`relative z-10 w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br from-cyan-500/25 via-teal-600/30 to-emerald-800/40 backdrop-blur-2xl border-2 border-cyan-300/50 shadow-[0_0_45px_rgba(34,211,238,0.25)] flex flex-col items-center justify-center transition-transform duration-150 active:scale-95 ${
-            pulse ? "scale-105 border-amber-300/80" : "group-hover:scale-102"
+          className={`relative z-20 w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-black/65 backdrop-blur-2xl border-2 border-[#D4AF37]/60 shadow-[0_0_40px_rgba(212,175,55,0.25)] flex flex-col items-center justify-center transition-transform duration-150 active:scale-95 ${
+            pulse ? "scale-105 border-[#F3E5AB] shadow-[0_0_50px_rgba(212,175,55,0.45)]" : "group-hover:scale-102"
           }`}
         >
-          <span className="text-5xl sm:text-6xl font-black tracking-tight text-white drop-shadow">
+          <span className="text-5xl sm:text-6xl font-black tracking-tight bg-gradient-to-b from-[#FFF3C4] via-[#D4AF37] to-[#AA7C11] bg-clip-text text-transparent drop-shadow">
             {count}
           </span>
-          <span className="text-xs font-bold text-cyan-200 mt-2">
+          <span className="text-xs font-bold text-[#F3E5AB] mt-2">
             اضغط للتسبيح
           </span>
         </div>
@@ -296,52 +345,15 @@ export default function CircularTasbihWaterfall() {
       {/* زر تصفير العداد */}
       <div className="mt-5">
         <button
-          onClick={() => { setCount(0); setShowCelebration(false); }}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer"
+          onClick={() => { setCount(0); setShowNotification(false); }}
+          className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-black/50 backdrop-blur-xl hover:bg-black/70 border border-[#D4AF37]/40 text-xs sm:text-sm font-bold text-[#F3E5AB] transition cursor-pointer shadow-lg"
         >
-          <RotateCcw size={16} />
+          <RotateCcw size={16} className="text-[#D4AF37]" />
           <span>تصفير العداد الحالي</span>
         </button>
       </div>
-
-      {/* نافذة التهنئة والأجر عند إتمام 100 أو 33 تسبيحة */}
-      {showCelebration && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-gradient-to-b from-[#082f3a] to-[#04151f] border-2 border-[#D4AF37]/60 p-6 text-center shadow-2xl space-y-4">
-            <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#8A6208] flex items-center justify-center text-[#08080A] shadow-lg">
-              <Award size={34} />
-            </div>
-
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black">
-              <CheckCircle2 size={14} />
-              <span>أتممت {selectedDhikr.target} تسبيحة</span>
-            </div>
-
-            <h3 className="text-xl font-black text-[#F3E5AB]">
-              تقبّل الله طاعتك!
-            </h3>
-
-            <p className="text-xs sm:text-sm text-cyan-100/90 leading-relaxed font-medium bg-white/5 p-3.5 rounded-2xl border border-white/10">
-              {selectedDhikr.reward}
-            </p>
-
-            <div className="flex gap-2.5 pt-2">
-              <button
-                onClick={() => { setCount(0); setShowCelebration(false); }}
-                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#AA7C11] text-[#08080A] font-black text-xs sm:text-sm shadow-lg cursor-pointer"
-              >
-                تسبيح جديد
-              </button>
-              <button
-                onClick={handleNextDhikr}
-                className="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm border border-white/15 transition cursor-pointer"
-              >
-                الذكر التالي
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
+
+   
