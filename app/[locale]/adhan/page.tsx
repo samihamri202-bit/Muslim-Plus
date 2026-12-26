@@ -86,7 +86,6 @@ export default function AdhanPage() {
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // استرجاع إعدادات المؤذن المحفوظة
   useEffect(() => {
     const savedId = localStorage.getItem("selected_muezzin");
     if (savedId) {
@@ -95,7 +94,6 @@ export default function AdhanPage() {
     }
   }, []);
 
-  // جلب مواقيت الصلاة الحقيقية حسب موقع المستخدم (مع قيمة افتراضية عند التعذر)
   useEffect(() => {
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(
@@ -118,16 +116,13 @@ export default function AdhanPage() {
                 { key: "Isha", name: "العشاء", time: t.Isha, icon: <Moon className="w-5 h-5 text-indigo-300" /> },
               ]);
             }
-          } catch {
-            // الإبقاء على الأوقات الافتراضية في حال عدم توفر الإنترنت
-          }
+          } catch {}
         },
         () => {}
       );
     }
   }, []);
 
-  // تحديث الساعة الرقمية والعد التنازلي للصلاة القادمة كل ثانية
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
@@ -139,7 +134,6 @@ export default function AdhanPage() {
         })
       );
 
-      // حساب الوقت المتبقي للصلاة القادمة
       const mainPrayers = prayerTimes.filter((p) => p.key !== "Sunrise");
       let targetDate: Date | null = null;
       let upcomingName = "الفجر";
@@ -178,7 +172,6 @@ export default function AdhanPage() {
     return () => clearInterval(timer);
   }, [prayerTimes]);
 
-  // التحكم في مستوى الصوت
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = volume;
@@ -203,7 +196,6 @@ export default function AdhanPage() {
       dir="rtl"
       className="relative min-h-screen w-full overflow-hidden text-white font-sans selection:bg-amber-500/30"
     >
-      {/* خلفية المسجد الفخمة مع تأثير التكبير البطيء وطبقة التعتيم */}
       <div
         className="fixed inset-0 bg-cover bg-center bg-no-repeat scale-105 transition-transform duration-1000"
         style={{
@@ -212,24 +204,18 @@ export default function AdhanPage() {
       />
       <div className="fixed inset-0 bg-gradient-to-b from-slate-950/85 via-slate-900/75 to-slate-950/95 backdrop-blur-[2px]" />
 
-      {/* عنصر الصوت المخفي */}
       <audio
         ref={audioRef}
         onEnded={() => setIsPlayingTest(false)}
         preload="none"
       />
 
-      {/* المحتوى الرئيسي */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
-        
-        {/* القسم العلوي: الساعة والأرقام الفخمة من الأعلى */}
         <header className="relative rounded-3xl bg-white/[0.06] border border-white/15 backdrop-blur-xl p-6 sm:p-10 shadow-2xl overflow-hidden">
-          {/* إضاءة ذهبية خافتة في الخلفية */}
           <div className="absolute -top-24 -left-24 w-72 h-72 bg-amber-500/20 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative flex flex-col items-center text-center gap-4">
-            {/* شارة الموقع والوقت الحالي */}
             <div className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-amber-200/90 bg-white/10 border border-white/10 px-4 py-1.5 rounded-full">
               <span className="flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-amber-400" />
@@ -242,14 +228,12 @@ export default function AdhanPage() {
               </span>
             </div>
 
-            {/* عنوان الصلاة القادمة */}
             <div className="space-y-1 mt-2">
               <p className="text-slate-300 text-sm sm:text-base flex items-center justify-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
                 المتبقي على أذان <span className="text-amber-400 font-bold text-lg">{nextPrayerName}</span>
               </p>
 
-              {/* الأرقام الضخمة للعد التنازلي */}
               <div
                 dir="ltr"
                 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-wider font-mono bg-gradient-to-b from-white via-amber-100 to-amber-400 bg-clip-text text-transparent drop-shadow-[0_10px_25px_rgba(251,191,36,0.25)] py-2"
@@ -258,7 +242,6 @@ export default function AdhanPage() {
               </div>
             </div>
 
-            {/* شريط معلومات المؤذن الحالي */}
             <div className="mt-2 flex items-center gap-2 text-xs sm:text-sm text-slate-300 bg-black/30 px-4 py-2 rounded-2xl border border-white/10">
               <Volume2 className="w-4 h-4 text-amber-400" />
               <span>المؤذن المختار:</span>
@@ -267,3 +250,19 @@ export default function AdhanPage() {
           </div>
         </header>
 
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <section className="lg:col-span-8 space-y-4">
+            <div className="flex items-center justify-between px-2">
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <Compass className="w-5 h-5 text-amber-400" />
+                مواقيت الصلاة اليومية
+              </h2>
+              <span className="text-xs text-slate-400">تحديث تلقائي حسب الموقع</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {prayerTimes.map((prayer) => {
+                const isNext = prayer.name === nextPrayerName;
+                return (
+                  <div
+                    key={prayer.key}
