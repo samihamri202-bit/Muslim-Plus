@@ -266,3 +266,156 @@ export default function AdhanPage() {
                 return (
                   <div
                     key={prayer.key}
+                                        className={`group relative rounded-3xl p-6 transition-all duration-300 border backdrop-blur-xl overflow-hidden ${
+                      isNext
+                        ? "bg-gradient-to-br from-amber-500/25 via-amber-500/10 to-slate-900/60 border-amber-400/60 shadow-[0_0_35px_rgba(251,191,36,0.2)] scale-[1.02]"
+                        : "bg-white/[0.05] hover:bg-white/[0.1] border-white/10 hover:border-white/25 hover:-translate-y-1"
+                    }`}
+                  >
+                    {isNext && (
+                      <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full shadow">
+                        الصلاة القادمة
+                      </span>
+                    )}
+
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="p-3 rounded-2xl bg-white/10 border border-white/10 group-hover:scale-110 transition-transform">
+                        {prayer.icon}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <h3 className="text-lg font-bold text-slate-100">{prayer.name}</h3>
+                      <p
+                        dir="ltr"
+                        className={`text-3xl font-extrabold font-mono tracking-tight text-right ${
+                          isNext ? "text-amber-300" : "text-white"
+                        }`}
+                      >
+                        {prayer.time}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <aside className="lg:col-span-4 rounded-3xl bg-white/[0.07] border border-white/15 backdrop-blur-xl p-6 shadow-2xl space-y-6">
+            <div className="flex items-center gap-2.5 border-b border-white/10 pb-4">
+              <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400">
+                <Settings2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-white text-base">لوحة التحكم بالمؤذن</h3>
+                <p className="text-xs text-slate-400">تخصيص الصوت والتنبيهات</p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-300 block">
+                اختر صوت المؤذن
+              </label>
+              <select
+                value={selectedMuezzin.id}
+                onChange={(e) => {
+                  const found = MUEZZINS.find((m) => m.id === e.target.value);
+                  if (found) {
+                    setSelectedMuezzin(found);
+                    localStorage.setItem("selected_muezzin", found.id);
+                    if (isPlayingTest && audioRef.current) {
+                      audioRef.current.pause();
+                      setIsPlayingTest(false);
+                    }
+                  }
+                }}
+                className="w-full p-3.5 rounded-2xl bg-slate-900/80 border border-white/20 text-white font-bold text-sm outline-none focus:border-amber-400 transition-colors"
+              >
+                {MUEZZINS.map((m) => (
+                  <option key={m.id} value={m.id} className="bg-slate-900 text-white">
+                    {m.name} ({m.location})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              onClick={toggleTestAdhan}
+              className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg ${
+                isPlayingTest
+                  ? "bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/25"
+                  : "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/25"
+              }`}
+            >
+              {isPlayingTest ? (
+                <>
+                  <Square className="w-4 h-4 fill-current" />
+                  إيقاف تجربة الأذان
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4 fill-current" />
+                  استماع وتجربة الأذان
+                </>
+              )}
+            </button>
+
+            <div className="space-y-2 bg-black/25 p-4 rounded-2xl border border-white/10">
+              <div className="flex items-center justify-between text-xs text-slate-300">
+                <span className="flex items-center gap-1.5">
+                  {volume === 0 ? (
+                    <VolumeX className="w-4 h-4 text-rose-400" />
+                  ) : (
+                    <Volume2 className="w-4 h-4 text-amber-400" />
+                  )}
+                  مستوى صوت الأذان
+                </span>
+                <span className="font-mono font-bold text-amber-400">
+                  {Math.round(volume * 100)}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={volume}
+                onChange={(e) => setVolume(parseFloat(e.target.value))}
+                className="w-full accent-amber-400 cursor-pointer h-1.5 bg-white/20 rounded-lg"
+              />
+            </div>
+
+            <div className="flex items-center justify-between bg-black/25 p-4 rounded-2xl border border-white/10">
+              <div className="flex items-center gap-3">
+                {adhanEnabled ? (
+                  <Bell className="w-5 h-5 text-emerald-400" />
+                ) : (
+                  <BellOff className="w-5 h-5 text-slate-400" />
+                )}
+                <div>
+                  <p className="text-sm font-bold text-white">تنبيه الأذان التلقائي</p>
+                  <p className="text-[11px] text-slate-400">
+                    {adhanEnabled ? "مفعّل عند دخول الوقت" : "متوقف حالياً"}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setAdhanEnabled(!adhanEnabled)}
+                className={`w-12 h-6 rounded-full transition-colors p-1 ${
+                  adhanEnabled ? "bg-emerald-500" : "bg-slate-700"
+                }`}
+              >
+                <div
+                  className={`w-4 h-4 rounded-full bg-white transition-transform ${
+                    adhanEnabled ? "-translate-x-6" : "translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}
+
