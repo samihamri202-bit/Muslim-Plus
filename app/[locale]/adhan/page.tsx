@@ -276,3 +276,15 @@ export default function AdhanPage() {
             }}
             className="w-full p-3.5 rounded-2xl bg-white/10 border border-white/20 text-white font-bold text-sm outline-none"
           >
+            {MUEZZINS.map((m) => (
+              <option key={m.id} value={m.id} className="bg-slate-900 text-white">
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+          
