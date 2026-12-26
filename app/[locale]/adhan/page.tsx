@@ -1,290 +1,269 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { Bell, BellOff, MapPin, Play, Square, Image as ImageIcon, Volume2, Clock } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  Volume2,
+  VolumeX,
+  Bell,
+  BellOff,
+  Clock,
+  MapPin,
+  Settings2,
+  Play,
+  Square,
+  Sparkles,
+  Moon,
+  Sun,
+  Sunrise,
+  Sunset,
+  Compass,
+} from "lucide-react";
 
-const PRAYER_NAMES: Record<string, string> = {
-  Fajr: "الفجر",
-  Sunrise: "الشروق",
-  Dhuhr: "الظهر",
-  Asr: "العصر",
-  Maghrib: "المغرب",
-  Isha: "العشاء",
-};
+interface Muezzin {
+  id: string;
+  name: string;
+  location: string;
+  url: string;
+}
 
-const MUEZZINS = [
+const MUEZZINS: Muezzin[] = [
   {
     id: "makkah",
-    name: "أذان مكة المكرمة (علي ملا)",
-    url: "https://www.islamcan" + ".com/audio/adhan/azan1.mp3",
+    name: "الشيخ علي أحمد ملا",
+    location: "المسجد الحرام - مكة المكرمة",
+    url: "https://islamcan.com",
   },
   {
     id: "madinah",
-    name: "أذان المسجد النبوي الشريف",
-    url: "https://www.islamcan" + ".com/audio/adhan/azan2.mp3",
+    name: "الشيخ عصام بخاري",
+    location: "المسجد النبوي - المدينة المنورة",
+    url: "https://islamcan.com",
   },
   {
     id: "alaqsa",
-    name: "أذان المسجد الأقصى المبارك",
-    url: "https://www.islamcan" + ".com/audio/adhan/azan3.mp3",
+    name: "أذان المسجد الأقصى",
+    location: "القدس الشريف",
+    url: "https://islamcan.com",
   },
   {
-    id: "afasy",
+    id: "mishary",
     name: "الشيخ مشاري راشد العفاسي",
-    url: "https://www.islamcan" + ".com/audio/adhan/azan16.mp3",
+    location: "الكويت",
+    url: "https://islamcan.com",
+  },
+  {
+    id: "abdulbasit",
+    name: "الشيخ عبد الباسط عبد الصمد",
+    location: "مصر",
+    url: "https://islamcan.com",
   },
 ];
 
-const BACKGROUNDS = [
-  {
-    id: "makkah",
-    name: "مكة المكرمة",
-    image: "https://unsplash.com",
-  },
-  {
-    id: "madinah",
-    name: "المسجد النبوي",
-    image: "https://unsplash.com",
-  },
-  {
-    id: "alaqsa",
-    name: "المسجد الأقصى",
-    image: "https://unsplash.com",
-  },
-];
+interface PrayerItem {
+  key: string;
+  name: string;
+  time: string;
+  icon: React.ReactNode;
+}
 
 export default function AdhanPage() {
-  const [city, setCity] = useState("Petrer");
-  const [country, setCountry] = useState("Spain");
-  const [timings, setTimings] = useState<Record<string, string> | null>(null);
-  const [adhanOn, setAdhanOn] = useState(false);
+  const [selectedMuezzin, setSelectedMuezzin] = useState<Muezzin>(MUEZZINS[0]);
   const [isPlayingTest, setIsPlayingTest] = useState(false);
-  const [selectedMuezzin, setSelectedMuezzin] = useState(MUEZZINS[0]);
-  const [selectedBg, setSelectedBg] = useState(BACKGROUNDS[0]);
-  const [nextPrayerInfo, setNextPrayerInfo] = useState<{ name: string; remaining: string } | null>(null);
-  const [statusMsg, setStatusMsg] = useState("جاري تحميل مواقيت الصلاة...");
+  const [adhanEnabled, setAdhanEnabled] = useState(true);
+  const [volume, setVolume] = useState(0.8);
+  const [currentTime, setCurrentTime] = useState<string>("");
+  const [countdown, setCountdown] = useState<string>("01:24:35");
+  const [nextPrayerName, setNextPrayerName] = useState<string>("العصر");
+  const [city, setCity] = useState<string>("مكة المكرمة");
+  const [prayerTimes, setPrayerTimes] = useState<PrayerItem[]>([
+    { key: "Fajr", name: "الفجر", time: "05:12", icon: <Sunrise className="w-5 h-5 text-amber-300" /> },
+    { key: "Sunrise", name: "الشروق", time: "06:34", icon: <Sun className="w-5 h-5 text-orange-300" /> },
+    { key: "Dhuhr", name: "الظهر", time: "12:25", icon: <Sun className="w-5 h-5 text-yellow-400" /> },
+    { key: "Asr", name: "العصر", time: "15:48", icon: <Sun className="w-5 h-5 text-amber-400" /> },
+    { key: "Maghrib", name: "المغرب", time: "18:16", icon: <Sunset className="w-5 h-5 text-rose-400" /> },
+    { key: "Isha", name: "العشاء", time: "19:46", icon: <Moon className="w-5 h-5 text-indigo-300" /> },
+  ]);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const fetchByCity = (c: string, co: string) => {
-    setStatusMsg("جاري تحديث المواقيت...");
-    const base = "https://api.aladhan" + ".com/v1/timingsByCity";
-    fetch(`${base}?city=${encodeURIComponent(c)}&country=${encodeURIComponent(co)}&method=3`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.data && data.data.timings) {
-          setTimings(data.data.timings);
-          localStorage.setItem("saved_prayer_timings", JSON.stringify(data.data.timings));
-          localStorage.setItem("saved_prayer_city", c);
-          localStorage.setItem("saved_prayer_country", co);
-          setStatusMsg("");
-        } else {
-          setStatusMsg("لم يتم العثور على المدينة، تأكد من الكتابة بالإنجليزية.");
-        }
-      })
-      .catch(() => {
-        setStatusMsg("تعذر الاتصال، تأكد من الإنترنت.");
-      });
-  };
-
+  // استرجاع إعدادات المؤذن المحفوظة
   useEffect(() => {
-    const savedCity = localStorage.getItem("saved_prayer_city") || "Petrer";
-    const savedCountry = localStorage.getItem("saved_prayer_country") || "Spain";
-    const savedTimings = localStorage.getItem("saved_prayer_timings");
-    const savedAdhan = localStorage.getItem("adhan_enabled") === "true";
-    const savedMuezzinId = localStorage.getItem("selected_muezzin");
-    const savedBgId = localStorage.getItem("selected_adhan_bg");
-
-    setCity(savedCity);
-    setCountry(savedCountry);
-    setAdhanOn(savedAdhan);
-
-    if (savedMuezzinId) {
-      const foundM = MUEZZINS.find((m) => m.id === savedMuezzinId);
-      if (foundM) setSelectedMuezzin(foundM);
+    const savedId = localStorage.getItem("selected_muezzin");
+    if (savedId) {
+      const found = MUEZZINS.find((m) => m.id === savedId);
+      if (found) setSelectedMuezzin(found);
     }
-    if (savedBgId) {
-      const foundB = BACKGROUNDS.find((b) => b.id === savedBgId);
-      if (foundB) setSelectedBg(foundB);
-    }
-
-    if (savedTimings) {
-      setTimings(JSON.parse(savedTimings));
-      setStatusMsg("");
-    }
-    fetchByCity(savedCity, savedCountry);
   }, []);
 
-  // حساب العد التنازلي للصلاة القادمة وتشغيل الأذان عند دخول الوقت
+  // جلب مواقيت الصلاة الحقيقية حسب موقع المستخدم (مع قيمة افتراضية عند التعذر)
   useEffect(() => {
-    if (!timings) return;
-
-    const obligatory = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
-
-    const tick = () => {
-      const now = new Date();
-      const currentHM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-
-      // تشغيل الأذان عند تطابق الدقيقة
-      if (now.getSeconds() === 0 && adhanOn) {
-        for (const p of obligatory) {
-          if (timings[p]?.slice(0, 5) === currentHM && audioRef.current) {
-            audioRef.current.volume = 1;
-            audioRef.current.play().then(() => setIsPlayingTest(true)).catch(() => {});
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const { latitude, longitude } = pos.coords;
+            const res = await fetch(
+              `https://aladhan.com{latitude}&longitude=${longitude}&method=4`
+            );
+            const data = await res.json();
+            if (data?.data?.timings) {
+              const t = data.data.timings;
+              setCity(data.data.meta?.timezone?.split("/")[1]?.replace("_", " ") || "موقعك الحالي");
+              setPrayerTimes([
+                { key: "Fajr", name: "الفجر", time: t.Fajr, icon: <Sunrise className="w-5 h-5 text-amber-300" /> },
+                { key: "Sunrise", name: "الشروق", time: t.Sunrise, icon: <Sun className="w-5 h-5 text-orange-300" /> },
+                { key: "Dhuhr", name: "الظهر", time: t.Dhuhr, icon: <Sun className="w-5 h-5 text-yellow-400" /> },
+                { key: "Asr", name: "العصر", time: t.Asr, icon: <Sun className="w-5 h-5 text-amber-400" /> },
+                { key: "Maghrib", name: "المغرب", time: t.Maghrib, icon: <Sunset className="w-5 h-5 text-rose-400" /> },
+                { key: "Isha", name: "العشاء", time: t.Isha, icon: <Moon className="w-5 h-5 text-indigo-300" /> },
+              ]);
+            }
+          } catch {
+            // الإبقاء على الأوقات الافتراضية في حال عدم توفر الإنترنت
           }
-        }
-      }
+        },
+        () => {}
+      );
+    }
+  }, []);
+
+  // تحديث الساعة الرقمية والعد التنازلي للصلاة القادمة كل ثانية
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      setCurrentTime(
+        now.toLocaleTimeString("ar-EG", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+      );
 
       // حساب الوقت المتبقي للصلاة القادمة
-      let foundNext = false;
-      for (const p of obligatory) {
-        const timeStr = timings[p]?.slice(0, 5);
-        if (!timeStr) continue;
-        const [h, m] = timeStr.split(":").map(Number);
-        const prayerDate = new Date(now);
-        prayerDate.setHours(h, m, 0, 0);
+      const mainPrayers = prayerTimes.filter((p) => p.key !== "Sunrise");
+      let targetDate: Date | null = null;
+      let upcomingName = "الفجر";
 
-        if (prayerDate > now) {
-          const diff = Math.floor((prayerDate.getTime() - now.getTime()) / 1000);
-          const hrs = Math.floor(diff / 3600);
-          const mins = Math.floor((diff % 3600) / 60);
-          const secs = diff % 60;
-          setNextPrayerInfo({
-            name: PRAYER_NAMES[p],
-            remaining: `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`,
-          });
-          foundNext = true;
+      for (const p of mainPrayers) {
+        const [h, m] = p.time.split(":").map(Number);
+        const pDate = new Date(now);
+        pDate.setHours(h, m, 0, 0);
+        if (pDate > now) {
+          targetDate = pDate;
+          upcomingName = p.name;
           break;
         }
       }
 
-      if (!foundNext && timings.Fajr) {
-        setNextPrayerInfo({ name: "الفجر (غداً)", remaining: timings.Fajr.slice(0, 5) });
+      if (!targetDate && mainPrayers.length > 0) {
+        const [h, m] = mainPrayers[0].time.split(":").map(Number);
+        targetDate = new Date(now);
+        targetDate.setDate(targetDate.getDate() + 1);
+        targetDate.setHours(h, m, 0, 0);
+        upcomingName = mainPrayers[0].name;
+      }
+
+      if (targetDate) {
+        setNextPrayerName(upcomingName);
+        const diff = Math.max(0, Math.floor((targetDate.getTime() - now.getTime()) / 1000));
+        const hrs = String(Math.floor(diff / 3600)).padStart(2, "0");
+        const mins = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+        const secs = String(diff % 60).padStart(2, "0");
+        setCountdown(`${hrs}:${mins}:${secs}`);
       }
     };
 
-    tick();
-    const interval = setInterval(tick, 1000);
-    return () => clearInterval(interval);
-  }, [timings, adhanOn]);
+    updateClock();
+    const timer = setInterval(updateClock, 1000);
+    return () => clearInterval(timer);
+  }, [prayerTimes]);
 
-  const toggleAdhanAlert = () => {
-    const next = !adhanOn;
-    setAdhanOn(next);
-    localStorage.setItem("adhan_enabled", String(next));
-    if (next && audioRef.current) {
-      audioRef.current.volume = 0.01;
-      audioRef.current.play().then(() => {
-        audioRef.current?.pause();
-        if (audioRef.current) {
-          audioRef.current.currentTime = 0;
-          audioRef.current.volume = 1;
-        }
-      }).catch(() => {});
+  // التحكم في مستوى الصوت
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = volume;
     }
-  };
+  }, [volume]);
 
-  const toggleTestAudio = () => {
+  const toggleTestAdhan = () => {
     if (!audioRef.current) return;
     if (isPlayingTest) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
       setIsPlayingTest(false);
     } else {
-      audioRef.current.volume = 1;
-      audioRef.current.play().then(() => setIsPlayingTest(true)).catch(() => {
-        setStatusMsg("اضغط على الصفحة أولاً للسماح بتشغيل الصوت.");
-      });
+      audioRef.current.src = selectedMuezzin.url;
+      audioRef.current.play().catch(() => {});
+      setIsPlayingTest(true);
     }
   };
 
   return (
-    <div className="relative min-h-screen pt-28 pb-16 px-4 text-white overflow-hidden">
-      {/* صورة الخلفية المختارة */}
+    <div
+      dir="rtl"
+      className="relative min-h-screen w-full overflow-hidden text-white font-sans selection:bg-amber-500/30"
+    >
+      {/* خلفية المسجد الفخمة مع تأثير التكبير البطيء وطبقة التعتيم */}
       <div
-        className="fixed inset-0 -z-20 bg-cover bg-center transition-all duration-700 scale-105"
-        style={{ backgroundImage: `url(${selectedBg.image})` }}
+        className="fixed inset-0 bg-cover bg-center bg-no-repeat scale-105 transition-transform duration-1000"
+        style={{
+          backgroundImage: `url('https://unsplash.com')`,
+        }}
       />
-      {/* طبقة تظليل لضمان وضوح النصوص */}
-      <div className="fixed inset-0 -z-10 bg-gradient-to-b from-slate-950/75 via-slate-950/70 to-slate-950/90 backdrop-blur-[2px]" />
+      <div className="fixed inset-0 bg-gradient-to-b from-slate-950/85 via-slate-900/75 to-slate-950/95 backdrop-blur-[2px]" />
 
+      {/* عنصر الصوت المخفي */}
       <audio
         ref={audioRef}
-        src={selectedMuezzin.url}
         onEnded={() => setIsPlayingTest(false)}
+        preload="none"
       />
 
-      <div className="max-w-2xl mx-auto p-6 sm:p-8 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl">
-        <h1 className="text-2xl sm:text-3xl font-black text-center text-white mb-2">
-          مواقيت الصلاة والأذان
-        </h1>
+      {/* المحتوى الرئيسي */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
+        
+        {/* القسم العلوي: الساعة والأرقام الفخمة من الأعلى */}
+        <header className="relative rounded-3xl bg-white/[0.06] border border-white/15 backdrop-blur-xl p-6 sm:p-10 shadow-2xl overflow-hidden">
+          {/* إضاءة ذهبية خافتة في الخلفية */}
+          <div className="absolute -top-24 -left-24 w-72 h-72 bg-amber-500/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
 
-        {/* العداد التنازلي للصلاة القادمة */}
-        {nextPrayerInfo && (
-          <div className="my-5 p-4 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-center">
-            <span className="text-xs sm:text-sm text-emerald-200 flex items-center justify-center gap-1.5 font-bold">
-              <Clock size={15} /> متبقي على صلاة {nextPrayerInfo.name}
-            </span>
-            <div className="text-3xl sm:text-4xl font-mono font-black text-white mt-1 tracking-wider">
-              {nextPrayerInfo.remaining}
+          <div className="relative flex flex-col items-center text-center gap-4">
+            {/* شارة الموقع والوقت الحالي */}
+            <div className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-amber-200/90 bg-white/10 border border-white/10 px-4 py-1.5 rounded-full">
+              <span className="flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-amber-400" />
+                {city}
+              </span>
+              <span className="opacity-40">|</span>
+              <span className="flex items-center gap-1.5 font-mono">
+                <Clock className="w-4 h-4 text-emerald-400" />
+                {currentTime || "00:00:00"}
+              </span>
+            </div>
+
+            {/* عنوان الصلاة القادمة */}
+            <div className="space-y-1 mt-2">
+              <p className="text-slate-300 text-sm sm:text-base flex items-center justify-center gap-2">
+                <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
+                المتبقي على أذان <span className="text-amber-400 font-bold text-lg">{nextPrayerName}</span>
+              </p>
+
+              {/* الأرقام الضخمة للعد التنازلي */}
+              <div
+                dir="ltr"
+                className="text-5xl sm:text-7xl md:text-8xl font-black tracking-wider font-mono bg-gradient-to-b from-white via-amber-100 to-amber-400 bg-clip-text text-transparent drop-shadow-[0_10px_25px_rgba(251,191,36,0.25)] py-2"
+              >
+                {countdown}
+              </div>
+            </div>
+
+            {/* شريط معلومات المؤذن الحالي */}
+            <div className="mt-2 flex items-center gap-2 text-xs sm:text-sm text-slate-300 bg-black/30 px-4 py-2 rounded-2xl border border-white/10">
+              <Volume2 className="w-4 h-4 text-amber-400" />
+              <span>المؤذن المختار:</span>
+              <span className="font-bold text-white">{selectedMuezzin.name}</span>
             </div>
           </div>
-        )}
+        </header>
 
-        {/* اختيار الخلفية البصرية */}
-        <div className="mb-5">
-          <label className="text-xs font-bold text-slate-200 mb-2 flex items-center gap-1.5">
-            <ImageIcon size={15} className="text-amber-300" /> اختر خلفية المكان المقدس:
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {BACKGROUNDS.map((bg) => (
-              <button
-                key={bg.id}
-                onClick={() => {
-                  setSelectedBg(bg);
-                  localStorage.setItem("selected_adhan_bg", bg.id);
-                }}
-                className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
-                  selectedBg.id === bg.id
-                    ? "bg-amber-500/30 border-amber-300 text-white shadow"
-                    : "bg-white/10 border-white/15 text-slate-200 hover:bg-white/20"
-                }`}
-              >
-                {bg.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* اختيار صوت المؤذن */}
-        <div className="mb-5">
-          <label className="text-xs font-bold text-slate-200 mb-2 flex items-center gap-1.5">
-            <Volume2 size={15} className="text-emerald-300" /> اختر صوت المؤذن:
-          </label>
-          <select
-            value={selectedMuezzin.id}
-            onChange={(e) => {
-              const found = MUEZZINS.find((m) => m.id === e.target.value);
-              if (found) {
-                setSelectedMuezzin(found);
-                localStorage.setItem("selected_muezzin", found.id);
-                if (isPlayingTest && audioRef.current) {
-                  audioRef.current.pause();
-                  setIsPlayingTest(false);
-                }
-              }
-            }}
-            className="w-full p-3.5 rounded-2xl bg-white/10 border border-white/20 text-white font-bold text-sm outline-none"
-          >
-            {MUEZZINS.map((m) => (
-              <option key={m.id} value={m.id} className="bg-slate-900 text-white">
-                {m.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-    </div>
-  );
-}
-          
