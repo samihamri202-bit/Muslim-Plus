@@ -26,40 +26,14 @@ const BACKGROUNDS = [
     url: P + "https://unsplash.com",
   },
 ];
-
 const MUEZZINS = [
   {
     id: "makkah",
-    name: "الشيخ علي أحمد ملا",
-    location: "المسجد الحرام",
-    url: P + "https://blubrry.com",
-  },
-  {
-    id: "madinah",
-    name: "أذان المسجد النبوي",
-    location: "المدينة المنورة",
-    url: P + "https://blubrry.com",
-  },
-  {
-    id: "alaqsa",
-    name: "أذان المسجد الأقصى",
-    location: "القدس الشريف",
-    url: P + "https://blubrry.com",
-  },
-  {
-    id: "mishary",
-    name: "مشاري راشد العفاسي",
-    location: "الكويت",
-    url: P + "https://blubrry.com",
-  },
-  {
-    id: "abdulbasit",
-    name: "عبد الباسط عبد الصمد",
-    location: "مصر",
-    url: P + "https://blubrry.com",
+    name: "الأذان بصوت خاشع",
+    location: "SamiQuran",
+    url: "/a9.mp3",
   },
 ];
-
 export default function AdhanPage() {
   const [selectedBg, setSelectedBg] = useState(BACKGROUNDS[0]);
   const [selectedMuezzin, setSelectedMuezzin] = useState(MUEZZINS[0]);
