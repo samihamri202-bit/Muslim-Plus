@@ -1,11 +1,27 @@
 "use client";
+
+import { useLocale } from "next-intl";
+import { Link, usePathname } from "@/i18n/routing";
+import { useState, useEffect } from "react";
+import { Languages, ChevronRight, ChevronLeft } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
+import LuxuryEnhancer from "./LuxuryEnhancer";
+
+export default function Navbar() {
+  const locale = useLocale();
+  const pathname = usePathname();
+  const nextLocale = locale === "ar" ? "en" : "ar";
+  const isRtl = locale === "ar";
+
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Prevent background scrolling when mobile menu is open
   useEffect(() => {
     if (isMenuOpen) {
       document.body.style.overflow = 'hidden';
@@ -17,21 +33,22 @@
 
   const closeMenu = () => setIsMenuOpen(false);
 
-  // 🔥 تمت إضافة رابط "صدقة جارية" هنا في نهاية القائمة
   const navLinks = [
     { href: "/mushaf", label: isRtl ? "المصحف" : "Mushaf" },
     { href: "/reciters", label: isRtl ? "القراء" : "Reciters" },
     { href: "/radio", label: isRtl ? "الإذاعة" : "Radio" },
     { href: "/videos", label: isRtl ? "المرئيات" : "Videos" },
     { href: "/hadith", label: isRtl ? "الأحاديث" : "Hadiths" },
-        { href: "/daily", label: isRtl ? "يومي" : "Daily" },
-    { href: "/sadaqah", label: isRtl ? "صدقة جارية" : "Sadaqah" }, // <-- السطر الجديد
+    { href: "/daily", label: isRtl ? "يومي" : "Daily" },
+    { href: "/sadaqah", label: isRtl ? "صدقة جارية" : "Sadaqah" },
     { href: "/tasbih", label: isRtl ? "السبحة" : "Tasbih" },
-     { href: "/hifz", label: isRtl ? "التسميع" : "Hifz" },
+    { href: "/hifz", label: isRtl ? "التسميع" : "Hifz" },
     { href: "/adhan", label: isRtl ? "الأذان" : "Adhan" },
   ];
+
   return (
-    <><LuxuryEnhancer />
+    <>
+      <LuxuryEnhancer />
       <nav className="sticky top-4 z-50 pointer-events-none">
         <div
           className={`pointer-events-auto mx-auto max-w-6xl px-4 transition-all duration-500 ${isScrolled
@@ -40,15 +57,13 @@
           } rounded-3xl mx-4 sm:mx-auto`}
         >
           <div
-            className={`flex items-center justify-between py-3 ${isRtl ? "flex-row-reverse" : ""
-            }`}
+            className={`flex items-center justify-between py-3 ${isRtl ? "flex-row-reverse" : ""}`}
           >
-                                    {/* Logo */}
+            {/* Logo */}
             <Link
               href="/"
               onClick={closeMenu}
-              className={`group flex items-center gap-3 ${isRtl ? "flex-row-reverse" : ""
-              }`}
+              className={`group flex items-center gap-3 ${isRtl ? "flex-row-reverse" : ""}`}
             >
               <div className="h-11 w-11 rounded-2xl bg-linear-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center font-black text-xl shadow-lg group-hover:shadow-emerald-500/30 group-hover:scale-105 transition-all duration-300">
                 {isRtl ? "س" : "S"}
@@ -65,6 +80,15 @@
                 )}
               </span>
             </Link>
+
+            {/* Desktop Links */}
+            <div
+              className={`hidden lg:flex items-center gap-1.5 relative ${isRtl ? "flex-row-reverse" : ""}`}
+            >
+              {navLinks.map((link) => {
+                const active = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
+                return (
+                  <Link
                     key={link.href}
                     href={link.href}
                     onClick={closeMenu}
@@ -84,8 +108,7 @@
 
             {/* Actions (Desktop & Mobile Trigger) */}
             <div
-              className={`flex items-center gap-3 ${isRtl ? "flex-row-reverse" : ""
-              }`}
+              className={`flex items-center gap-3 ${isRtl ? "flex-row-reverse" : ""}`}
             >
               <div className="hidden lg:block">
                 <ThemeToggle />
@@ -124,15 +147,13 @@
         >
           <div className="p-3 flex flex-col gap-1.5">
             {navLinks.map((link) => {
-              // Same active logic for mobile
               const active = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={closeMenu}
-                  className={`flex items-center justify-between p-4 rounded-2xl font-bold transition-all active:scale-[0.98] ${isRtl ? "flex-row-reverse" : ""
-                  } ${active
+                  className={`flex items-center justify-between p-4 rounded-2xl font-bold transition-all active:scale-[0.98] ${isRtl ? "flex-row-reverse" : ""} ${active
                     ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                     : "bg-transparent text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/50"
                   }`}
@@ -167,8 +188,7 @@
 
       {/* Backdrop Overlay for Mobile Menu */}
       <div
-        className={`fixed inset-0 bg-slate-900/20 dark:bg-black/40 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300 ${isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 bg-slate-900/20 dark:bg-black/40 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300 ${isMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
         onClick={closeMenu}
       />
     </>
