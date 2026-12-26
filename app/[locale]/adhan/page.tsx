@@ -129,11 +129,7 @@ export default function AdhanPage() {
     const updateClock = () => {
       const now = new Date();
       setCurrentTime(
-        now.toLocaleTimeString("ar-EG", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        })
+        now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
       );
 
       const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -212,48 +208,172 @@ export default function AdhanPage() {
   };
 
   return (
-    <div dir="rtl" className="relative min-h-screen w-full overflow-hidden text-white font-sans selection:bg-amber-500/30">
-      <div className="fixed inset-0 bg-gradient-to-b from-slate-950/85 via-slate-900/75 to-slate-950/95 backdrop-blur-[2px]" />
-
+    <div dir="rtl" className="relative min-h-screen w-full overflow-hidden text-white font-sans">
+      <div className="fixed inset-0 bg-gradient-to-b from-slate-950/85 via-slate-900/75 to-slate-950/95" />
       <audio ref={audioRef} onEnded={() => setIsPlayingTest(false)} preload="none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
-        <header className="relative rounded-3xl bg-white/[0.06] border border-white/15 backdrop-blur-xl p-6 sm:p-10 shadow-2xl overflow-hidden">
-          <div className="relative flex flex-col items-center text-center gap-4">
-            <div className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-amber-200/90 bg-white/10 border border-white/10 px-4 py-1.5 rounded-full">
-              <span className="flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-amber-400" />
-                {city}
-              </span>
-              <span className="opacity-40">|</span>
-              <span className="flex items-center gap-1.5 font-mono">
-                <Clock className="w-4 h-4 text-emerald-400" />
-                {currentTime || "00:00:00"}
-              </span>
-            </div>
+        <header className="relative rounded-3xl bg-white/[0.06] border border-white/15 p-6 sm:p-10 shadow-2xl text-center">
+          <div className="inline-flex items-center gap-3 text-xs sm:text-sm text-amber-200 bg-white/10 px-4 py-1.5 rounded-full mb-4">
+            <span className="flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-amber-400" />
+              {city}
+            </span>
+            <span>|</span>
+            <span className="flex items-center gap-1.5 font-mono">
+              <Clock className="w-4 h-4 text-emerald-400" />
+              {currentTime || "00:00:00"}
+            </span>
+          </div>
 
-            <div className="space-y-1 mt-2">
-              <p className="text-slate-300 text-sm sm:text-base flex items-center justify-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
-                المتبقي على أذان <span className="text-amber-400 font-bold text-lg">{nextPrayerName}</span>
-              </p>
+          <p className="text-slate-300 text-sm sm:text-base flex items-center justify-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-400" />
+            المتبقي على أذان <span className="text-amber-400 font-bold text-lg">{nextPrayerName}</span>
+          </p>
 
-              <div dir="ltr" className="text-5xl sm:text-7xl md:text-8xl font-black tracking-wider font-mono bg-gradient-to-b from-white via-amber-100 to-amber-400 bg-clip-text text-transparent py-2">
-                {countdown}
-              </div>
-            </div>
+          <div dir="ltr" className="text-5xl sm:text-7xl font-black font-mono text-amber-300 py-3">
+            {countdown}
+          </div>
 
-            <div className="mt-2 flex items-center gap-2 text-xs sm:text-sm text-slate-300 bg-black/30 px-4 py-2 rounded-2xl border border-white/10">
-              <Volume2 className="w-4 h-4 text-amber-400" />
-              <span>المؤذن المختار:</span>
-              <span className="font-bold text-white">{selectedMuezzin.name}</span>
-            </div>
+          <div className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-300 bg-black/30 px-4 py-2 rounded-2xl border border-white/10">
+            <Volume2 className="w-4 h-4 text-amber-400" />
+            <span>المؤذن المختار:</span>
+            <span className="font-bold text-white">{selectedMuezzin.name}</span>
           </div>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <section className="lg:col-span-8 space-y-4">
             <div className="flex items-center justify-between px-2">
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <Compass className="w-5 h-5 text-amber-400" />
+                مواقيت الصلاة اليومية
+              </h2>
+              <span className="text-xs text-slate-400">تحديث تلقائي حسب الموقع</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {prayerTimes.map((prayer) => {
+                const isNext = prayer.name === nextPrayerName;
+                return (
+                              <div
+                    key={prayer.key}
+                    className={`relative rounded-3xl p-6 border ${
+                      isNext
+                        ? "bg-amber-500/20 border-amber-400/60"
+                        : "bg-white/[0.05] border-white/10"
+                    }`}
+                  >
+                    {isNext && (
+                      <span className="absolute top-3 left-3 text-[10px] font-bold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">
+                        الصلاة القادمة
+                      </span>
+                    )}
+                    <div className="mb-4">{prayer.icon}</div>
+                    <h3 className="text-lg font-bold text-slate-100">{prayer.name}</h3>
+                    <p dir="ltr" className="text-3xl font-extrabold font-mono text-right text-amber-300">
+                      {prayer.time}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <aside className="lg:col-span-4 rounded-3xl bg-white/[0.07] border border-white/15 p-6 space-y-6">
+            <div className="flex items-center gap-2.5 border-b border-white/10 pb-4">
+              <Settings2 className="w-5 h-5 text-amber-400" />
+              <h3 className="font-bold text-white text-base">لوحة التحكم بالمؤذن</h3>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-300 block">
+                اختر صوت المؤذن
+              </label>
+              <select
+                value={selectedMuezzin.id}
+                onChange={(e) => {
+                  const found = MUEZZINS.find((m) => m.id === e.target.value);
+                  if (found) {
+                    setSelectedMuezzin(found);
+                    localStorage.setItem("selected_muezzin", found.id);
+                    if (isPlayingTest && audioRef.current) {
+                      audioRef.current.pause();
+                      setIsPlayingTest(false);
+                    }
+                  }
+                }}
+                className="w-full p-3.5 rounded-2xl bg-slate-900 border border-white/20 text-white font-bold text-sm outline-none"
+              >
+                {MUEZZINS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} ({m.location})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              onClick={toggleTestAdhan}
+              className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer ${
+                isPlayingTest ? "bg-rose-500 text-white" : "bg-amber-500 text-slate-950"
+              }`}
+            >
+              {isPlayingTest ? (
+                <>
+                  <Square className="w-4 h-4 fill-current" />
+                  إيقاف تجربة الأذان
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4 fill-current" />
+                  استماع وتجربة الأذان
+                </>
+              )}
+            </button>
+
+            {audioError && <p className="text-xs text-rose-400 text-center font-bold">{audioError}</p>}
+
+            <div className="space-y-2 bg-black/25 p-4 rounded-2xl border border-white/10">
+              <div className="flex items-center justify-between text-xs text-slate-300">
+                <span className="flex items-center gap-1.5">
+                  {volume === 0 ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-amber-400" />}
+                  مستوى صوت الأذان
+                </span>
+                <span className="font-mono font-bold text-amber-400">{Math.round(volume * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={volume}
+                onChange={(e) => setVolume(parseFloat(e.target.value))}
+                className="w-full accent-amber-400 cursor-pointer h-1.5 bg-white/20 rounded-lg"
+              />
+            </div>
+
+            <div className="flex items-center justify-between bg-black/25 p-4 rounded-2xl border border-white/10">
+              <div className="flex items-center gap-3">
+                {adhanEnabled ? <Bell className="w-5 h-5 text-emerald-400" /> : <BellOff className="w-5 h-5 text-slate-400" />}
+                <div>
+                  <p className="text-sm font-bold text-white">تنبيه الأذان التلقائي</p>
+                  <p className="text-[11px] text-slate-400">{adhanEnabled ? "مفعّل عند دخول الوقت" : "متوقف حالياً"}</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setAdhanEnabled(!adhanEnabled)}
+                className={`w-12 h-6 rounded-full p-1 cursor-pointer ${adhanEnabled ? "bg-emerald-500" : "bg-slate-700"}`}
+              >
+                <div className={`w-4 h-4 rounded-full bg-white transition-transform ${adhanEnabled ? "-translate-x-6" : "translate-x-0"}`} />
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 
       
