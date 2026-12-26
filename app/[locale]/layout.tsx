@@ -32,7 +32,7 @@ export async function generateMetadata({
     ? 'منصة سامي للقرآن الكريم (SamiQuran) بإشراف سامي حمريط. استمع وتدبر القرآن الكريم بأصوات كبار القراء، إذاعات القرآن المباشرة، الأذكار، السبحة الإلكترونية، ومواقيت الصلاة.'
     : 'SamiQuran digital platform by Sami Hamrit for listening, reading, and reflecting on the Holy Quran, Azkar, and Prayer Times.';
 
-  const previewImage = 'https://unsplash.com';
+  const previewImage = 'https://ibb.co';
 
   return {
     metadataBase: new URL(getSiteUrl()),
@@ -42,8 +42,8 @@ export async function generateMetadata({
     },
     description: siteDesc,
     icons: {
-      icon: '/logo.png',
-      apple: '/logo.png',
+      icon: 'https://ibb.co',
+      apple: 'https://ibb.co',
     },
     keywords: [
       'سامي للقرآن الكريم',
@@ -127,3 +127,4 @@ export default async function LocaleLayout({
     </html>
   );
 }
+
