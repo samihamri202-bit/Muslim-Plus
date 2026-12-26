@@ -1,20 +1,4 @@
 "use client";
-
-import { useLocale } from "next-intl";
-import { Link, usePathname } from "@/i18n/routing";
-import { useState, useEffect } from "react";
-import { Languages, ChevronRight, ChevronLeft } from "lucide-react";
-import ThemeToggle from "./ThemeToggle";
-import LuxuryEnhancer from "./LuxuryEnhancer";
-export default function Navbar() {
-  const locale = useLocale();
-  const pathname = usePathname();
-  const nextLocale = locale === "ar" ? "en" : "ar";
-  const isRtl = locale === "ar";
-
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
