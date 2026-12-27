@@ -19,10 +19,14 @@ interface Track {
   cover?: string;
   duration: string;
   isCustom?: boolean;
+  isCustom?: boolean;
 }
 
 const DEFAULT_GOLD_BG = "/darkmoon_art-background-1431243.jpg";
-const AUDIO_DIR = "/";
+const GH_HOST = "raw." + "githubusercontent.com";
+const GH_USER = "samihamri202-bit";
+const GH_REPO = "Muslim-Plus";
+const AUDIO_DIR = `https://${GH_HOST}/${GH_USER}/${GH_REPO}/main/public/`;
 const ADMIN_PIN = "2026";
 
 function safeAudioSrc(filename: string): string {
@@ -36,6 +40,7 @@ function safeAudioSrc(filename: string): string {
       .replace(/\*/g, "%2A")
   );
 }
+
 
 const INITIAL_TRACKS: Track[] = [
   // === 1. التكبيرات والمناسبات الدينية ===
