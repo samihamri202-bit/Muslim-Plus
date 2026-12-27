@@ -76,7 +76,6 @@ export default function CircularTasbihWaterfall() {
     const saved = localStorage.getItem("muslim_pro_tasbih_total");
     if (saved) setTotalCount(parseInt(saved, 10));
   }, []);
-
   const playBeadSound = () => {
     try {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -97,6 +96,31 @@ export default function CircularTasbihWaterfall() {
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + 0.06);
+    } catch {}
+  };
+
+  const playRewardSound = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") ctx.resume();
+
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.11);
+
+        gain.gain.setValueAtTime(0.24, ctx.currentTime + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.45);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.11);
+        osc.stop(ctx.currentTime + idx * 0.11 + 0.46);
+      });
     } catch {}
   };
 
@@ -193,6 +217,7 @@ export default function CircularTasbihWaterfall() {
       if (ambientGainRef.current) ambientGainRef.current.disconnect();
     };
   }, []);
+
   const handleCount = () => {
     playBeadSound();
     if (navigator.vibrate) navigator.vibrate(25);
@@ -207,6 +232,7 @@ export default function CircularTasbihWaterfall() {
     setTimeout(() => setPulse(false), 160);
 
     if (next === selectedDhikr.target) {
+      playRewardSound();
       if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
       setShowNotification(true);
     }
@@ -222,35 +248,32 @@ export default function CircularTasbihWaterfall() {
 
   const activeBeadIndex = count % TOTAL_BEADS;
   const rotationAngle = count * (360 / TOTAL_BEADS);
-
+  const bgImageUrl = atob("aHR0cHM6Ly9pbWFnZXMucGV4ZWxzLmNvbS9waG90b3MvNzUzMzI1L3BleGVscy1waG90by03NTMzMjUuanBlZz9hdXRvPWNvbXByZXNzJmNzPXRpbnlzcmdiJnc9MTYwMA==");
   return (
     <div dir={isEn ? "ltr" : "rtl"} className="relative min-h-screen overflow-hidden flex flex-col items-center justify-center px-4 py-20 text-white select-none font-sans">
-      {/* خلفية البحيرة والجبال الساحرة */}
       <img
-        src="https://images.pexels.com/photos/753325/pexels-photo-753325.jpeg"
+        src={bgImageUrl}
         alt="Peaceful Nature Tasbih"
         className="fixed inset-0 -z-30 h-full w-full object-cover"
       />
-
-      {/* طبقة تدرج زجاجية ناعمة تُبرز جمال البحيرة والجبال وتوضح الكريات الذهبية */}
       <div className="fixed inset-0 -z-20 bg-gradient-to-b from-black/45 via-black/20 to-black/65" />
 
-      {/* ── إشعار التهنئة الذهبي الملكي ── */}
+      {/* ── إشعار التهنئة الذهبي الزجاجي الشفاف والمختصر مع الوسام الذهبي ── */}
       {showNotification && (
         <div
           dir={isEn ? "ltr" : "rtl"}
-          className={`fixed top-20 ${isEn ? "left-3 sm:left-6" : "right-3 sm:right-6"} z-50 w-[calc(100vw-24px)] max-w-sm sm:max-w-md rounded-2xl bg-gradient-to-br from-[#FFF3C4] via-[#E5C158] to-[#B8860B] border-2 border-[#FFF8DC] p-4 sm:p-5 text-[#141005] shadow-[0_20px_50px_rgba(212,175,55,0.5)] transition-all duration-300`}
+          className={`fixed top-20 ${isEn ? "left-3 sm:left-6" : "right-3 sm:right-6"} z-50 w-[calc(100vw-24px)] max-w-xs sm:max-w-sm rounded-2xl bg-gradient-to-br from-[#FFF3C4]/35 via-[#D4AF37]/30 to-[#8A6208]/40 backdrop-blur-xl border border-[#FFF3C4]/60 p-3.5 text-white shadow-[0_15px_40px_rgba(212,175,55,0.35)] transition-all duration-300`}
         >
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-[#141005] flex items-center justify-center text-[#F3E5AB] shadow-md">
-                <Award size={22} />
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-[#FFF8DC] via-[#D4AF37] to-[#996515] flex items-center justify-center text-[#1A1202] shadow-[0_0_15px_rgba(212,175,55,0.75)] border border-white/60">
+                <Award size={20} />
               </div>
               <div>
-                <span className="text-[11px] sm:text-xs font-extrabold text-[#3D2E08] block">
-                  {isEn ? `Milestone • ${selectedDhikr.target} Tasbih` : `إنجاز رائع • أتممت ${selectedDhikr.target} تسبيحة`}
+                <span className="text-[10px] font-extrabold text-[#FFF3C4] block">
+                  {isEn ? `Completed ${selectedDhikr.target} Tasbih` : `أتممت ${selectedDhikr.target} تسبيحة`}
                 </span>
-                <h3 className="text-base sm:text-lg font-black text-[#141005]">
+                <h3 className="text-sm sm:text-base font-black text-white drop-shadow">
                   {isEn ? "May Allah accept your Dhikr!" : "تقبّل الله طاعتك!"}
                 </h3>
               </div>
@@ -259,35 +282,35 @@ export default function CircularTasbihWaterfall() {
             <button
               onClick={() => setShowNotification(false)}
               aria-label="Close"
-              className="p-1.5 rounded-lg bg-[#141005]/10 hover:bg-[#141005]/20 text-[#141005] transition cursor-pointer"
+              className="p-1 rounded-lg bg-white/15 hover:bg-white/25 text-white transition cursor-pointer"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
 
-          <p className="mt-3 text-sm sm:text-base text-[#141005] leading-relaxed font-bold bg-white/45 p-3 rounded-xl border border-[#141005]/15">
+          <p className="mt-2.5 text-xs text-white/95 leading-relaxed font-medium bg-black/25 backdrop-blur-sm p-2.5 rounded-xl border border-white/15">
             {isEn ? selectedDhikr.rewardEn : selectedDhikr.rewardAr}
           </p>
 
-          <div className="mt-3.5 flex items-center justify-end gap-2">
+          <div className="mt-2.5 flex items-center justify-end gap-2">
             <button
               onClick={() => { setCount(0); setShowNotification(false); }}
-              className="px-3.5 py-2 rounded-xl bg-[#141005]/15 hover:bg-[#141005]/25 text-xs sm:text-sm font-extrabold text-[#141005] transition cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition cursor-pointer"
             >
-              {isEn ? "Reset" : "إعادة العداد"}
+              {isEn ? "Reset" : "إعادة"}
             </button>
             <button
               onClick={handleNextDhikr}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#141005] hover:bg-[#2A220C] text-[#FFF3C4] text-xs sm:text-sm font-black shadow-md cursor-pointer"
+              className="flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#FFF3C4] via-[#D4AF37] to-[#AA7C11] text-[#141005] text-xs font-black shadow-md cursor-pointer hover:brightness-110"
             >
               <span>{isEn ? "Next Dhikr" : "الذكر التالي"}</span>
-              {isEn ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
+              {isEn ? <ArrowRight size={14} /> : <ArrowLeft size={14} />}
             </button>
           </div>
         </div>
       )}
 
-      {/* الشريط العلوي الزجاجي الشفاف: الأصوات الطبيعية + الإجمالي */}
+      {/* الشريط العلوي الزجاجي الشفاف */}
       <div className="w-full max-w-md flex items-center justify-between gap-2 mb-3.5 bg-white/10 backdrop-blur-md border border-white/25 rounded-2xl p-2.5 sm:p-3 shadow-xl">
         <div className="flex items-center gap-2 flex-1">
           {soundType !== "none" ? (
@@ -313,7 +336,7 @@ export default function CircularTasbihWaterfall() {
         </div>
       </div>
 
-      {/* قائمة اختيار الذكر الزجاجية الشفافة */}
+      {/* قائمة اختيار الذكر */}
       <div className="w-full max-w-md mb-3">
         <select
           value={selectedDhikr.id}
@@ -335,7 +358,7 @@ export default function CircularTasbihWaterfall() {
         </select>
       </div>
 
-      {/* بطاقة نص الذكر ومعناه الزجاجية الشفافة */}
+      {/* بطاقة نص الذكر ومعناه */}
       <div className="w-full max-w-md text-center mb-4 px-4 py-4 rounded-3xl bg-white/10 backdrop-blur-md border border-white/25 shadow-2xl">
         <p className="text-base sm:text-xl font-extrabold leading-relaxed text-white drop-shadow">
           {isEn ? selectedDhikr.textEn : selectedDhikr.textAr}
@@ -349,7 +372,7 @@ export default function CircularTasbihWaterfall() {
         </div>
       </div>
 
-      {/* مجسم السبحة الذهبية بالكريات الكبيرة والخيط الذهبي */}
+      {/* مجسم السبحة الذهبية */}
       <div
         onClick={handleCount}
         role="button"
@@ -401,7 +424,6 @@ export default function CircularTasbihWaterfall() {
           })}
         </div>
 
-        {/* الدائرة المركزية الزجاجية الشفافة للضغط والعداد */}
         <div
           className={`relative z-20 w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-black/35 backdrop-blur-xl border-2 border-[#FFF3C4]/60 shadow-[0_0_40px_rgba(212,175,55,0.3)] flex flex-col items-center justify-center transition-transform duration-150 active:scale-95 ${
             pulse ? "scale-105 border-white shadow-[0_0_50px_rgba(255,243,196,0.6)]" : "group-hover:scale-102"
@@ -416,7 +438,7 @@ export default function CircularTasbihWaterfall() {
         </div>
       </div>
 
-      {/* زر تصفير العداد الزجاجي الشفاف */}
+      {/* زر تصفير العداد */}
       <div className="mt-4">
         <button
           onClick={() => { setCount(0); setShowNotification(false); }}
@@ -429,8 +451,3 @@ export default function CircularTasbihWaterfall() {
     </div>
   );
 }
-
-
-
-
-   
