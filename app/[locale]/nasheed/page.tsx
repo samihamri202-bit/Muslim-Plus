@@ -4,8 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import {
   Play, Pause, SkipForward, SkipBack, Volume2, VolumeX,
-  Music, Sparkles, Search, Repeat, Heart, Feather, Radio,
-  LayoutGrid, Plus, Lock, Moon, X, Trash2
+  Music, Sparkles, Search, Repeat, Heart, Disc, Feather, Radio, LayoutGrid
 } from "lucide-react";
 
 interface Track {
@@ -18,12 +17,10 @@ interface Track {
   src: string;
   cover?: string;
   duration: string;
-  isCustom?: boolean;
 }
 
 const DEFAULT_GOLD_BG = "/darkmoon_art-background-1431243.jpg";
 const AUDIO_DIR = "/";
-const ADMIN_PIN = "2026";
 
 function safeAudioSrc(filename: string): string {
   return (
@@ -37,8 +34,8 @@ function safeAudioSrc(filename: string): string {
   );
 }
 
-const INITIAL_TRACKS: Track[] = [
-  // === 1. التكبيرات والمناسبات الدينية (العيد، رمضان، المولد النبوي) ===
+const TRACKS: Track[] = [
+  // === 1. التكبيرات والمناسبات الدينية ===
   {
     id: 1,
     titleAr: "تكبيرات العيد — هاشم السقاف",
@@ -445,137 +442,49 @@ export default function NasheedPage() {
   const pathname = usePathname();
   const isEn = pathname?.startsWith("/en");
 
-  const [isMobile, setIsMobile] = useState<boolean>(false);
-  const [tracks, setTracks] = useState<Track[]>(INITIAL_TRACKS);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [currentTrackId, setCurrentTrackId] = useState<number>(INITIAL_TRACKS[0].id);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [isLooping, setIsLooping] = useState<boolean>(false);
-  const [volume, setVolume] = useState<number>(1);
-  const [isMuted, setIsMuted] = useState<boolean>(false);
-  const [currentTime, setCurrentTime] = useState<number>(0);
-  const [duration, setDuration] = useState<number>(0);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isLooping, setIsLooping] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [favorites, setFavorites] = useState<number[]>([]);
 
-  // مؤقت النوم
-  const [sleepMinutes, setSleepMinutes] = useState<number>(0);
-  const sleepTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  // لوحة الإضافة السرية (PIN: 2026)
-  const [showAddModal, setShowAddModal] = useState<boolean>(false);
-  const [pinInput, setPinInput] = useState<string>("");
-  const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(false);
-  const [newTitleAr, setNewTitleAr] = useState<string>("");
-  const [newArtistAr, setNewArtistAr] = useState<string>("");
-  const [newCategory, setNewCategory] = useState<"takbirat" | "nasheed" | "qasaid">("nasheed");
-  const [newSrc, setNewSrc] = useState<string>("");
-
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const currentTrack = TRACKS[currentTrackIndex];
 
-  useEffect(() => {
-    const checkScreen = () => setIsMobile(window.innerWidth < 768);
-    checkScreen();
-    window.addEventListener("resize", checkScreen);
-    return () => window.removeEventListener("resize", checkScreen);
-  }, []);
-
-  useEffect(() => {
-    try {
-      const savedFavs = localStorage.getItem("sami_quran_fav_tracks");
-      if (savedFavs) setFavorites(JSON.parse(savedFavs));
-
-      const savedCustom = localStorage.getItem("sami_quran_custom_tracks");
-      if (savedCustom) {
-        const parsedCustom: Track[] = JSON.parse(savedCustom);
-        setTracks([...INITIAL_TRACKS, ...parsedCustom]);
-      }
-    } catch {}
-  }, []);
-
-  const handleSetSleepTimer = (mins: number) => {
-    if (sleepTimerRef.current) clearTimeout(sleepTimerRef.current);
-    setSleepMinutes(mins);
-    if (mins > 0) {
-      sleepTimerRef.current = setTimeout(() => {
-        audioRef.current?.pause();
-        setIsPlaying(false);
-        setSleepMinutes(0);
-      }, mins * 60 * 1000);
-    }
+  const counts = {
+    all: TRACKS.length,
+    nasheed: TRACKS.filter((t) => t.category === "nasheed").length,
+    qasaid: TRACKS.filter((t) => t.category === "qasaid").length,
+    takbirat: TRACKS.filter((t) => t.category === "takbirat").length,
   };
 
-  const handleAddCustomTrack = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitleAr.trim() || !newSrc.trim()) return;
-
-    const cleanSrc = newSrc.startsWith("http") || newSrc.startsWith("/") ? newSrc.trim() : "/" + newSrc.trim();
-    const newItem: Track = {
-      id: Date.now(),
-      titleAr: newTitleAr.trim(),
-      titleEn: newTitleAr.trim(),
-      artistAr: newArtistAr.trim() || "سامي للقرآن",
-      artistEn: newArtistAr.trim() || "SamiQuran",
-      category: newCategory,
-      src: cleanSrc,
-      cover: DEFAULT_GOLD_BG,
-      duration: "04:00",
-      isCustom: true,
-    };
-
-    const updatedCustom = [...tracks.filter((t) => t.isCustom), newItem];
-    try {
-      localStorage.setItem("sami_quran_custom_tracks", JSON.stringify(updatedCustom));
-    } catch {}
-
-    setTracks([...INITIAL_TRACKS, ...updatedCustom]);
-    setNewTitleAr("");
-    setNewArtistAr("");
-    setNewSrc("");
-    setShowAddModal(false);
-  };
-
-  const handleDeleteCustomTrack = (id: number, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const updatedCustom = tracks.filter((t) => t.isCustom && t.id !== id);
-    try {
-      localStorage.setItem("sami_quran_custom_tracks", JSON.stringify(updatedCustom));
-    } catch {}
-    setTracks([...INITIAL_TRACKS, ...updatedCustom]);
-  };
-
-  const toggleFavorite = (id: number, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setFavorites((prev) => {
-      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
-      try {
-        localStorage.setItem("sami_quran_fav_tracks", JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  const currentTrack = tracks.find((t) => t.id === currentTrackId) || tracks[0];
-
-  const categoryTracks = tracks.filter((track) => {
-    if (selectedCategory === "all") return true;
-    if (selectedCategory === "favorites") return favorites.includes(track.id);
-    return track.category === selectedCategory;
-  });
-
-  const filteredTracks = categoryTracks.filter(
-    (track) =>
+  const filteredTracks = TRACKS.filter((track) => {
+    const matchesCategory = selectedCategory === "all" || track.category === selectedCategory;
+    const matchesSearch =
       track.titleAr.includes(searchQuery) ||
       track.titleEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      track.artistAr.includes(searchQuery)
-  );
+      track.artistAr.includes(searchQuery);
+    return matchesCategory && matchesSearch;
+  });
 
-  const handleTrackClick = (id: number) => {
-    if (id === currentTrackId) {
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.loop = isLooping;
+  }, [isLooping]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.muted = isMuted;
+  }, [isMuted]);
+
+  const playTrack = (index: number) => {
+    if (index === currentTrackIndex) {
       togglePlayPause();
       return;
     }
-    setCurrentTrackId(id);
+    setCurrentTrackIndex(index);
     setIsPlaying(true);
     setTimeout(() => {
       audioRef.current?.play().catch(() => setIsPlaying(false));
@@ -593,10 +502,8 @@ export default function NasheedPage() {
   };
 
   const playNext = () => {
-    const pool = categoryTracks.length > 0 ? categoryTracks : tracks;
-    const idx = pool.findIndex((t) => t.id === currentTrackId);
-    const nextTrack = pool[(idx + 1) % pool.length];
-    setCurrentTrackId(nextTrack.id);
+    const nextIdx = (currentTrackIndex + 1) % TRACKS.length;
+    setCurrentTrackIndex(nextIdx);
     setIsPlaying(true);
     setTimeout(() => {
       audioRef.current?.play().catch(() => setIsPlaying(false));
@@ -604,44 +511,18 @@ export default function NasheedPage() {
   };
 
   const playPrev = () => {
-    const pool = categoryTracks.length > 0 ? categoryTracks : tracks;
-    const idx = pool.findIndex((t) => t.id === currentTrackId);
-    const prevTrack = pool[(idx - 1 + pool.length) % pool.length];
-    setCurrentTrackId(prevTrack.id);
+    const prevIdx = (currentTrackIndex - 1 + TRACKS.length) % TRACKS.length;
+    setCurrentTrackIndex(prevIdx);
     setIsPlaying(true);
     setTimeout(() => {
       audioRef.current?.play().catch(() => setIsPlaying(false));
     }, 50);
   };
 
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.loop = isLooping;
-      audioRef.current.volume = isMuted ? 0 : volume;
-    }
-  }, [isLooping, volume, isMuted]);
-
-  useEffect(() => {
-    if (typeof navigator !== "undefined" && "mediaSession" in navigator && currentTrack) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: isEn ? currentTrack.titleEn : currentTrack.titleAr,
-        artist: isEn ? currentTrack.artistEn : currentTrack.artistAr,
-        album: isEn ? "SamiQuran Audio" : "سامي للقرآن",
-        artwork: [{ src: currentTrack.cover || DEFAULT_GOLD_BG, sizes: "512x512", type: "image/jpeg" }],
-      });
-
-      navigator.mediaSession.setActionHandler("play", () => {
-        audioRef.current?.play();
-        setIsPlaying(true);
-      });
-      navigator.mediaSession.setActionHandler("pause", () => {
-        audioRef.current?.pause();
-        setIsPlaying(false);
-      });
-      navigator.mediaSession.setActionHandler("previoustrack", playPrev);
-      navigator.mediaSession.setActionHandler("nexttrack", playNext);
-    }
-  }, [currentTrack, isEn, selectedCategory, favorites]);
+  const toggleFavorite = (id: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setFavorites((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
 
   const formatTime = (time: number) => {
     if (isNaN(time)) return "00:00";
@@ -651,18 +532,48 @@ export default function NasheedPage() {
   };
 
   const CATEGORIES = [
-    { id: "all", labelAr: "الكل", labelEn: "All", icon: LayoutGrid, count: tracks.length },
-    { id: "favorites", labelAr: "المفضلة", labelEn: "Favorites", icon: Heart, count: favorites.length },
-    { id: "nasheed", labelAr: "الأناشيد", labelEn: "Nasheeds", icon: Music, count: tracks.filter((t) => t.category === "nasheed").length },
-    { id: "qasaid", labelAr: "القصائد", labelEn: "Poems", icon: Feather, count: tracks.filter((t) => t.category === "qasaid").length },
-    { id: "takbirat", labelAr: "التكبيرات والمناسبات", labelEn: "Takbirat & Events", icon: Radio, count: tracks.filter((t) => t.category === "takbirat").length },
+    {
+      id: "all",
+      labelAr: "جميع الصوتيات",
+      labelEn: "All Audios",
+      subAr: "المكتبة الكاملة",
+      subEn: "Full Library",
+      icon: LayoutGrid,
+      count: counts.all,
+    },
+    {
+      id: "nasheed",
+      labelAr: "الأناشيد الدينية",
+      labelEn: "Islamic Nasheeds",
+      subAr: "أناشيد مؤثرة وهادفة",
+      subEn: "Spiritual Nasheeds",
+      icon: Music,
+      count: counts.nasheed,
+    },
+    {
+      id: "qasaid",
+      labelAr: "القصائد والشعر",
+      labelEn: "Arabic Poems",
+      subAr: "روائع الشعر العربي",
+      subEn: "Classic Poetry",
+      icon: Feather,
+      count: counts.qasaid,
+    },
+    {
+      id: "takbirat",
+      labelAr: "التكبيرات والمناسبات",
+      labelEn: "Takbirat & Events",
+      subAr: "العيد ورمضان والحرمين",
+      subEn: "Eid, Ramadan & Haramain",
+      icon: Radio,
+      count: counts.takbirat,
+    },
   ];
 
   return (
-    <div dir={isEn ? "ltr" : "rtl"} className={`relative min-h-screen bg-[#080706] text-white font-sans overflow-x-hidden ${isMobile ? "px-3 pt-12 pb-36" : "px-6 pt-14 pb-44"}`}>
-      {/* الخلفية الذهبية الهادئة */}
+    <div dir={isEn ? "ltr" : "rtl"} className="relative min-h-screen bg-[#080706] text-white px-4 pt-12 pb-44 font-sans overflow-x-hidden">
       <div
-        className="fixed inset-0 z-0 bg-cover bg-center opacity-60 pointer-events-none"
+        className="fixed inset-0 z-0 bg-cover bg-center opacity-65 pointer-events-none"
         style={{ backgroundImage: `url('${DEFAULT_GOLD_BG}')`, backgroundSize: "100% 100%" }}
       />
       <div className="fixed inset-0 z-0 bg-gradient-to-b from-black/45 via-black/30 to-black/65 pointer-events-none" />
@@ -677,185 +588,235 @@ export default function NasheedPage() {
         }}
       />
 
-      {/* نافذة الإضافة السرية الخاصة بك (PIN: 2026) */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
-          <div className="relative w-full max-w-md rounded-3xl bg-[#12100C]/95 border border-[#C5A059]/60 p-6 shadow-2xl space-y-4">
-            <button
-              onClick={() => setShowAddModal(false)}
-              className="absolute top-4 left-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+      <div className="relative z-10 max-w-4xl mx-auto space-y-6">
+        {/* منصة الأسطوانة الدوارة الزجاجية */}
+        <section className="relative overflow-hidden rounded-3xl bg-black/25 backdrop-blur-md border border-[#C5A059]/35 p-6 sm:p-8 shadow-2xl">
+          <div className="flex flex-col sm:flex-row items-center gap-6">
+            <div
+              onClick={togglePlayPause}
+              className={`relative w-32 h-32 sm:w-40 sm:h-40 rounded-full p-1 bg-gradient-to-tr from-[#7A6030] via-[#E5D3B3] to-[#C5A059] shadow-[0_0_30px_rgba(197,160,89,0.25)] shrink-0 cursor-pointer ${
+                isPlaying ? "animate-[spin_7s_linear_infinite]" : ""
+              }`}
             >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="flex items-center gap-2 text-[#E5D3B3] font-bold">
-              <Lock className="w-5 h-5 text-[#C5A059]" />
-              <h3>{isEn ? "Admin Audio Manager" : "إضافة صوتية جديدة (خاص بك فقط)"}</h3>
-            </div>
-
-            {!isAdminUnlocked ? (
-              <div className="space-y-3 pt-2">
-                <p className="text-xs text-white/70">
-                  {isEn ? "Enter your secret PIN (2026):" : "أدخل الرمز السري الخاص بك (2026) لفتح الإضافة:"}
-                </p>
-                <input
-                  type="password"
-                  value={pinInput}
-                  onChange={(e) => {
-                    setPinInput(e.target.value);
-                    if (e.target.value === ADMIN_PIN) setIsAdminUnlocked(true);
-                  }}
-                  placeholder="****"
-                  className="w-full p-3 rounded-xl bg-black/50 border border-[#C5A059]/40 text-center text-lg tracking-widest text-[#E5D3B3] outline-none"
-                />
-              </div>
-            ) : (
-              <form onSubmit={handleAddCustomTrack} className="space-y-3 pt-2">
-                <input
-                  type="text"
-                  required
-                  value={newTitleAr}
-                  onChange={(e) => setNewTitleAr(e.target.value)}
-                  placeholder="اسم الأنشودة أو القصيدة"
-                  className="w-full p-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white outline-none focus:border-[#C5A059]"
-                />
-                <input
-                  type="text"
-                  value={newArtistAr}
-                  onChange={(e) => setNewArtistAr(e.target.value)}
-                  placeholder="اسم المنشد (اختياري)"
-                  className="w-full p-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white outline-none focus:border-[#C5A059]"
-                />
-                <select
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value as any)}
-                  className="w-full p-2.5 rounded-xl bg-[#1A1712] border border-white/15 text-sm text-[#E5D3B3] outline-none"
-                >
-                  <option value="nasheed">قسم الأناشيد الدينية</option>
-                  <option value="qasaid">قسم القصائد والشعر</option>
-                  <option value="takbirat">قسم التكبيرات والمناسبات</option>
-                </select>
-                <input
-                  type="text"
-                  required
-                  value={newSrc}
-                  onChange={(e) => setNewSrc(e.target.value)}
-                  placeholder="رابط الـ MP3 أو اسم الملف في public (مثال: /song.mp3)"
-                  className="w-full p-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white outline-none focus:border-[#C5A059]"
-                />
-                <button
-                  type="submit"
-                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E5D3B3] to-[#C5A059] text-black font-bold text-sm cursor-pointer hover:opacity-95"
-                >
-                  إضافة إلى القائمة الآن
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
-
-      <div className={`relative z-10 mx-auto space-y-5 ${isMobile ? "max-w-md" : "max-w-4xl"}`}>
-        {/* 1. استوديو الفينيل مع الذراع المعدنية وشريط الصوت الجانبي */}
-        <section className={`relative overflow-hidden rounded-3xl bg-black/30 backdrop-blur-md border border-[#C5A059]/40 shadow-2xl ${isMobile ? "p-4" : "p-7"}`}>
-          <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-white/10">
-            <div className="flex items-center gap-1.5">
-              <Moon className="w-3.5 h-3.5 text-[#C5A059]" />
-              <select
-                value={sleepMinutes}
-                onChange={(e) => handleSetSleepTimer(Number(e.target.value))}
-                className="bg-black/40 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-[#E5D3B3] outline-none cursor-pointer"
-              >
-                <option value={0}>{isEn ? "Sleep Timer: Off" : "مؤقت النوم: إيقاف"}</option>
-                <option value={15}>{isEn ? "15 Minutes" : "15 دقيقة"}</option>
-                <option value={30}>{isEn ? "30 Minutes" : "30 دقيقة"}</option>
-                <option value={60}>{isEn ? "1 Hour" : "ساعة واحدة"}</option>
-              </select>
-            </div>
-
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C5A059]/20 hover:bg-[#C5A059]/35 border border-[#C5A059]/45 text-[#E5D3B3] text-[11px] font-bold transition cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{isEn ? "Add Audio" : "إضافة صوت"}</span>
-            </button>
-          </div>
-
-          <div className={`flex items-center justify-between ${isMobile ? "flex-col gap-4" : "flex-row gap-6"}`}>
-            {/* مشغل الفينيل + ذراع القراءة */}
-            <div className="relative flex items-center justify-center shrink-0">
               <div
-                onClick={togglePlayPause}
-                className={`relative rounded-full bg-gradient-to-tr from-[#111] via-[#262626] to-[#0a0a0a] border-2 border-[#C5A059]/70 shadow-[0_0_30px_rgba(197,160,89,0.25)] flex items-center justify-center cursor-pointer ${
-                  isMobile ? "w-28 h-28" : "w-44 h-44"
-                } ${isPlaying ? "animate-[spin_7s_linear_infinite]" : ""}`}
+                className="w-full h-full rounded-full bg-cover bg-center flex items-center justify-center relative overflow-hidden"
+                style={{ backgroundImage: `url('${currentTrack?.cover || DEFAULT_GOLD_BG}')` }}
               >
-                <div className="absolute inset-2 rounded-full border border-white/10" />
-                <div className="absolute inset-4 rounded-full border border-white/10" />
-                <div className="absolute inset-6 rounded-full border border-[#C5A059]/25" />
-
-                <div
-                  className={`relative rounded-full bg-cover bg-center border-2 border-[#C5A059] flex items-center justify-center ${
-                    isMobile ? "w-12 h-12" : "w-20 h-20"
-                  }`}
-                  style={{ backgroundImage: `url('${currentTrack?.cover || DEFAULT_GOLD_BG}')` }}
-                >
-                  <div className="w-3 h-3 rounded-full bg-[#080706] border border-[#E5D3B3]" />
+                <div className="absolute inset-0 bg-black/35" />
+                <div className="relative z-10 w-10 h-10 rounded-full bg-[#0A0908]/90 border-2 border-[#E5D3B3] flex items-center justify-center">
+                  <Disc className="w-4 h-4 text-[#C5A059]" />
                 </div>
               </div>
-
-              {/* ذراع القراءة المعدنية المتحركة */}
-              <div
-                className={`absolute -top-2 -right-3 origin-top-right transition-transform duration-700 pointer-events-none ${
-                  isPlaying ? "rotate-[24deg]" : "rotate-0"
-                }`}
-              >
-                <div className="w-5 h-5 rounded-full bg-gradient-to-br from-[#E5D3B3] to-[#7A6030] border border-black shadow-md" />
-                <div className={`w-1 bg-gradient-to-b from-[#E5D3B3] to-[#C5A059] mx-auto rounded-full shadow ${isMobile ? "h-16" : "h-24"}`} />
-                <div className="w-2.5 h-3.5 bg-[#C5A059] rounded-sm mx-auto -mt-0.5 rotate-12 border border-black/50" />
-              </div>
             </div>
 
-            {/* تفاصيل النشيد + الموجات الصوتية النابضة + أزرار التحكم */}
-            <div className={`flex-1 flex flex-col justify-between space-y-3 ${isMobile ? "text-center w-full" : "text-start"}`}>
-              <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/35 border border-[#C5A059]/40 text-[#E5D3B3] text-[11px] font-bold mb-1.5">
-                  <Sparkles className="w-3 h-3 text-[#C5A059]" />
-                  <span>{isEn ? "SamiQuran Studio" : "المكتبة الصوتية"}</span>
-                </span>
-                <h1 className={`font-extrabold text-[#F5EFE6] leading-snug ${isMobile ? "text-base" : "text-2xl"}`}>
-                  {isEn ? currentTrack?.titleEn : currentTrack?.titleAr}
-                </h1>
-                <p className="text-xs text-[#E5D3B3]/75 mt-0.5">
-                  {isEn ? currentTrack?.artistEn : currentTrack?.artistAr}
-                </p>
+            <div className="text-center sm:text-start flex-1 space-y-2">
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-black/35 border border-[#C5A059]/40 text-[#E5D3B3] text-xs font-bold">
+                <Sparkles className="w-3.5 h-3.5 text-[#C5A059]" />
+                <span>{isEn ? "Spiritual Audio Library" : "المكتبة الصوتية الروحانية"}</span>
               </div>
 
-              {/* موجات صوتية نابضة ترتفع وتهبط مع الصوت */}
-              <div className={`flex items-end gap-1 h-7 ${isMobile ? "justify-center" : "justify-start"}`}>
-                {[35, 80, 55, 100, 65, 95, 45, 85, 60, 90, 40].map((height, idx) => (
+              <h1 className="text-xl sm:text-3xl font-extrabold text-[#F5EFE6] leading-snug">
+                {isEn ? currentTrack?.titleEn : currentTrack?.titleAr}
+              </h1>
+
+              <p className="text-sm text-[#E5D3B3]/80 font-medium">
+                {isEn ? currentTrack?.artistEn : currentTrack?.artistAr}
+              </p>
+
+              <div className="flex items-end justify-center sm:justify-start gap-1 h-5 pt-1">
+                {[40, 85, 55, 100, 70, 90, 50, 75, 45].map((height, idx) => (
                   <span
                     key={idx}
                     style={{
-                      height: isPlaying ? `${height}%` : "18%",
-                      animationDelay: `${idx * 0.08}s`,
+                      height: isPlaying ? `${height}%` : "20%",
+                      animationDelay: `${idx * 0.1}s`,
                     }}
-                    className={`w-1.5 rounded-full bg-gradient-to-t from-[#8C6D36] to-[#E5D3B3] transition-all duration-300 ${
+                    className={`w-1 rounded-full bg-gradient-to-t from-[#8C6D36] to-[#E5D3B3] transition-all duration-300 ${
                       isPlaying ? "animate-bounce" : ""
                     }`}
                   />
                 ))}
               </div>
+            </div>
+          </div>
+        </section>
 
-              {/* أزرار التحكم الرئيسية */}
-              <div className={`flex flex-wrap items-center gap-2.5 pt-1 ${isMobile ? "justify-center" : "justify-start"}`}>
+        {/* بطاقات التصنيف المستقلة */}
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {CATEGORIES.map((cat) => {
+            const IconComponent = cat.icon;
+            const isSelected = selectedCategory === cat.id;
+
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`group relative overflow-hidden rounded-2xl p-4 text-start border backdrop-blur-md transition-all duration-300 cursor-pointer flex flex-col justify-between gap-2.5 ${
+                  isSelected
+                    ? "bg-[#C5A059]/25 border-[#C5A059] shadow-[0_8px_25px_rgba(197,160,89,0.25)] scale-[1.02]"
+                    : "bg-black/25 hover:bg-black/40 border-white/15 hover:border-[#C5A059]/50"
+                }`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center transition ${
+                      isSelected
+                        ? "bg-gradient-to-br from-[#E5D3B3] to-[#C5A059] text-black"
+                        : "bg-white/10 text-[#E5D3B3] group-hover:bg-[#C5A059]/25"
+                    }`}
+                  >
+                    <IconComponent className="w-4 h-4" />
+                  </div>
+
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-black/40 text-[#E5D3B3] border border-white/10">
+                    {cat.count}
+                  </span>
+                </div>
+
+                <div>
+                  <h2 className={`font-bold text-sm leading-tight ${isSelected ? "text-[#E5D3B3]" : "text-white"}`}>
+                    {isEn ? cat.labelEn : cat.labelAr}
+                  </h2>
+                  <p className="text-[11px] text-white/60 mt-0.5">
+                    {isEn ? cat.subEn : cat.subAr}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </section>
+
+        {/* شريط البحث الشفاف */}
+        <div className="relative bg-black/25 backdrop-blur-md p-3 rounded-2xl border border-white/15 shadow-lg">
+          <Search className="w-4 h-4 text-[#C5A059] absolute top-6 right-6" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={isEn ? "Search in selected section..." : "ابحث بالاسم أو المنشد داخل هذا القسم..."}
+            className="w-full py-2.5 pr-10 pl-4 rounded-xl bg-black/30 border border-white/10 text-sm text-white placeholder-white/45 outline-none focus:border-[#C5A059]/70"
+          />
+        </div>
+
+        {/* قائمة الصوتيات ببطاقات شفافة */}
+        <div className="space-y-2.5">
+          {filteredTracks.map((track) => {
+            const actualIndex = TRACKS.findIndex((t) => t.id === track.id);
+            const isCurrent = actualIndex === currentTrackIndex;
+            const isFav = favorites.includes(track.id);
+
+            return (
+              <div
+                key={track.id}
+                onClick={() => playTrack(actualIndex)}
+                className={`group flex items-center justify-between p-3.5 sm:p-4 rounded-2xl border backdrop-blur-md transition-all duration-300 cursor-pointer ${
+                  isCurrent
+                    ? "bg-[#C5A059]/20 border-[#C5A059]/80 shadow-lg"
+                    : "bg-black/25 hover:bg-black/40 border-white/15 hover:border-[#C5A059]/40"
+                }`}
+              >
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className={`relative w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-[#7A6030] to-[#E5D3B3] shrink-0 shadow ${
+                      isCurrent && isPlaying ? "animate-[spin_6s_linear_infinite]" : ""
+                    }`}
+                  >
+                    <div
+                      className="w-full h-full rounded-full bg-cover bg-center flex items-center justify-center relative overflow-hidden"
+                      style={{ backgroundImage: `url('${track.cover || DEFAULT_GOLD_BG}')` }}
+                    >
+                      <div className="absolute inset-0 bg-black/40" />
+                      <div className="relative z-10 text-[#F5EFE6]">
+                        {isCurrent && isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className={`font-bold text-sm sm:text-base ${isCurrent ? "text-[#E5D3B3]" : "text-white/95"}`}>
+                      {isEn ? track.titleEn : track.titleAr}
+                    </h3>
+                    <p className="text-xs text-white/60 flex items-center gap-1.5 mt-0.5">
+                      <Music className="w-3 h-3 text-[#C5A059]" />
+                      <span>{isEn ? track.artistEn : track.artistAr}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="text-xs text-white/75 font-mono bg-black/30 px-2.5 py-1 rounded-lg border border-white/10">
+                    {track.duration}
+                  </span>
+                  <button
+                    onClick={(e) => toggleFavorite(track.id, e)}
+                    className="p-2 rounded-full hover:bg-white/10 transition cursor-pointer"
+                    aria-label="Favorite"
+                  >
+                    <Heart className={`w-4 h-4 ${isFav ? "text-rose-400 fill-rose-400" : "text-white/40"}`} />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* المشغل الصوتي الزجاجي الشفاف أسفل الشاشة */}
+      {currentTrack && (
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-black/60 backdrop-blur-xl border-t border-[#C5A059]/40 px-4 py-3.5 shadow-2xl">
+          <div className="max-w-4xl mx-auto flex flex-col gap-2">
+            <div className="flex items-center gap-3 text-[11px] text-white/80 font-mono">
+              <span>{formatTime(currentTime)}</span>
+              <input
+                type="range"
+                min={0}
+                max={duration || 100}
+                value={currentTime}
+                onChange={(e) => {
+                  const newTime = Number(e.target.value);
+                  if (audioRef.current) audioRef.current.currentTime = newTime;
+                  setCurrentTime(newTime);
+                }}
+                className="flex-1 accent-[#C5A059] h-1.5 bg-white/20 rounded-lg cursor-pointer"
+              />
+              <span>{formatTime(duration)}</span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 truncate max-w-[45%]">
+                <div
+                  className={`w-9 h-9 rounded-full border border-[#C5A059] bg-cover bg-center shrink-0 ${
+                    isPlaying ? "animate-[spin_6s_linear_infinite]" : ""
+                  }`}
+                  style={{ backgroundImage: `url('${currentTrack.cover || DEFAULT_GOLD_BG}')` }}
+                />
+                <div className="truncate">
+                  <p className="text-xs sm:text-sm font-bold text-[#E5D3B3] truncate">
+                    {isEn ? currentTrack.titleEn : currentTrack.titleAr}
+                  </p>
+                  <p className="text-[11px] text-white/60 truncate">
+                    {isEn ? currentTrack.artistEn : currentTrack.artistAr}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 sm:gap-4">
+                <button
+                  onClick={() => setIsLooping(!isLooping)}
+                  className={`p-2 rounded-full transition cursor-pointer ${
+                    isLooping ? "text-[#E5D3B3] bg-[#C5A059]/25" : "text-white/55 hover:text-white"
+                  }`}
+                  title={isEn ? "Repeat" : "تكرار"}
+                >
+                  <Repeat className="w-4 h-4" />
+                </button>
+
                 <button
                   onClick={isEn ? playPrev : playNext}
-                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-[#E5D3B3] transition cursor-pointer"
+                  className="p-2 text-white/85 hover:text-[#E5D3B3] cursor-pointer"
                   aria-label="Previous"
                 >
-                  {isEn ? <SkipBack className="w-4 h-4" /> : <SkipForward className="w-4 h-4" />}
+                  {isEn ? <SkipBack className="w-5 h-5" /> : <SkipForward className="w-5 h-5" />}
                 </button>
 
                 <button
@@ -868,244 +829,18 @@ export default function NasheedPage() {
 
                 <button
                   onClick={isEn ? playNext : playPrev}
-                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-[#E5D3B3] transition cursor-pointer"
+                  className="p-2 text-white/85 hover:text-[#E5D3B3] cursor-pointer"
                   aria-label="Next"
                 >
-                  {isEn ? <SkipForward className="w-4 h-4" /> : <SkipBack className="w-4 h-4" />}
+                  {isEn ? <SkipForward className="w-5 h-5" /> : <SkipBack className="w-5 h-5" />}
                 </button>
 
                 <button
-                  onClick={() => setIsLooping(!isLooping)}
-                  className={`p-2 rounded-full border transition cursor-pointer ${
-                    isLooping ? "bg-[#C5A059]/30 border-[#C5A059] text-[#E5D3B3]" : "bg-white/5 border-white/10 text-white/60"
-                  }`}
-                  title={isEn ? "Repeat" : "تكرار"}
+                  onClick={() => setIsMuted(!isMuted)}
+                  className="p-2 text-white/70 hover:text-[#E5D3B3] cursor-pointer"
+                  aria-label="Mute"
                 >
-                  <Repeat className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* شريط الصوت الجانبي الأنيق للرفع والخفض */}
-            <div className={`flex items-center justify-center bg-black/35 border border-white/15 rounded-2xl shrink-0 ${isMobile ? "flex-row w-full px-4 py-2 gap-3" : "flex-col py-3 px-2.5 gap-2"}`}>
-              <button
-                onClick={() => {
-                  setIsMuted(false);
-                  setVolume((v) => Math.min(1, Number((v + 0.1).toFixed(2))));
-                }}
-                className="text-[#E5D3B3] hover:text-white cursor-pointer"
-                title="رفع الصوت"
-              >
-                <Volume2 className="w-4 h-4" />
-              </button>
-
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={isMuted ? 0 : volume}
-                onChange={(e) => {
-                  setVolume(Number(e.target.value));
-                  setIsMuted(false);
-                }}
-                style={!isMobile ? { writingMode: "vertical-lr", direction: "rtl" } : undefined}
-                className={`accent-[#C5A059] bg-white/20 rounded-lg cursor-pointer ${isMobile ? "flex-1 h-1.5" : "h-24 w-1.5"}`}
-              />
-
-              <button
-                onClick={() => setIsMuted(!isMuted)}
-                className="text-white/70 hover:text-rose-400 cursor-pointer"
-                title="كتم الصوت"
-              >
-                <VolumeX className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* 2. بطاقات الأقسام الخمسة */}
-        <section className={`grid gap-2 ${isMobile ? "grid-cols-3" : "grid-cols-5"}`}>
-          {CATEGORIES.map((cat) => {
-            const IconComponent = cat.icon;
-            const isSelected = selectedCategory === cat.id;
-
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`rounded-2xl border backdrop-blur-md transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
-                  isMobile ? "p-2.5" : "p-3.5"
-                } ${
-                  isSelected
-                    ? "bg-[#C5A059]/25 border-[#C5A059] text-[#E5D3B3] shadow-md scale-[1.02]"
-                    : "bg-black/25 hover:bg-black/40 border-white/15 text-white/85"
-                }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <IconComponent className={`${isMobile ? "w-3.5 h-3.5" : "w-4 h-4"} ${cat.id === "favorites" ? "text-rose-400" : "text-[#C5A059]"}`} />
-                  <span className="text-[11px] font-bold bg-black/40 px-1.5 py-0.5 rounded-full">
-                    {cat.count}
-                  </span>
-                </div>
-                <span className={`font-bold text-center ${isMobile ? "text-[10px]" : "text-xs"}`}>
-                  {isEn ? cat.labelEn : cat.labelAr}
-                </span>
-              </button>
-            );
-          })}
-        </section>
-
-        {/* 3. شريط البحث */}
-        <div className="relative bg-black/25 backdrop-blur-md p-2.5 rounded-2xl border border-white/15">
-          <Search className="w-4 h-4 text-[#C5A059] absolute top-5 right-5" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={isEn ? "Search..." : "ابحث في هذا القسم..."}
-            className="w-full py-2 pr-9 pl-3 rounded-xl bg-black/30 border border-white/10 text-xs sm:text-sm text-white placeholder-white/45 outline-none focus:border-[#C5A059]"
-          />
-        </div>
-
-        {/* 4. قائمة الصوتيات */}
-        <div className="space-y-2">
-          {filteredTracks.length === 0 ? (
-            <p className="text-center py-8 text-xs text-white/60 bg-black/25 rounded-2xl border border-white/10">
-              {selectedCategory === "favorites"
-                ? isEn ? "No favorite tracks yet." : "لا توجد صوتيات في المفضلة بعد. اضغط على القلب بجانب أي نشيد لإضافته هنا."
-                : isEn ? "No matching results." : "لا توجد نتائج مطابقة."}
-            </p>
-          ) : (
-            filteredTracks.map((track) => {
-              const isCurrent = track.id === currentTrackId;
-              const isFav = favorites.includes(track.id);
-
-              return (
-                <div
-                  key={track.id}
-                  onClick={() => handleTrackClick(track.id)}
-                  className={`flex items-center justify-between rounded-2xl border backdrop-blur-md transition-all cursor-pointer ${
-                    isMobile ? "p-2.5" : "p-3.5"
-                  } ${
-                    isCurrent
-                      ? "bg-[#C5A059]/25 border-[#C5A059]"
-                      : "bg-black/25 hover:bg-black/40 border-white/15"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 truncate">
-                    <div
-                      className={`rounded-full p-0.5 bg-gradient-to-tr from-[#7A6030] to-[#E5D3B3] shrink-0 ${
-                        isMobile ? "w-9 h-9" : "w-11 h-11"
-                      } ${isCurrent && isPlaying ? "animate-[spin_6s_linear_infinite]" : ""}`}
-                    >
-                      <div
-                        className="w-full h-full rounded-full bg-cover bg-center flex items-center justify-center relative overflow-hidden"
-                        style={{ backgroundImage: `url('${track.cover || DEFAULT_GOLD_BG}')` }}
-                      >
-                        <div className="absolute inset-0 bg-black/40" />
-                        <div className="relative z-10 text-[#E5D3B3]">
-                          {isCurrent && isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="truncate">
-                      <h3 className={`font-bold truncate ${isMobile ? "text-xs" : "text-sm"} ${isCurrent ? "text-[#E5D3B3]" : "text-white"}`}>
-                        {isEn ? track.titleEn : track.titleAr}
-                      </h3>
-                      <p className="text-[11px] text-white/60 truncate">
-                        {isEn ? track.artistEn : track.artistAr}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    {isCurrent && isPlaying && (
-                      <div className="flex items-end gap-0.5 h-3.5 px-1">
-                        <span className="w-0.5 h-full bg-[#C5A059] animate-bounce" />
-                        <span className="w-0.5 h-2/3 bg-[#E5D3B3] animate-bounce [animation-delay:0.15s]" />
-                        <span className="w-0.5 h-full bg-[#C5A059] animate-bounce [animation-delay:0.3s]" />
-                      </div>
-                    )}
-
-                    <span className="text-[11px] text-white/70 font-mono bg-black/30 px-2 py-0.5 rounded-md">
-                      {track.duration}
-                    </span>
-
-                    <button
-                      onClick={(e) => toggleFavorite(track.id, e)}
-                      className="p-1.5 rounded-full hover:bg-white/10 transition cursor-pointer"
-                      aria-label="Favorite"
-                    >
-                      <Heart className={`w-4 h-4 ${isFav ? "text-rose-500 fill-rose-500" : "text-white/40"}`} />
-                    </button>
-
-                    {track.isCustom && (
-                      <button
-                        onClick={(e) => handleDeleteCustomTrack(track.id, e)}
-                        className="p-1.5 rounded-full hover:bg-rose-500/20 text-rose-400 transition cursor-pointer"
-                        title="حذف"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-
-      {/* 5. المشغل السفلي المدمج */}
-      {currentTrack && (
-        <div className={`fixed bottom-0 inset-x-0 z-40 bg-[#0A0908]/85 backdrop-blur-xl border-t border-[#C5A059]/45 shadow-2xl ${isMobile ? "px-3 py-2" : "px-6 py-3"}`}>
-          <div className="max-w-4xl mx-auto flex flex-col gap-1.5">
-            <div className="flex items-center gap-2 text-[10px] text-white/75 font-mono">
-              <span>{formatTime(currentTime)}</span>
-              <input
-                type="range"
-                min={0}
-                max={duration || 100}
-                value={currentTime}
-                onChange={(e) => {
-                  const newTime = Number(e.target.value);
-                  if (audioRef.current) audioRef.current.currentTime = newTime;
-                  setCurrentTime(newTime);
-                }}
-                className="flex-1 accent-[#C5A059] h-1 bg-white/20 rounded-lg cursor-pointer"
-              />
-              <span>{formatTime(duration)}</span>
-            </div>
-
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 truncate max-w-[50%]">
-                <div
-                  className={`w-8 h-8 rounded-full border border-[#C5A059] bg-cover bg-center shrink-0 ${
-                    isPlaying ? "animate-[spin_6s_linear_infinite]" : ""
-                  }`}
-                  style={{ backgroundImage: `url('${currentTrack.cover || DEFAULT_GOLD_BG}')` }}
-                />
-                <p className="text-xs font-bold text-[#E5D3B3] truncate">
-                  {isEn ? currentTrack.titleEn : currentTrack.titleAr}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 sm:gap-3">
-                <button onClick={isEn ? playPrev : playNext} className="p-1.5 text-white/85 hover:text-[#E5D3B3] cursor-pointer">
-                  {isEn ? <SkipBack className="w-4 h-4" /> : <SkipForward className="w-4 h-4" />}
-                </button>
-
-                <button
-                  onClick={togglePlayPause}
-                  className="w-9 h-9 rounded-full bg-gradient-to-br from-[#E5D3B3] to-[#C5A059] text-black flex items-center justify-center shadow cursor-pointer"
-                >
-                  {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                </button>
-
-                <button onClick={isEn ? playNext : playPrev} className="p-1.5 text-white/85 hover:text-[#E5D3B3] cursor-pointer">
-                  {isEn ? <SkipForward className="w-4 h-4" /> : <SkipBack className="w-4 h-4" />}
+                  {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -1115,5 +850,4 @@ export default function NasheedPage() {
     </div>
   );
 }
-
 
