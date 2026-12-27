@@ -21,7 +21,6 @@ export default function SadaqahClient({ token, locale, initialData }: Props) {
   const [copied, setCopied] = useState(false);
   const [counts, setCounts] = useState<Record<number, number>>({});
 
-  // استرجاع العدادات عند فتح الصفحة
   useEffect(() => {
     if (!initialData) return;
     try {
@@ -52,9 +51,9 @@ export default function SadaqahClient({ token, locale, initialData }: Props) {
 
   if (!initialData) {
     return (
-      <div className="min-h-screen flex flex-col gap-4 items-center justify-center text-slate-500 font-bold">
+      <div className="min-h-screen flex flex-col gap-4 items-center justify-center text-white font-bold bg-slate-950">
         <p>{isRtl ? 'الرابط غير صالح أو تم تغييره' : 'Invalid or corrupted link'}</p>
-        <Link href="/sadaqah" className="px-6 py-2 bg-emerald-600 text-white rounded-xl">
+        <Link href="/sadaqah" className="px-6 py-2 bg-white/15 backdrop-blur-md border border-white/25 text-white rounded-xl">
           {isRtl ? 'العودة للصفحة الرئيسية' : 'Go back'}
         </Link>
       </div>
@@ -81,80 +80,102 @@ export default function SadaqahClient({ token, locale, initialData }: Props) {
     `اللهم اغفر ل${isM ? 'ه' : 'ها'} ما تقدم من ذنب${isM ? 'ه' : 'ها'} وما تأخر، واجعل آخر عهد${isM ? 'ه' : 'ها'} بالدنيا شهادة أن لا إله إلا الله.`,
     `اللهم اجعل${isM ? 'ه' : 'ها'} ممن تقول لهم: ادخلوا الجنة لا خوف عليكم ولا أنتم تحزنون.`
   ];
-
   return (
-    <main className="min-h-screen bg-[#FDFCF9] dark:bg-slate-950 py-12 px-6" dir={isRtl ? 'rtl' : 'ltr'}>
-      <div className="max-w-4xl mx-auto space-y-12">
+    <main className="relative min-h-screen w-full overflow-x-hidden py-16 sm:py-20 px-4 sm:px-6 text-white font-sans" dir={isRtl ? 'rtl' : 'ltr'}>
+      {/* خلفية المصحف الشريف التي رفعتها */}
+      <img
+        src="/pexels-defrinomaasy-28823663.jpg"
+        alt={initialData.n}
+        className="fixed inset-0 w-full h-full object-cover z-0"
+      />
+      {/* تدرج خفيف لإبراز جمال المصحف ووضوح البطاقات الزجاجية الشفافة */}
+      <div className="fixed inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/75 z-0" />
 
-        <div className="flex items-center justify-between">
-          <Link href="/sadaqah" className="flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-slate-500 hover:text-emerald-600 font-bold text-sm transition-all shadow-sm">
+      <div className="relative z-10 max-w-4xl mx-auto space-y-10 sm:space-y-12">
+
+        {/* الشريط العلوي الزجاجي الشفاف */}
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            href="/sadaqah"
+            className="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 rounded-2xl text-white font-bold text-xs sm:text-sm transition-all shadow-lg"
+          >
             {isRtl ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-            <span className="hidden sm:block">{isRtl ? 'إنشاء صفحة جديدة' : 'Create New Page'}</span>
+            <span>{isRtl ? 'إنشاء صفحة جديدة' : 'Create New Page'}</span>
           </Link>
 
-          <button onClick={copyLink} className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-sm transition-all shadow-lg shadow-emerald-600/20 active:scale-95">
-            {copied ? <Check size={18} /> : <Share2 size={18} />}
+          <button
+            onClick={copyLink}
+            className="flex items-center gap-2 px-4 sm:px-5 py-2.5 bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/35 text-white rounded-2xl font-bold text-xs sm:text-sm transition-all shadow-lg active:scale-95 cursor-pointer"
+          >
+            {copied ? <Check size={18} className="text-emerald-300" /> : <Share2 size={18} />}
             <span>{copied ? (isRtl ? 'تم النسخ!' : 'Copied!') : (isRtl ? 'مشاركة الصفحة' : 'Share Page')}</span>
           </button>
         </div>
 
-        <div className="relative bg-slate-900 dark:bg-slate-950 rounded-[40px] p-10 md:p-20 text-center overflow-hidden shadow-2xl border border-slate-800">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-linear-to-b from-amber-500/10 to-transparent pointer-events-none"></div>
-
+        {/* اللوحة التذكارية المقوسة الزجاجية الشفافة للمتوفى */}
+        <div className="relative bg-white/10 backdrop-blur-md rounded-t-[110px] sm:rounded-t-[160px] rounded-b-[40px] p-8 sm:p-16 text-center overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.35)] border border-white/25">
           <div className="relative z-10 flex flex-col items-center">
-            <div className="h-16 w-16 rounded-full bg-amber-500/20 text-amber-500 flex items-center justify-center mb-6">
+            <div className="h-16 w-16 rounded-full bg-white/15 border border-white/25 text-amber-300 flex items-center justify-center mb-5 shadow-md">
               <HeartHandshake size={32} />
             </div>
-            <p className="text-amber-500 font-bold uppercase tracking-widest text-sm mb-4">
+            <p className="text-amber-200 font-bold uppercase tracking-widest text-xs sm:text-sm mb-3">
               {isRtl ? 'صدقة جارية عن روح' : 'Sadaqah Jariyah for the soul of'}
             </p>
-            <h1 className="text-4xl md:text-6xl font-black text-white leading-tight mb-8">
+            <h1 className="text-4xl sm:text-6xl font-black text-white leading-tight mb-6 drop-shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
               {initialData.n}
             </h1>
 
             {totalRecitations > 0 && (
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full font-bold text-sm mb-6">
-                <HandHeart size={16} />
-                <span>{isRtl ? `دعوت له ${totalRecitations} مرة` : `You prayed for them ${totalRecitations} times`}</span>
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/15 backdrop-blur-md border border-white/30 text-white rounded-full font-bold text-xs sm:text-sm mb-5">
+                <HandHeart size={16} className="text-amber-300" />
+                <span>
+                  {isRtl
+                    ? `دعوت ${isM ? 'له' : 'لها'} ${totalRecitations} مرة`
+                    : `You prayed for them ${totalRecitations} times`}
+                </span>
               </div>
             )}
 
-            <p className="text-slate-400 font-medium text-lg max-w-xl">
+            <p className="text-white/85 font-medium text-sm sm:text-lg max-w-xl leading-relaxed">
               {isRtl
-                ? 'نسألكم الدعاء وقراءة الفاتحة، لعلها تكون نوراً في قبره وشفيعاً له يوم القيامة.'
+                ? `نسألكم الدعاء وقراءة الفاتحة، لعلها تكون نوراً في قبر${isM ? 'ه' : 'ها'} وشفيعاً ل${isM ? 'ه' : 'ها'} يوم القيامة.`
                 : 'Please keep them in your prayers. May Allah grant them the highest rank in Jannah.'}
             </p>
           </div>
         </div>
 
+        {/* بطاقات الأدعية الزجاجية الشفافة */}
         <div className="space-y-6">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl font-black text-slate-900 dark:text-slate-100">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl sm:text-3xl font-black text-white drop-shadow">
               {isRtl ? 'أدعية للمتوفي' : 'Prayers'}
             </h2>
-            <div className="h-1 w-12 bg-emerald-500 mx-auto mt-4 rounded-full"></div>
+            <div className="h-1 w-14 bg-white/60 mx-auto mt-3 rounded-full"></div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {duaas.map((duaa, index) => {
               const count = counts[index] || 0;
               return (
                 <div
                   key={index}
                   onClick={() => handleTap(index)}
-                  // 🔥 التعديل هنا: إضافة flex flex-col h-full
-                  className="relative flex flex-col h-full bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-8 rounded-4xl shadow-sm hover:shadow-xl hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-300 group cursor-pointer overflow-hidden active:scale-[0.98]"
+                  className="relative flex flex-col h-full bg-white/10 backdrop-blur-md border border-white/20 p-6 sm:p-8 rounded-3xl shadow-[0_8px_32px_rgba(0,0,0,0.25)] hover:bg-white/20 hover:border-white/45 transition-all duration-300 group cursor-pointer overflow-hidden active:scale-[0.98]"
                 >
-                  <div className="absolute top-0 left-0 w-full h-full bg-emerald-50 dark:bg-emerald-900/10 opacity-0 group-active:opacity-100 transition-opacity duration-100 pointer-events-none"></div>
-
                   <div className="flex-grow flex items-center justify-center mb-6">
-                    <p className="text-2xl md:text-3xl text-slate-800 dark:text-slate-200 leading-[1.8] font-arabic font-bold text-center group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors relative z-10">
+                    <p className="text-xl sm:text-2xl text-white/95 leading-[1.85] font-arabic font-bold text-center drop-shadow">
                       {duaa}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-center pt-6 border-t border-slate-100/80 dark:border-slate-800 relative z-10 w-full mt-auto">
-                    <div className={`h-10 w-16 rounded-xl flex items-center justify-center font-black text-lg transition-colors ${count > 0 ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'}`}>
+                  <div className="flex items-center justify-center pt-4 border-t border-white/15 relative z-10 w-full mt-auto">
+                    <div
+                      className={`h-10 px-6 rounded-xl flex items-center justify-center font-black text-lg transition-all border ${
+                        count > 0
+                          ? 'bg-white/25 border-white/50 text-white shadow-md'
+                          : 'bg-black/25 border-white/15 text-white/70'
+                      }`}
+                    >
                       {count}
                     </div>
                   </div>
@@ -168,3 +189,4 @@ export default function SadaqahClient({ token, locale, initialData }: Props) {
     </main>
   );
 }
+
