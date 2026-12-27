@@ -103,29 +103,38 @@ export default function SadaqahCreatePage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 dark:bg-slate-950 py-16 px-6" dir={isRtl ? 'rtl' : 'ltr'}>
-      <div className="max-w-3xl mx-auto space-y-12">
+    <main className="relative min-h-screen w-full overflow-x-hidden py-20 px-4 sm:px-6 text-white font-sans" dir={isRtl ? 'rtl' : 'ltr'}>
+      {/* خلفية المصحف الشريف التي رفعتها */}
+      <img
+        src="/pexels-defrinomaasy-28823663.jpg"
+        alt={isRtl ? "صدقة جارية" : "Sadaqah Jariyah"}
+        className="fixed inset-0 w-full h-full object-cover z-0"
+      />
+      {/* تدرج خفيف لإبراز جمال المصحف ووضوح النصوص الزجاجية */}
+      <div className="fixed inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75 z-0" />
+
+      <div className="relative z-10 max-w-3xl mx-auto space-y-10">
 
         {/* Header */}
         <div className="text-center space-y-4">
-          <div className="h-16 w-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-sm">
+          <div className="h-16 w-16 bg-white/15 backdrop-blur-md border border-white/25 text-amber-300 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-lg">
             <HeartHandshake size={32} />
           </div>
-          <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+          <h1 className="text-4xl md:text-5xl font-black text-white/95 tracking-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
             {isRtl ? 'صدقة جارية ودعاء' : 'Sadaqah & Duaa'}
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium text-lg max-w-xl mx-auto leading-relaxed">
+          <p className="text-white/85 font-medium text-base sm:text-lg max-w-xl mx-auto leading-relaxed drop-shadow">
             {isRtl
               ? 'قم بإنشاء صفحة مخصصة للدعاء لمن تحب من المتوفين، وشاركها مع العائلة والأصدقاء ليكون دعاءً مستمراً لهم.'
               : 'Create a dedicated Duaa page for your deceased loved ones, and share it with family and friends.'}
           </p>
         </div>
 
-        {/* Creation Form */}
-        <div className="bg-white dark:bg-slate-900 rounded-[40px] border border-slate-200/60 dark:border-slate-800 p-8 md:p-12 shadow-2xl shadow-slate-200/50 dark:shadow-black/20">
-          <form onSubmit={handleCreate} className="space-y-8">
+        {/* Creation Form (بطاقة زجاجية شفافة عصرية) */}
+        <div className="bg-white/10 backdrop-blur-md rounded-[36px] border border-white/25 p-6 sm:p-10 shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
+          <form onSubmit={handleCreate} className="space-y-6 sm:space-y-8">
             <div className="space-y-3">
-              <label className="block text-sm font-bold text-slate-700 dark:text-slate-300">
+              <label className="block text-sm font-bold text-white/90">
                 {isRtl ? 'اسم المتوفي' : 'Name of the Deceased'}
               </label>
               <div className="relative">
@@ -135,28 +144,36 @@ export default function SadaqahCreatePage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={isRtl ? "مثال: جدي محمد، والدي، الخ..." : "e.g., My Grandfather, John..."}
-                  className={`w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-2xl py-4 focus:ring-4 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none ${isRtl ? 'pr-14 pl-6' : 'pl-14 pr-6'}`}
+                  className={`w-full bg-black/30 backdrop-blur-md border border-white/25 text-white placeholder:text-white/50 rounded-2xl py-4 focus:ring-2 focus:ring-white/40 focus:border-white/60 transition-all outline-none ${isRtl ? 'pr-14 pl-6' : 'pl-14 pr-6'}`}
                 />
-                <User className={`absolute top-1/2 -translate-y-1/2 text-slate-400 ${isRtl ? 'right-5' : 'left-5'}`} size={20} />
+                <User className={`absolute top-1/2 -translate-y-1/2 text-white/60 ${isRtl ? 'right-5' : 'left-5'}`} size={20} />
               </div>
             </div>
 
             <div className="space-y-3">
-              <label className="block text-sm font-bold text-slate-700 dark:text-slate-300">
+              <label className="block text-sm font-bold text-white/90">
                 {isRtl ? 'النوع (لضبط صيغة الدعاء)' : 'Gender (To adjust Arabic grammar)'}
               </label>
               <div className="grid grid-cols-2 gap-4">
                 <button
                   type="button"
                   onClick={() => setGender('m')}
-                  className={`py-4 rounded-2xl font-bold transition-all border-2 ${gender === 'm' ? 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-500 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-500 hover:border-slate-300 dark:hover:border-slate-700'}`}
+                  className={`py-4 rounded-2xl font-bold transition-all border backdrop-blur-sm cursor-pointer ${
+                    gender === 'm'
+                      ? 'bg-white/25 border-white/70 text-white shadow-lg scale-[1.02]'
+                      : 'bg-white/5 border-white/15 text-white/75 hover:bg-white/15'
+                  }`}
                 >
                   {isRtl ? 'ذكر' : 'Male'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setGender('f')}
-                  className={`py-4 rounded-2xl font-bold transition-all border-2 ${gender === 'f' ? 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-500 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-500 hover:border-slate-300 dark:hover:border-slate-700'}`}
+                  className={`py-4 rounded-2xl font-bold transition-all border backdrop-blur-sm cursor-pointer ${
+                    gender === 'f'
+                      ? 'bg-white/25 border-white/70 text-white shadow-lg scale-[1.02]'
+                      : 'bg-white/5 border-white/15 text-white/75 hover:bg-white/15'
+                  }`}
                 >
                   {isRtl ? 'أنثى' : 'Female'}
                 </button>
@@ -166,7 +183,7 @@ export default function SadaqahCreatePage() {
             <button
               type="submit"
               disabled={!name.trim()}
-              className="w-full py-5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 disabled:dark:bg-slate-800 disabled:text-slate-500 text-white rounded-2xl font-black text-lg transition-all active:scale-95 shadow-lg shadow-emerald-600/30 disabled:shadow-none flex items-center justify-center gap-2"
+              className="w-full py-4 sm:py-5 bg-white/90 hover:bg-white disabled:bg-white/10 disabled:text-white/40 text-black rounded-2xl font-black text-base sm:text-lg transition-all active:scale-95 shadow-xl flex items-center justify-center gap-2 cursor-pointer"
             >
               <Plus size={20} />
               {isRtl ? 'إنشاء صفحة الدعاء' : 'Create Duaa Page'}
@@ -174,36 +191,46 @@ export default function SadaqahCreatePage() {
           </form>
         </div>
 
-        {/* Saved Links */}
+        {/* Saved Links (الصفحات المحفوظة بأسلوب زجاجي شفاف) */}
         {savedLinks.length > 0 && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div className={`flex items-center gap-3 ${isRtl ? 'flex-row-reverse' : ''}`}>
-              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
-              <h3 className="text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+              <div className="h-px flex-1 bg-white/20"></div>
+              <h3 className="text-xs sm:text-sm font-black uppercase tracking-widest text-white/80">
                 {isRtl ? 'الصفحات التي أنشأتها' : 'Your Created Pages'}
               </h3>
-              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
+              <div className="h-px flex-1 bg-white/20"></div>
             </div>
 
             <div className="grid gap-4">
               {savedLinks.map((link) => (
-                <div key={link.tokenKey} className="group flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-700 hover:shadow-lg transition-all cursor-pointer" onClick={() => router.push(`/sadaqah/${link.urlParam}`)}>
+                <div
+                  key={link.tokenKey}
+                  className="group flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/10 backdrop-blur-md p-5 rounded-3xl border border-white/20 hover:bg-white/20 hover:border-white/40 transition-all cursor-pointer shadow-lg"
+                  onClick={() => router.push(`/sadaqah/${link.urlParam}`)}
+                >
                   <div className={`flex items-center gap-4 w-full sm:w-auto ${isRtl ? 'flex-row-reverse text-right' : 'text-left'}`}>
-                    <div className="h-12 w-12 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover:bg-emerald-50 group-hover:text-emerald-500 transition-colors">
+                    <div className="h-12 w-12 rounded-full bg-white/15 border border-white/20 flex items-center justify-center text-amber-300">
                       <LinkIcon size={20} />
                     </div>
                     <div>
-                      <h4 className="font-bold text-slate-900 dark:text-slate-100 text-lg">{link.name}</h4>
-                      <p className="text-xs font-bold text-slate-400 dark:text-slate-500">{link.date}</p>
+                      <h4 className="font-bold text-white text-lg">{link.name}</h4>
+                      <p className="text-xs font-bold text-white/70">{link.date}</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <button onClick={(e) => copyToClipboard(link.urlParam, e)} className="flex-1 sm:flex-none px-4 py-2 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center gap-2">
+                    <button
+                      onClick={(e) => copyToClipboard(link.urlParam, e)}
+                      className="flex-1 sm:flex-none px-4 py-2 bg-white/15 hover:bg-white/25 border border-white/20 text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    >
                       <Share2 size={16} />
                       {isRtl ? 'نسخ الرابط' : 'Copy Link'}
                     </button>
-                    <button onClick={(e) => removeLink(link.tokenKey, e)} className="px-4 py-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl text-sm font-bold transition-colors">
+                    <button
+                      onClick={(e) => removeLink(link.tokenKey, e)}
+                      className="px-4 py-2 bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-rose-200 rounded-xl text-sm font-bold transition-colors cursor-pointer"
+                    >
                       {isRtl ? 'حذف' : 'Remove'}
                     </button>
                   </div>
