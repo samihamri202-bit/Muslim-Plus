@@ -1,50 +1,66 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Volume2, VolumeX, RotateCcw, Sparkles, Award, X, ArrowLeft, Sun } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Volume2, VolumeX, RotateCcw, Sparkles, Award, X, ArrowLeft, ArrowRight } from "lucide-react";
 
 const DHIKR_LIST = [
   {
     id: 1,
-    text: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
-    meaning: "طلب المغفرة من الله والرجوع إليه بقلب خاشع",
+    textAr: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+    textEn: "Astaghfirullah al-'Azim wa atubu ilayh",
+    meaningAr: "طلب المغفرة من الله والرجوع إليه بقلب خاشع",
+    meaningEn: "I seek forgiveness from Allah the Almighty and repent to Him",
     target: 100,
-    reward: "تهانينا! أتممت 100 استغفار. قال ﷺ: «طُوبَى لِمَنْ وَجَدَ فِي صَحِيفَتِهِ اسْتِغْفَارًا كَثِيرًا»، وهو سبب للمغفرة وتفريج الهموم والرزق."
+    rewardAr: "تهانينا! أتممت 100 استغفار. قال ﷺ: «طُوبَى لِمَنْ وَجَدَ فِي صَحِيفَتِهِ اسْتِغْفَارًا كَثِيرًا»، وهو سبب للمغفرة وتفريج الهموم والرزق.",
+    rewardEn: "Congratulations! You completed 100 Istighfar. The Prophet ﷺ said: 'Glad tidings to those who find a lot of seeking forgiveness in their record.'"
   },
   {
     id: 2,
-    text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
-    meaning: "تنزيه الله عن كل نقص والثناء عليه بجميل صفاته",
+    textAr: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+    textEn: "SubhanAllahi wa bihamdihi, SubhanAllahil-'Azim",
+    meaningAr: "تنزيه الله عن كل نقص والثناء عليه بجميل صفاته",
+    meaningEn: "Glory and praise be to Allah, Glory be to Allah the Supreme",
     target: 100,
-    reward: "تهانينا! كسبت بإذن الله (ألف حسنة) وحُطَّت خطاياك وإن كانت مثل زبد البحر؛ لقوله ﷺ: «من قال سبحان الله وبحمده في يوم مائة مرة حُطَّت خطاياه وإن كانت مثل زبد البحر»."
+    rewardAr: "تهانينا! كسبت بإذن الله (ألف حسنة) وحُطَّت خطاياك وإن كانت مثل زبد البحر؛ لقوله ﷺ: «من قال سبحان الله وبحمده في يوم مائة مرة حُطَّت خطاياه وإن كانت مثل زبد البحر».",
+    rewardEn: "Congratulations! Whoever says 'SubhanAllahi wa bihamdihi' 100 times a day will have their sins forgiven even if they were like the foam of the sea."
   },
   {
     id: 3,
-    text: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
-    meaning: "الثناء على النبي ﷺ وطلب الرحمة والبركة له",
+    textAr: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+    textEn: "Allahumma salli wa sallim 'ala Nabiyyina Muhammad",
+    meaningAr: "الثناء على النبي ﷺ وطلب الرحمة والبركة له",
+    meaningEn: "O Allah, send prayers and peace upon our Prophet Muhammad",
     target: 100,
-    reward: "تهانينا! أتممت 100 صلاة على النبي ﷺ. قال ﷺ: «مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا»، أي كسبت ألف صلاة من الله ومُحيت عنك ألف سيئة."
+    rewardAr: "تهانينا! أتممت 100 صلاة على النبي ﷺ. قال ﷺ: «مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا»، أي كسبت ألف صلاة من الله ومُحيت عنك ألف سيئة.",
+    rewardEn: "Congratulations! Whoever sends blessings upon the Prophet ﷺ once, Allah sends blessings upon them tenfold."
   },
   {
     id: 4,
-    text: "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ",
-    meaning: "الباقيات الصالحات وأحب الكلام إلى الله تعالى",
+    textAr: "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ",
+    textEn: "SubhanAllah, walhamdulillah, wa la ilaha illallah, wallahu Akbar",
+    meaningAr: "الباقيات الصالحات وأحب الكلام إلى الله تعالى",
+    meaningEn: "The everlasting good deeds and most beloved words to Allah",
     target: 33,
-    reward: "تهانينا! أتممت 33 تسبيحة. هذه الكلمات هي أحب الكلام إلى الله، وهي الباقيات الصالحات التي تملأ الميزان حسنات."
+    rewardAr: "تهانينا! أتممت 33 تسبيحة. هذه الكلمات هي أحب الكلام إلى الله، وهي الباقيات الصالحات التي تملأ الميزان حسنات.",
+    rewardEn: "Congratulations! You completed 33 Tasbih. These words are the most beloved speech to Allah."
   },
 ];
 
 const AMBIENT_SOUNDS = [
-  { id: "none", name: "🔇 بدون صوت خلفية" },
-  { id: "waterfall", name: "💧 شلال هادئ" },
-  { id: "rain", name: "🌧️ مطر دافئ" },
-  { id: "breeze", name: "🍃 نسيم الضحى" },
-  { id: "waves", name: "🌊 أمواج هادئة" },
+  { id: "none", nameAr: "🔇 بدون صوت خلفية", nameEn: "🔇 No Ambient Sound" },
+  { id: "waterfall", nameAr: "💧 شلال هادئ", nameEn: "💧 Peaceful Waterfall" },
+  { id: "rain", nameAr: "🌧️ مطر دافئ", nameEn: "🌧️ Gentle Rain" },
+  { id: "breeze", nameAr: "🍃 نسيم الطبيعة", nameEn: "🍃 Mountain Breeze" },
+  { id: "waves", nameAr: "🌊 أمواج البحيرة", nameEn: "🌊 Calm Lake Waves" },
 ];
 
 const TOTAL_BEADS = 12;
 
 export default function CircularTasbihWaterfall() {
+  const pathname = usePathname();
+  const isEn = pathname?.startsWith("/en");
+
   const [count, setCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [selectedDhikr, setSelectedDhikr] = useState(DHIKR_LIST[0]);
@@ -61,7 +77,6 @@ export default function CircularTasbihWaterfall() {
     if (saved) setTotalCount(parseInt(saved, 10));
   }, []);
 
-  // صوت نقرة الكرية الخشبية الفاخرة
   const playBeadSound = () => {
     try {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -85,11 +100,9 @@ export default function CircularTasbihWaterfall() {
     } catch {}
   };
 
-  // تشغيل الأصوات الطبيعية المتنوعة للتركيز
   const changeAmbientSound = (newType: string) => {
     setSoundType(newType);
 
-    // إيقاف الصوت السابق إن وجد
     if (ambientSourceRef.current) {
       try { ambientSourceRef.current.stop(); } catch {}
       ambientSourceRef.current.disconnect();
@@ -108,33 +121,30 @@ export default function CircularTasbihWaterfall() {
       const ctx = audioCtxRef.current;
       if (ctx.state === "suspended") ctx.resume();
 
-      const bufferSize = 4 * ctx.sampleRate;
+      const duration = 6;
+      const bufferSize = duration * ctx.sampleRate;
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = buffer.getChannelData(0);
       let lastOut = 0;
 
       for (let i = 0; i < bufferSize; i++) {
+        const t = i / ctx.sampleRate;
         const white = Math.random() * 2 - 1;
+
         if (newType === "rain") {
-          // صوت مطر ناعم
-          data[i] = (lastOut + 0.06 * white) / 1.06;
-          lastOut = data[i];
-          data[i] *= 1.1;
+          const droplet = Math.random() > 0.995 ? (Math.random() * 2 - 1) * 1.2 : 0;
+          data[i] = white * 0.35 + droplet;
         } else if (newType === "waves") {
-          // صوت أمواج متدرجة
-          const waveMod = 0.5 + 0.5 * Math.sin((i / ctx.sampleRate) * 0.7);
-          data[i] = ((lastOut + 0.02 * white) / 1.02) * waveMod * 2.2;
-          lastOut = data[i];
+          const waveCycle = 0.55 + 0.45 * Math.sin((2 * Math.PI * t) / duration);
+          lastOut = (lastOut + 0.05 * white) / 1.05;
+          data[i] = lastOut * 2.8 * waveCycle;
         } else if (newType === "breeze") {
-          // نسيم الضحى الخفيف
-          const breezeMod = 0.6 + 0.4 * Math.sin((i / ctx.sampleRate) * 0.4);
-          data[i] = ((lastOut + 0.015 * white) / 1.015) * breezeMod * 1.8;
-          lastOut = data[i];
+          const windCycle = 0.65 + 0.35 * Math.sin((2 * Math.PI * t) / duration);
+          lastOut = (lastOut + 0.045 * white) / 1.045;
+          data[i] = lastOut * 2.6 * windCycle;
         } else {
-          // شلال هادئ
-          data[i] = (lastOut + 0.025 * white) / 1.025;
-          lastOut = data[i];
-          data[i] *= 1.6;
+          lastOut = (lastOut + 0.06 * white) / 1.06;
+          data[i] = lastOut * 2.4;
         }
       }
 
@@ -143,11 +153,27 @@ export default function CircularTasbihWaterfall() {
       source.loop = true;
 
       const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = newType === "rain" ? 750 : newType === "breeze" ? 280 : 420;
-
       const gain = ctx.createGain();
-      gain.gain.value = newType === "rain" ? 0.12 : 0.16;
+
+      if (newType === "rain") {
+        filter.type = "bandpass";
+        filter.frequency.value = 1800;
+        filter.Q.value = 0.6;
+        gain.gain.value = 0.45;
+      } else if (newType === "waves") {
+        filter.type = "lowpass";
+        filter.frequency.value = 750;
+        gain.gain.value = 0.55;
+      } else if (newType === "breeze") {
+        filter.type = "bandpass";
+        filter.frequency.value = 520;
+        filter.Q.value = 1.4;
+        gain.gain.value = 0.65;
+      } else {
+        filter.type = "lowpass";
+        filter.frequency.value = 950;
+        gain.gain.value = 0.45;
+      }
 
       source.connect(filter);
       filter.connect(gain);
@@ -167,7 +193,6 @@ export default function CircularTasbihWaterfall() {
       if (ambientGainRef.current) ambientGainRef.current.disconnect();
     };
   }, []);
-
   const handleCount = () => {
     playBeadSound();
     if (navigator.vibrate) navigator.vibrate(25);
@@ -199,27 +224,22 @@ export default function CircularTasbihWaterfall() {
   const rotationAngle = count * (360 / TOTAL_BEADS);
 
   return (
-    <div dir="rtl" className="relative min-h-screen overflow-hidden flex flex-col items-center justify-center px-4 py-20 text-white select-none">
-      {/* ── خلفية "نور الضحى" الملكية الهادئة (تدرج صباحي دافئ وناعم) ── */}
-      <div className="fixed inset-0 -z-30 bg-[radial-gradient(circle_at_50%_15%,#2b4c59_0%,#122830_45%,#081216_100%)]" />
-
-      {/* إشراقة شمس الضحى الذهبية الناعمة من الأعلى */}
-      <div className="fixed -top-24 left-1/2 -translate-x-1/2 w-[500px] h-[350px] sm:w-[800px] sm:h-[450px] rounded-full bg-gradient-to-b from-[#FFF3C4]/25 via-[#D4AF37]/15 to-transparent blur-[90px] -z-20 pointer-events-none" />
-
-      {/* نقش هندسي إسلامي خفيف يلمع مع نور الضحى */}
-      <div
-        className="fixed inset-0 -z-20 opacity-[0.05] pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://w3.org fill='none' stroke='%23FFF3C4' stroke-width='1'%3E%3Cpath d='M40 0L51.7 28.3L80 40L51.7 51.7L40 80L28.3 51.7L0 40L28.3 28.3Z'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3C/g%3E%3C/svg%3E")`,
-          backgroundSize: "80px 80px",
-        }}
+    <div dir={isEn ? "ltr" : "rtl"} className="relative min-h-screen overflow-hidden flex flex-col items-center justify-center px-4 py-20 text-white select-none font-sans">
+      {/* خلفية البحيرة والجبال الساحرة */}
+      <img
+        src="https://images.pexels.com/photos/753325/pexels-photo-753325.jpeg"
+        alt="Peaceful Nature Tasbih"
+        className="fixed inset-0 -z-30 h-full w-full object-cover"
       />
 
-      {/* ── إشعار التهنئة الذهبي الملكي في الجانب الأيمن ── */}
+      {/* طبقة تدرج زجاجية ناعمة تُبرز جمال البحيرة والجبال وتوضح الكريات الذهبية */}
+      <div className="fixed inset-0 -z-20 bg-gradient-to-b from-black/45 via-black/20 to-black/65" />
+
+      {/* ── إشعار التهنئة الذهبي الملكي ── */}
       {showNotification && (
         <div
-          dir="rtl"
-          className="fixed top-20 right-3 sm:right-6 z-50 w-[calc(100vw-24px)] max-w-sm sm:max-w-md rounded-2xl bg-gradient-to-br from-[#FFF3C4] via-[#E5C158] to-[#B8860B] border-2 border-[#FFF8DC] p-4 sm:p-5 text-[#141005] shadow-[0_20px_50px_rgba(212,175,55,0.45)] transition-all duration-300"
+          dir={isEn ? "ltr" : "rtl"}
+          className={`fixed top-20 ${isEn ? "left-3 sm:left-6" : "right-3 sm:right-6"} z-50 w-[calc(100vw-24px)] max-w-sm sm:max-w-md rounded-2xl bg-gradient-to-br from-[#FFF3C4] via-[#E5C158] to-[#B8860B] border-2 border-[#FFF8DC] p-4 sm:p-5 text-[#141005] shadow-[0_20px_50px_rgba(212,175,55,0.5)] transition-all duration-300`}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -228,71 +248,72 @@ export default function CircularTasbihWaterfall() {
               </div>
               <div>
                 <span className="text-[11px] sm:text-xs font-extrabold text-[#3D2E08] block">
-                  إنجاز رائع • أتممت {selectedDhikr.target} تسبيحة
+                  {isEn ? `Milestone • ${selectedDhikr.target} Tasbih` : `إنجاز رائع • أتممت ${selectedDhikr.target} تسبيحة`}
                 </span>
                 <h3 className="text-base sm:text-lg font-black text-[#141005]">
-                  تقبّل الله طاعتك!
+                  {isEn ? "May Allah accept your Dhikr!" : "تقبّل الله طاعتك!"}
                 </h3>
               </div>
             </div>
 
             <button
               onClick={() => setShowNotification(false)}
-              aria-label="إغلاق الإشعار"
+              aria-label="Close"
               className="p-1.5 rounded-lg bg-[#141005]/10 hover:bg-[#141005]/20 text-[#141005] transition cursor-pointer"
             >
               <X size={18} />
             </button>
           </div>
 
-          <p className="mt-3 text-sm sm:text-base text-[#141005] leading-relaxed font-bold bg-white/40 p-3 rounded-xl border border-[#141005]/15">
-            {selectedDhikr.reward}
+          <p className="mt-3 text-sm sm:text-base text-[#141005] leading-relaxed font-bold bg-white/45 p-3 rounded-xl border border-[#141005]/15">
+            {isEn ? selectedDhikr.rewardEn : selectedDhikr.rewardAr}
           </p>
+
           <div className="mt-3.5 flex items-center justify-end gap-2">
             <button
               onClick={() => { setCount(0); setShowNotification(false); }}
               className="px-3.5 py-2 rounded-xl bg-[#141005]/15 hover:bg-[#141005]/25 text-xs sm:text-sm font-extrabold text-[#141005] transition cursor-pointer"
             >
-              إعادة العداد
+              {isEn ? "Reset" : "إعادة العداد"}
             </button>
             <button
               onClick={handleNextDhikr}
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#141005] hover:bg-[#2A220C] text-[#FFF3C4] text-xs sm:text-sm font-black shadow-md cursor-pointer"
             >
-              <span>الذكر التالي</span>
-              <ArrowLeft size={15} />
+              <span>{isEn ? "Next Dhikr" : "الذكر التالي"}</span>
+              {isEn ? <ArrowRight size={15} /> : <ArrowLeft size={15} />}
             </button>
           </div>
         </div>
       )}
 
-      {/* الشريط العلوي: اختيار الصوت + الإجمالي */}
-      <div className="w-full max-w-md flex items-center justify-between gap-3 mb-4 bg-black/45 backdrop-blur-xl border border-[#D4AF37]/35 rounded-2xl p-3 shadow-xl">
+      {/* الشريط العلوي الزجاجي الشفاف: الأصوات الطبيعية + الإجمالي */}
+      <div className="w-full max-w-md flex items-center justify-between gap-2 mb-3.5 bg-white/10 backdrop-blur-md border border-white/25 rounded-2xl p-2.5 sm:p-3 shadow-xl">
         <div className="flex items-center gap-2 flex-1">
           {soundType !== "none" ? (
-            <Volume2 size={18} className="text-[#D4AF37] shrink-0" />
+            <Volume2 size={18} className="text-[#FFF3C4] shrink-0" />
           ) : (
-            <VolumeX size={18} className="text-slate-400 shrink-0" />
+            <VolumeX size={18} className="text-white/70 shrink-0" />
           )}
           <select
             value={soundType}
             onChange={(e) => changeAmbientSound(e.target.value)}
-            className="w-full bg-transparent text-[#F3E5AB] text-xs sm:text-sm font-bold outline-none cursor-pointer"
+            className="w-full bg-transparent text-white text-xs sm:text-sm font-bold outline-none cursor-pointer"
           >
             {AMBIENT_SOUNDS.map((s) => (
-              <option key={s.id} value={s.id} className="bg-[#0A0A0D] text-[#F3E5AB]">
-                {s.name}
+              <option key={s.id} value={s.id} className="bg-slate-900 text-white">
+                {isEn ? s.nameEn : s.nameAr}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="text-xs sm:text-sm font-bold text-[#D4AF37] shrink-0 border-r border-[#D4AF37]/25 pr-3">
-          الإجمالي: <span className="text-[#F3E5AB] text-base font-black">{totalCount}</span>
+        <div className={`text-xs sm:text-sm font-bold text-[#FFF3C4] shrink-0 ${isEn ? "border-l pl-3" : "border-r pr-3"} border-white/25`}>
+          {isEn ? "Total:" : "الإجمالي:"} <span className="text-white text-base font-black">{totalCount}</span>
         </div>
       </div>
 
-      {/* اختيار الذكر */}
+      {/* قائمة اختيار الذكر الزجاجية الشفافة */}
       <div className="w-full max-w-md mb-3">
         <select
           value={selectedDhikr.id}
@@ -304,30 +325,31 @@ export default function CircularTasbihWaterfall() {
               setShowNotification(false);
             }
           }}
-          className="w-full p-3 rounded-2xl bg-black/45 backdrop-blur-xl border border-[#D4AF37]/35 text-[#F3E5AB] text-xs sm:text-sm font-bold text-center outline-none shadow-lg cursor-pointer"
+          className="w-full p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-bold text-center outline-none shadow-lg cursor-pointer"
         >
           {DHIKR_LIST.map((d) => (
-            <option key={d.id} value={d.id} className="bg-[#0A0A0D] text-[#F3E5AB]">
-              {d.text}
+            <option key={d.id} value={d.id} className="bg-slate-900 text-white">
+              {isEn ? d.textEn : d.textAr}
             </option>
           ))}
         </select>
       </div>
 
-      {/* بطاقة نص الذكر ومعناه للتدبر والتركيز */}
-      <div className="w-full max-w-md text-center mb-4 px-4 py-4 rounded-3xl bg-black/45 backdrop-blur-xl border border-[#D4AF37]/35 shadow-2xl">
-        <p className="text-base sm:text-xl font-extrabold leading-relaxed text-[#F3E5AB]">
-          {selectedDhikr.text}
+      {/* بطاقة نص الذكر ومعناه الزجاجية الشفافة */}
+      <div className="w-full max-w-md text-center mb-4 px-4 py-4 rounded-3xl bg-white/10 backdrop-blur-md border border-white/25 shadow-2xl">
+        <p className="text-base sm:text-xl font-extrabold leading-relaxed text-white drop-shadow">
+          {isEn ? selectedDhikr.textEn : selectedDhikr.textAr}
         </p>
-        <p className="text-xs text-slate-300 mt-1.5 font-medium">
-          {selectedDhikr.meaning}
+        <p className="text-[11px] sm:text-xs text-white/80 mt-1 font-medium">
+          {isEn ? selectedDhikr.meaningEn : selectedDhikr.meaningAr}
         </p>
-        <p className="text-xs text-[#D4AF37] mt-2 flex items-center justify-center gap-1 font-bold">
-          <Sparkles size={13} /> الهدف: {selectedDhikr.target}
-        </p>
+        <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/15 border border-white/20 text-[#FFF3C4] text-[11px] font-bold">
+          <Sparkles size={12} className="text-[#D4AF37]" />
+          <span>{isEn ? `Target: ${selectedDhikr.target}` : `الهدف: ${selectedDhikr.target}`}</span>
+        </div>
       </div>
 
-      {/* مجسم السبحة الحقيقية (كريات كبيرة يربط بينها خيط ذهبي وتدور مع الضغط) */}
+      {/* مجسم السبحة الذهبية بالكريات الكبيرة والخيط الذهبي */}
       <div
         onClick={handleCount}
         role="button"
@@ -335,7 +357,6 @@ export default function CircularTasbihWaterfall() {
         onKeyDown={(e) => e.key === " " && handleCount()}
         className="relative w-80 h-80 sm:w-96 sm:h-96 flex items-center justify-center cursor-pointer my-1 group"
       >
-        {/* مجموعة الكريات والخيوط التي تدور معاً */}
         <div
           className="absolute inset-0 transition-transform duration-300 ease-out"
           style={{ transform: `rotate(${rotationAngle}deg)` }}
@@ -348,17 +369,15 @@ export default function CircularTasbihWaterfall() {
 
             return (
               <div key={i}>
-                {/* الخيط الذهبي الصغير الذي يربط بين كل كرية والتي تليها */}
                 <div
                   className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
                   style={{
                     transform: `rotate(${threadAngle}deg) translateY(-136px)`,
                   }}
                 >
-                  <div className="w-8 h-[3px] bg-gradient-to-r from-[#8A6208] via-[#F3E5AB] to-[#8A6208] rounded-full shadow-sm" />
+                  <div className="w-8 h-[3px] bg-gradient-to-r from-[#8A6208] via-[#FFF3C4] to-[#8A6208] rounded-full shadow-sm" />
                 </div>
 
-                {/* الكرية الكبيرة المجسمة */}
                 <div
                   className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
                   style={{
@@ -370,11 +389,11 @@ export default function CircularTasbihWaterfall() {
                       isCurrent
                         ? "w-12 h-12 bg-gradient-to-br from-[#FFF8DC] via-[#D4AF37] to-[#6E4E04] shadow-[0_6px_25px_rgba(212,175,55,0.95)] ring-2 ring-[#FFF3C4] scale-110"
                         : isPassed
-                        ? "w-10 h-10 bg-gradient-to-br from-emerald-300 via-emerald-600 to-emerald-950 shadow-[0_4px_15px_rgba(16,185,129,0.65)] border border-emerald-300/60"
-                        : "w-10 h-10 bg-gradient-to-br from-[#4A3B2C] via-[#261D15] to-[#0F0B08] shadow-[0_6px_14px_rgba(0,0,0,0.85)] border border-[#D4AF37]/45"
+                        ? "w-10 h-10 bg-gradient-to-br from-emerald-300 via-emerald-600 to-emerald-950 shadow-[0_4px_15px_rgba(16,185,129,0.75)] border border-emerald-200/70"
+                        : "w-10 h-10 bg-gradient-to-br from-[#4A3B2C] via-[#261D15] to-[#0F0B08] shadow-[0_6px_14px_rgba(0,0,0,0.85)] border border-[#D4AF37]/60"
                     }`}
                   >
-                    <div className="w-3.5 h-2 rounded-full bg-white/45 blur-[0.5px] m-1.5 -rotate-12" />
+                    <div className="w-3.5 h-2 rounded-full bg-white/50 blur-[0.5px] m-1.5 -rotate-12" />
                   </div>
                 </div>
               </div>
@@ -382,34 +401,36 @@ export default function CircularTasbihWaterfall() {
           })}
         </div>
 
-        {/* الدائرة المركزية للضغط والعداد */}
+        {/* الدائرة المركزية الزجاجية الشفافة للضغط والعداد */}
         <div
-          className={`relative z-20 w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-black/55 backdrop-blur-2xl border-2 border-[#D4AF37]/65 shadow-[0_0_40px_rgba(212,175,55,0.28)] flex flex-col items-center justify-center transition-transform duration-150 active:scale-95 ${
-            pulse ? "scale-105 border-[#FFF3C4] shadow-[0_0_50px_rgba(212,175,55,0.5)]" : "group-hover:scale-102"
+          className={`relative z-20 w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-black/35 backdrop-blur-xl border-2 border-[#FFF3C4]/60 shadow-[0_0_40px_rgba(212,175,55,0.3)] flex flex-col items-center justify-center transition-transform duration-150 active:scale-95 ${
+            pulse ? "scale-105 border-white shadow-[0_0_50px_rgba(255,243,196,0.6)]" : "group-hover:scale-102"
           }`}
         >
-          <span className="text-5xl sm:text-6xl font-black tracking-tight bg-gradient-to-b from-[#FFF3C4] via-[#D4AF37] to-[#AA7C11] bg-clip-text text-transparent drop-shadow">
+          <span className="text-5xl sm:text-6xl font-black tracking-tight bg-gradient-to-b from-[#FFF8DC] via-[#D4AF37] to-[#AA7C11] bg-clip-text text-transparent drop-shadow">
             {count}
           </span>
           <span className="text-xs font-bold text-[#F3E5AB] mt-2">
-            اضغط للتسبيح
+            {isEn ? "Tap to Count" : "اضغط للتسبيح"}
           </span>
         </div>
       </div>
 
-      {/* زر تصفير العداد */}
+      {/* زر تصفير العداد الزجاجي الشفاف */}
       <div className="mt-4">
         <button
           onClick={() => { setCount(0); setShowNotification(false); }}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-black/45 backdrop-blur-xl hover:bg-black/65 border border-[#D4AF37]/40 text-xs sm:text-sm font-bold text-[#F3E5AB] transition cursor-pointer shadow-lg"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white/10 backdrop-blur-md hover:bg-white/20 border border-white/25 text-xs sm:text-sm font-bold text-white transition cursor-pointer shadow-lg"
         >
-          <RotateCcw size={16} className="text-[#D4AF37]" />
-          <span>تصفير العداد الحالي</span>
+          <RotateCcw size={16} className="text-[#FFF3C4]" />
+          <span>{isEn ? "Reset Counter" : "تصفير العداد الحالي"}</span>
         </button>
       </div>
     </div>
   );
 }
+
+
 
 
    
