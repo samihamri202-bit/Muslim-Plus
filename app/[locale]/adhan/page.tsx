@@ -199,61 +199,56 @@ export default function AdhanPage() {
 
   return (
     <div dir="rtl" className="relative min-h-screen w-full overflow-x-hidden text-white font-sans">
-      {/* خلفية المسجد واضحة ومشرقة */}
       <img
         src={selectedBg.url}
         alt={selectedBg.name}
         className="fixed inset-0 w-full h-full object-cover z-0 transition-all duration-700"
       />
-      {/* تدرج خفيف جداً يحافظ على وضوح المسجد في المنتصف ويجعل النص الأبيض بارزاً في الأعلى */}
       <div className="fixed inset-0 bg-gradient-to-b from-black/50 via-black/15 to-black/75 z-0" />
       <audio ref={audioRef} playsInline onEnded={() => setIsPlayingTest(false)} />
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 pt-16 sm:pt-20 pb-24 flex flex-col justify-between min-h-screen gap-6">
         
-        {/* ── 1. القسم العلوي العصري (أرقام كبيرة بلون أبيض ناصع شفاف وتحتها اسم الأذان) ── */}
+        {/* ── القسم العلوي العصري باللون الأبيض الشفاف ── */}
         <header className="text-center pt-4 sm:pt-6">
-          {/* الموقع والتاريخ الهجري */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm text-white/90 mb-4 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/20">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm text-white/90 mb-4 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/25">
             <span className="flex items-center gap-1 font-bold">
-              <MapPin className="w-3.5 h-3.5 text-amber-300" />
+              <MapPin className="w-3.5 h-3.5 text-white/80" />
               {city}
             </span>
             {hijriDate && (
               <>
                 <span className="text-white/40">•</span>
-                <span className="font-medium">{hijriDate}</span>
+                <span className="font-medium text-white/85">{hijriDate}</span>
               </>
             )}
           </div>
 
-          {/* الأرقام الكبيرة جداً في الأعلى بلون أبيض شفاف متدرج (مثل شاشة قفل الآيفون العصرية) */}
+          {/* الساعة الكبيرة باللون الأبيض الزجاجي الشفاف العصري */}
           <div className="flex items-baseline justify-center gap-1.5 select-none" dir="ltr">
-            <span className="text-7xl sm:text-9xl font-black tracking-tight bg-gradient-to-b from-white via-white/95 to-white/55 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
+            <span className="text-7xl sm:text-9xl font-black tracking-tight bg-gradient-to-b from-white via-white/90 to-white/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
               {currentTime}
             </span>
-            <span className="text-xl sm:text-3xl font-bold text-white/60 font-mono">
+            <span className="text-xl sm:text-3xl font-bold text-white/55 font-mono">
               {seconds}
             </span>
           </div>
 
-          {/* تحت الأرقام مباشرة: اسم الصلاة القادمة ووقتها والعد التنازلي */}
           <div className="mt-2 flex flex-col items-center gap-1.5">
-            <p className="text-lg sm:text-2xl font-extrabold text-white/95 tracking-wide drop-shadow">
-              أذان <span className="text-amber-300">{nextPrayerName}</span> • <span dir="ltr">{nextPrayerTime}</span>
+            <p className="text-lg sm:text-2xl font-extrabold text-white/90 tracking-wide drop-shadow">
+              أذان <span className="text-white font-black">{nextPrayerName}</span> • <span dir="ltr" className="text-white/85 font-mono">{nextPrayerTime}</span>
             </p>
-            <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-black/35 backdrop-blur-md border border-white/15 text-xs sm:text-sm text-white/85">
+            <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm text-white/80">
               <span>المتبقي</span>
-              <span dir="ltr" className="font-mono font-black text-amber-300 text-sm sm:text-base">
+              <span dir="ltr" className="font-mono font-black text-white/95 text-sm sm:text-base">
                 {countdown}
               </span>
             </div>
           </div>
         </header>
 
-        {/* ── 2. القسم السفلي الزجاجي الشفاف (مواقيت الصلوات + التحكم) ── */}
+        {/* ── القسم السفلي الزجاجي الشفاف (مواقيت الصلوات + التحكم) ── */}
         <div className="space-y-4">
-          {/* شريط الصلوات الخمس الزجاجي الشفاف */}
           <section className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
             {prayerTimes.map((prayer) => {
               const isNext = prayer.name === nextPrayerName;
@@ -276,12 +271,11 @@ export default function AdhanPage() {
             })}
           </section>
 
-          {/* لوحة التحكم الزجاجية الشفافة (تبديل المساجد والصوت) */}
           <section className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-4 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {/* اختيار خلفية المسجد */}
             <div className="space-y-3">
               <h3 className="text-xs sm:text-sm font-bold text-white/90 flex items-center gap-2">
-                <ImageIcon className="w-4 h-4 text-amber-300" />
+                <ImageIcon className="w-4 h-4 text-white/80" />
                 خلفية الحرم والمسجد
               </h3>
               <div className="grid grid-cols-3 gap-2">
@@ -322,7 +316,7 @@ export default function AdhanPage() {
             {/* اختيار المؤذن وتجربة الصوت */}
             <div className="space-y-3">
               <h3 className="text-xs sm:text-sm font-bold text-white/90 flex items-center gap-2">
-                <Settings2 className="w-4 h-4 text-amber-300" />
+                <Settings2 className="w-4 h-4 text-white/80" />
                 صوت المؤذن
               </h3>
               <select
@@ -380,6 +374,7 @@ export default function AdhanPage() {
     </div>
   );
 }
+
 
 
 
