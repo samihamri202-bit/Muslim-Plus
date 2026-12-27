@@ -1,3 +1,254 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { Volume2, VolumeX, RotateCcw, Sparkles, Award, X, ArrowLeft, ArrowRight } from "lucide-react";
+
+const DHIKR_LIST = [
+  {
+    id: 1,
+    textAr: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+    textEn: "Astaghfirullah al-'Azim wa atubu ilayh",
+    meaningAr: "طلب المغفرة من الله والرجوع إليه بقلب خاشع",
+    meaningEn: "I seek forgiveness from Allah the Almighty and repent to Him",
+    target: 100,
+    rewardAr: "تهانينا! أتممت 100 استغفار. قال ﷺ: «طُوبَى لِمَنْ وَجَدَ فِي صَحِيفَتِهِ اسْتِغْفَارًا كَثِيرًا»، وهو سبب للمغفرة وتفريج الهموم والرزق.",
+    rewardEn: "Congratulations! You completed 100 Istighfar. The Prophet ﷺ said: 'Glad tidings to those who find a lot of seeking forgiveness in their record.'"
+  },
+  {
+    id: 2,
+    textAr: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+    textEn: "SubhanAllahi wa bihamdihi, SubhanAllahil-'Azim",
+    meaningAr: "تنزيه الله عن كل نقص والثناء عليه بجميل صفاته",
+    meaningEn: "Glory and praise be to Allah, Glory be to Allah the Supreme",
+    target: 100,
+    rewardAr: "تهانينا! كسبت بإذن الله (ألف حسنة) وحُطَّت خطاياك وإن كانت مثل زبد البحر؛ لقوله ﷺ: «من قال سبحان الله وبحمده في يوم مائة مرة حُطَّت خطاياه وإن كانت مثل زبد البحر».",
+    rewardEn: "Congratulations! Whoever says 'SubhanAllahi wa bihamdihi' 100 times a day will have their sins forgiven even if they were like the foam of the sea."
+  },
+  {
+    id: 3,
+    textAr: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+    textEn: "Allahumma salli wa sallim 'ala Nabiyyina Muhammad",
+    meaningAr: "الثناء على النبي ﷺ وطلب الرحمة والبركة له",
+    meaningEn: "O Allah, send prayers and peace upon our Prophet Muhammad",
+    target: 100,
+    rewardAr: "تهانينا! أتممت 100 صلاة على النبي ﷺ. قال ﷺ: «مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا»، أي كسبت ألف صلاة من الله ومُحيت عنك ألف سيئة.",
+    rewardEn: "Congratulations! Whoever sends blessings upon the Prophet ﷺ once, Allah sends blessings upon them tenfold."
+  },
+  {
+    id: 4,
+    textAr: "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ",
+    textEn: "SubhanAllah, walhamdulillah, wa la ilaha illallah, wallahu Akbar",
+    meaningAr: "الباقيات الصالحات وأحب الكلام إلى الله تعالى",
+    meaningEn: "The everlasting good deeds and most beloved words to Allah",
+    target: 33,
+    rewardAr: "تهانينا! أتممت 33 تسبيحة. هذه الكلمات هي أحب الكلام إلى الله، وهي الباقيات الصالحات التي تملأ الميزان حسنات.",
+    rewardEn: "Congratulations! You completed 33 Tasbih. These words are the most beloved speech to Allah."
+  },
+];
+
+const AMBIENT_SOUNDS = [
+  { id: "none", nameAr: "🔇 بدون صوت خلفية", nameEn: "🔇 No Ambient Sound" },
+  { id: "waterfall", nameAr: "💧 شلال هادئ", nameEn: "💧 Peaceful Waterfall" },
+  { id: "rain", nameAr: "🌧️ مطر دافئ", nameEn: "🌧️ Gentle Rain" },
+  { id: "breeze", nameAr: "🍃 نسيم الطبيعة", nameEn: "🍃 Mountain Breeze" },
+  { id: "waves", nameAr: "🌊 أمواج البحيرة", nameEn: "🌊 Calm Lake Waves" },
+];
+
+const TOTAL_BEADS = 12;
+
+export default function TasbihPage() {
+  const pathname = usePathname();
+  const isEn = pathname?.startsWith("/en");
+
+  const [count, setCount] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const [selectedDhikr, setSelectedDhikr] = useState(DHIKR_LIST[0]);
+  const [soundType, setSoundType] = useState("none");
+  const [pulse, setPulse] = useState(false);
+  const [showNotification, setShowNotification] = useState(false);
+
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const ambientGainRef = useRef<GainNode | null>(null);
+  const ambientSourceRef = useRef<AudioBufferSourceNode | null>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("muslim_pro_tasbih_total");
+    if (saved) setTotalCount(parseInt(saved, 10));
+  }, []);
+
+  const playBeadSound = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") ctx.resume();
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.055);
+
+      gain.gain.setValueAtTime(0.35, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.055);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.06);
+    } catch {}
+  };
+
+  const playRewardSound = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") ctx.resume();
+
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.11);
+
+        gain.gain.setValueAtTime(0.24, ctx.currentTime + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.45);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.11);
+        osc.stop(ctx.currentTime + idx * 0.11 + 0.46);
+      });
+    } catch {}
+  };
+
+  const changeAmbientSound = (newType: string) => {
+    setSoundType(newType);
+
+    if (ambientSourceRef.current) {
+      try { ambientSourceRef.current.stop(); } catch {}
+      ambientSourceRef.current.disconnect();
+      ambientSourceRef.current = null;
+    }
+    if (ambientGainRef.current) {
+      ambientGainRef.current.disconnect();
+      ambientGainRef.current = null;
+    }
+
+    if (newType === "none") return;
+
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") ctx.resume();
+
+      const duration = 6;
+      const bufferSize = duration * ctx.sampleRate;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0;
+
+      for (let i = 0; i < bufferSize; i++) {
+        const t = i / ctx.sampleRate;
+        const white = Math.random() * 2 - 1;
+
+        if (newType === "rain") {
+          const droplet = Math.random() > 0.995 ? (Math.random() * 2 - 1) * 1.2 : 0;
+          data[i] = white * 0.35 + droplet;
+        } else if (newType === "waves") {
+          const waveCycle = 0.55 + 0.45 * Math.sin((2 * Math.PI * t) / duration);
+          lastOut = (lastOut + 0.05 * white) / 1.05;
+          data[i] = lastOut * 2.8 * waveCycle;
+        } else if (newType === "breeze") {
+          const windCycle = 0.65 + 0.35 * Math.sin((2 * Math.PI * t) / duration);
+          lastOut = (lastOut + 0.045 * white) / 1.045;
+          data[i] = lastOut * 2.6 * windCycle;
+        } else {
+          lastOut = (lastOut + 0.06 * white) / 1.06;
+          data[i] = lastOut * 2.4;
+        }
+      }
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      if (newType === "rain") {
+        filter.type = "bandpass";
+        filter.frequency.value = 1800;
+        filter.Q.value = 0.6;
+        gain.gain.value = 0.45;
+      } else if (newType === "waves") {
+        filter.type = "lowpass";
+        filter.frequency.value = 750;
+        gain.gain.value = 0.55;
+      } else if (newType === "breeze") {
+        filter.type = "bandpass";
+        filter.frequency.value = 520;
+        filter.Q.value = 1.4;
+        gain.gain.value = 0.65;
+      } else {
+        filter.type = "lowpass";
+        filter.frequency.value = 950;
+        gain.gain.value = 0.45;
+      }
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      source.start();
+
+      ambientSourceRef.current = source;
+      ambientGainRef.current = gain;
+    } catch {}
+  };
+
+  useEffect(() => {
+    return () => {
+      if (ambientSourceRef.current) {
+        try { ambientSourceRef.current.stop(); } catch {}
+      }
+      if (ambientGainRef.current) ambientGainRef.current.disconnect();
+    };
+  }, []);
+  const handleCount = () => {
+    playBeadSound();
+    if (navigator.vibrate) navigator.vibrate(25);
+
+    const next = count + 1;
+    const nextTotal = totalCount + 1;
+    setCount(next);
+    setTotalCount(nextTotal);
+    localStorage.setItem("muslim_pro_tasbih_total", String(nextTotal));
+
+    setPulse(true);
+    setTimeout(() => setPulse(false), 160);
+
+    if (next === selectedDhikr.target) {
+      playRewardSound();
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      setShowNotification(true);
+    }
+  };
+
+  const handleNextDhikr = () => {
+    const currentIndex = DHIKR_LIST.findIndex((d) => d.id === selectedDhikr.id);
+    const nextDhikr = DHIKR_LIST[(currentIndex + 1) % DHIKR_LIST.length];
+    setSelectedDhikr(nextDhikr);
+    setCount(0);
+    setShowNotification(false);
+  };
+
+  const activeBeadIndex = count % TOTAL_BEADS;
+  const rotationAngle = count * (360 / TOTAL_BEADS);
+
   return (
     <div dir={isEn ? "ltr" : "rtl"} className="relative min-h-screen overflow-hidden flex flex-col items-center justify-center px-4 py-16 sm:py-20 bg-[#060608] text-white select-none font-sans">
       <div className="fixed inset-0 -z-30 bg-[radial-gradient(circle_at_top,_#241C08_0%,_#060608_55%,_#020203_100%)]" />
@@ -189,8 +440,7 @@
         </div>
       </div>
 
-      {/* زر تصفير العداد */}
-      <div className="mt-4">
+      <div className="mt-3 sm:mt-4">
         <button
           onClick={() => { setCount(0); setShowNotification(false); }}
           className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white/5 backdrop-blur-md hover:bg-white/15 border border-[#D4AF37]/35 text-xs sm:text-sm font-bold text-[#FFF3C4] transition cursor-pointer shadow-lg"
@@ -202,4 +452,5 @@
     </div>
   );
 }
+
 
