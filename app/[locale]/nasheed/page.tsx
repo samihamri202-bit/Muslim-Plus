@@ -978,6 +978,48 @@ export default function NasheedPage() {
                 </button>
               </div>
             </div>
+                      </div>
+
+          {/* شريط التصنيفات داخل مربع الأسطوانة نفسه */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-4 pt-3 border-t border-white/10">
+            {CATEGORIES.map((cat) => {
+              const IconComponent = cat.icon;
+              const isSelected = selectedCategory === cat.id;
+
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-[#C5A059] text-black border-[#E5D3B3] shadow"
+                      : "bg-black/35 hover:bg-black/55 text-[#E5D3B3] border-white/15"
+                  }`}
+                >
+                  <IconComponent className={`w-3.5 h-3.5 ${cat.id === "favorites" && !isSelected ? "text-rose-400" : ""}`} />
+                  <span>{isEn ? cat.labelEn : cat.labelAr}</span>
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? "bg-black/25 text-black" : "bg-white/10 text-white/80"}`}>
+                    {cat.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* شريط البحث */}
+        <div className="relative bg-black/25 backdrop-blur-md p-2.5 rounded-2xl border border-white/15">
+          <Search className="w-4 h-4 text-[#C5A059] absolute top-5 right-5" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={isEn ? "Search..." : "ابحث في هذا القسم..."}
+            className="w-full py-2 pr-9 pl-3 rounded-xl bg-black/30 border border-white/10 text-xs sm:text-sm text-white placeholder-white/45 outline-none focus:border-[#C5A059]"
+          />
+        </div>
+
+
         {/* 4. قائمة الصوتيات */}
         <div className="space-y-2">
           {filteredTracks.length === 0 ? (
