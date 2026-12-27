@@ -1005,8 +1005,8 @@ export default function NasheedPage() {
               );
             })}
           </div>
+          </div>
         </section>
-
         {/* شريط البحث */}
         <div className="relative bg-black/25 backdrop-blur-md p-2.5 rounded-2xl border border-white/15">
           <Search className="w-4 h-4 text-[#C5A059] absolute top-5 right-5" />
