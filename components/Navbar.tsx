@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { 
   BookOpen, Mic, Radio, Video, ScrollText, 
   Sparkles, HeartHandshake, CircleDot, CheckCircle2, 
-  Clock, X, Globe, Undo2, Menu
+  Clock, X, Globe, Undo2, Menu, Disc
 } from "lucide-react";
 
 export default function Navbar() {
@@ -36,6 +36,7 @@ export default function Navbar() {
     { name: isAr ? "المصحف الشريف" : "Holy Quran", href: `${langPrefix}`, icon: BookOpen },
     { name: isAr ? "القراء" : "Reciters", href: `${langPrefix}/reciters`, icon: Mic },
     { name: isAr ? "الإذاعة المباشرة" : "Live Radio", href: `${langPrefix}/radio`, icon: Radio },
+    { name: isAr ? "أناشيد وقصائد" : "Nasheeds & Poems", href: `${langPrefix}/nasheed`, icon: Disc, isDisc: true },
     { name: isAr ? "المرئيات" : "Videos", href: `${langPrefix}/videos`, icon: Video },
     { name: isAr ? "الأحاديث النبوية" : "Hadith", href: `${langPrefix}/hadith`, icon: ScrollText },
     { name: isAr ? "الأذكار" : "Azkar", href: `${langPrefix}/daily`, icon: Sparkles },
@@ -83,7 +84,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* زر القائمة العائم للهاتف (مصغر حتى لا يغطي الشاشة) */}
+        {/* زر القائمة العائم للهاتف */}
         {!isOpen && (
           <button
             onClick={() => setIsOpen(true)}
@@ -145,13 +146,18 @@ export default function Navbar() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsOpen(false)}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all ${
+                    className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all ${
                       isActive
                         ? "bg-gradient-to-r from-[#D4AF37]/30 to-[#AA7C11]/15 text-[#F3E5AB] border border-[#D4AF37]"
                         : "text-gray-200 hover:text-[#F3E5AB] hover:bg-white/10"
                     }`}
                   >
-                    <Icon size={15} className={isActive ? "text-[#F3E5AB]" : "text-[#D4AF37]"} />
+                    <Icon
+                      size={15}
+                      className={`${isActive ? "text-[#F3E5AB]" : "text-[#D4AF37]"} ${
+                        item.isDisc ? "animate-[spin_6s_linear_infinite]" : ""
+                      }`}
+                    />
                     <span className="text-xs font-semibold">{item.name}</span>
                   </Link>
                 );
@@ -183,7 +189,7 @@ export default function Navbar() {
   }
 
   // =========================================================================
-  // 2. تصميم الحاسوب فقط (كما كان تماماً بدون أي تغيير)
+  // 2. تصميم الحاسوب فقط
   // =========================================================================
   return (
     <>
@@ -284,7 +290,12 @@ export default function Navbar() {
                       : "text-gray-200 hover:text-[#F3E5AB] hover:bg-white/10"
                   }`}
                 >
-                  <Icon size={19} className={isActive ? "text-[#F3E5AB]" : "text-[#D4AF37]"} />
+                  <Icon
+                    size={19}
+                    className={`${isActive ? "text-[#F3E5AB]" : "text-[#D4AF37]"} ${
+                      item.isDisc ? "animate-[spin_6s_linear_infinite]" : ""
+                    }`}
+                  />
                   <span className="text-sm font-semibold">{item.name}</span>
                 </Link>
               );
