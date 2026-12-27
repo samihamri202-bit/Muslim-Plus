@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import {
-  Bell, BellOff, MapPin,
+  Bell, BellOff, MapPin, Navigation,
   Settings2, Play, Square, Moon, Sun,
   Sunrise, Sunset, Image as ImageIcon
 } from "lucide-react";
@@ -47,6 +47,7 @@ export default function AdhanPage() {
   const [nextPrayerName, setNextPrayerName] = useState("العصر");
   const [nextPrayerTime, setNextPrayerTime] = useState("15:48");
   const [city, setCity] = useState("مكة المكرمة");
+  const [isLocating, setIsLocating] = useState(false);
   const [audioError, setAudioError] = useState("");
   const [prayerTimes, setPrayerTimes] = useState([
     { key: "Fajr", name: "الفجر", time: "05:12", icon: <Sunrise className="w-4 h-4 text-amber-200" /> },
@@ -60,6 +61,49 @@ export default function AdhanPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const lastPlayedPrayerRef = useRef<string>("");
 
+  const detectExactLocation = () => {
+    if (!("geolocation" in navigator)) return;
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const { latitude, longitude } = pos.coords;
+
+          try {
+            const geoUrl = `https://bigdatacloud.net{latitude}&longitude=${longitude}&localityLanguage=ar`;
+            const geoRes = await fetch(geoUrl);
+            const geoData = await geoRes.json();
+            const exactCity = geoData.city || geoData.locality || geoData.principalSubdivision;
+            if (exactCity) setCity(exactCity);
+          } catch {}
+
+          const apiBase = atob("aHR0cHM6Ly9hcGkuYWxhZGhhbi5jb20vdjEvdGltaW5ncw==");
+          const res = await fetch(`${apiBase}?latitude=${latitude}&longitude=${longitude}&method=3`);
+          const data = await res.json();
+          if (data?.data?.timings) {
+            const t = data.data.timings;
+            const h = data.data.date?.hijri;
+            if (h) setHijriDate(`${h.day} ${h.month.ar} ${h.year} هـ`);
+            setPrayerTimes([
+              { key: "Fajr", name: "الفجر", time: t.Fajr.slice(0, 5), icon: <Sunrise className="w-4 h-4 text-amber-200" /> },
+              { key: "Sunrise", name: "الشروق", time: t.Sunrise.slice(0, 5), icon: <Sun className="w-4 h-4 text-orange-200" /> },
+              { key: "Dhuhr", name: "الظهر", time: t.Dhuhr.slice(0, 5), icon: <Sun className="w-4 h-4 text-yellow-200" /> },
+              { key: "Asr", name: "العصر", time: t.Asr.slice(0, 5), icon: <Sun className="w-4 h-4 text-amber-200" /> },
+              { key: "Maghrib", name: "المغرب", time: t.Maghrib.slice(0, 5), icon: <Sunset className="w-4 h-4 text-rose-200" /> },
+              { key: "Isha", name: "العشاء", time: t.Isha.slice(0, 5), icon: <Moon className="w-4 h-4 text-indigo-200" /> },
+            ]);
+          }
+        } catch {} finally {
+          setIsLocating(false);
+        }
+      },
+      () => {
+        setIsLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   useEffect(() => {
     const savedMuezzin = localStorage.getItem("selected_muezzin");
     if (savedMuezzin) {
@@ -72,6 +116,8 @@ export default function AdhanPage() {
       if (foundBg) setSelectedBg(foundBg);
     }
 
+    detectExactLocation();
+
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();
@@ -79,38 +125,6 @@ export default function AdhanPage() {
       }
     };
   }, []);
-
-  useEffect(() => {
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          try {
-            const { latitude, longitude } = pos.coords;
-            const res = await fetch(
-              `${atob("aHR0cHM6Ly9hcGkuYWxhZGhhbi5jb20vdjEvdGltaW5ncw==")}?latitude=${latitude}&longitude=${longitude}&method=3`
-            );
-            const data = await res.json();
-            if (data?.data?.timings) {
-              const t = data.data.timings;
-              const h = data.data.date?.hijri;
-              if (h) setHijriDate(`${h.day} ${h.month.ar} ${h.year} هـ`);
-              setCity(data.data.meta?.timezone?.split("/")[1]?.replace("_", " ") || "موقعك الحالي");
-              setPrayerTimes([
-                { key: "Fajr", name: "الفجر", time: t.Fajr.slice(0, 5), icon: <Sunrise className="w-4 h-4 text-amber-200" /> },
-                { key: "Sunrise", name: "الشروق", time: t.Sunrise.slice(0, 5), icon: <Sun className="w-4 h-4 text-orange-200" /> },
-                { key: "Dhuhr", name: "الظهر", time: t.Dhuhr.slice(0, 5), icon: <Sun className="w-4 h-4 text-yellow-200" /> },
-                { key: "Asr", name: "العصر", time: t.Asr.slice(0, 5), icon: <Sun className="w-4 h-4 text-amber-200" /> },
-                { key: "Maghrib", name: "المغرب", time: t.Maghrib.slice(0, 5), icon: <Sunset className="w-4 h-4 text-rose-200" /> },
-                { key: "Isha", name: "العشاء", time: t.Isha.slice(0, 5), icon: <Moon className="w-4 h-4 text-indigo-200" /> },
-              ]);
-            }
-          } catch {}
-        },
-        () => {}
-      );
-    }
-  }, []);
-
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
@@ -209,45 +223,51 @@ export default function AdhanPage() {
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 pt-16 sm:pt-20 pb-24 flex flex-col justify-between min-h-screen gap-6">
         
-        {/* ── القسم العلوي العصري باللون الأبيض الشفاف ── */}
+        {/* ── القسم العلوي العصري ── */}
         <header className="text-center pt-4 sm:pt-6">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm text-white/90 mb-4 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/25">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm text-white/95 mb-4 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/25 shadow-sm">
             <span className="flex items-center gap-1 font-bold">
-              <MapPin className="w-3.5 h-3.5 text-white/80" />
+              <MapPin className="w-3.5 h-3.5 text-amber-300" />
               {city}
             </span>
+            <button
+              onClick={detectExactLocation}
+              title="تحديد موقعي الدقيق GPS"
+              className="p-1 rounded-full bg-white/15 hover:bg-white/30 text-white transition cursor-pointer"
+            >
+              <Navigation className={`w-3 h-3 ${isLocating ? "animate-spin text-amber-300" : ""}`} />
+            </button>
             {hijriDate && (
               <>
                 <span className="text-white/40">•</span>
-                <span className="font-medium text-white/85">{hijriDate}</span>
+                <span className="font-medium text-white/90">{hijriDate}</span>
               </>
             )}
           </div>
 
-          {/* الساعة الكبيرة باللون الأبيض الزجاجي الشفاف العصري */}
           <div className="flex items-baseline justify-center gap-1.5 select-none" dir="ltr">
-            <span className="text-7xl sm:text-9xl font-black tracking-tight bg-gradient-to-b from-white via-white/90 to-white/45 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
+            <span className="text-7xl sm:text-9xl font-black tracking-tight text-white/80 drop-shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
               {currentTime}
             </span>
-            <span className="text-xl sm:text-3xl font-bold text-white/55 font-mono">
+            <span className="text-xl sm:text-3xl font-bold text-white/60 font-mono">
               {seconds}
             </span>
           </div>
 
           <div className="mt-2 flex flex-col items-center gap-1.5">
-            <p className="text-lg sm:text-2xl font-extrabold text-white/90 tracking-wide drop-shadow">
-              أذان <span className="text-white font-black">{nextPrayerName}</span> • <span dir="ltr" className="text-white/85 font-mono">{nextPrayerTime}</span>
+            <p className="text-lg sm:text-2xl font-extrabold text-white/95 tracking-wide drop-shadow">
+              أذان <span className="text-amber-300">{nextPrayerName}</span> • <span dir="ltr">{nextPrayerTime}</span>
             </p>
-            <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm text-white/80">
+            <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-black/35 backdrop-blur-md border border-white/15 text-xs sm:text-sm text-white/85">
               <span>المتبقي</span>
-              <span dir="ltr" className="font-mono font-black text-white/95 text-sm sm:text-base">
+              <span dir="ltr" className="font-mono font-black text-amber-300 text-sm sm:text-base">
                 {countdown}
               </span>
             </div>
           </div>
         </header>
 
-        {/* ── القسم السفلي الزجاجي الشفاف (مواقيت الصلوات + التحكم) ── */}
+        {/* ── القسم السفلي الزجاجي الشفاف كما كان تماماً + زر الأذان الشفاف ── */}
         <div className="space-y-4">
           <section className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
             {prayerTimes.map((prayer) => {
@@ -272,10 +292,9 @@ export default function AdhanPage() {
           </section>
 
           <section className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-4 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-            {/* اختيار خلفية المسجد */}
             <div className="space-y-3">
               <h3 className="text-xs sm:text-sm font-bold text-white/90 flex items-center gap-2">
-                <ImageIcon className="w-4 h-4 text-white/80" />
+                <ImageIcon className="w-4 h-4 text-amber-300" />
                 خلفية الحرم والمسجد
               </h3>
               <div className="grid grid-cols-3 gap-2">
@@ -297,7 +316,6 @@ export default function AdhanPage() {
                 ))}
               </div>
 
-              {/* تفعيل الأذان التلقائي */}
               <div className="flex items-center justify-between pt-2 border-t border-white/15">
                 <span className="text-xs font-bold text-white/90 flex items-center gap-1.5">
                   {adhanEnabled ? <Bell className="w-4 h-4 text-emerald-300" /> : <BellOff className="w-4 h-4 text-slate-300" />}
@@ -313,10 +331,9 @@ export default function AdhanPage() {
               </div>
             </div>
 
-            {/* اختيار المؤذن وتجربة الصوت */}
             <div className="space-y-3">
               <h3 className="text-xs sm:text-sm font-bold text-white/90 flex items-center gap-2">
-                <Settings2 className="w-4 h-4 text-white/80" />
+                <Settings2 className="w-4 h-4 text-amber-300" />
                 صوت المؤذن
               </h3>
               <select
@@ -343,21 +360,21 @@ export default function AdhanPage() {
 
               <button
                 onClick={toggleTestAdhan}
-                className={`w-full py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg ${
+                className={`w-full py-2.5 px-4 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 backdrop-blur-md border transition-all duration-300 cursor-pointer shadow-lg ${
                   isPlayingTest
-                    ? "bg-rose-600 text-white"
-                    : "bg-white/90 hover:bg-white text-black"
+                    ? "bg-rose-500/35 border-rose-400/70 text-rose-100"
+                    : "bg-white/10 hover:bg-white/20 border-white/25 text-white"
                 }`}
               >
                 {isPlayingTest ? (
                   <>
-                    <Square className="w-4 h-4 fill-current" />
+                    <Square className="w-4 h-4 fill-current text-rose-300" />
                     <span>إيقاف صوت الأذان</span>
                   </>
                 ) : (
                   <>
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>تجربة صوت الأذان الآن</span>
+                    <Play className="w-4 h-4 fill-current text-white" />
+                    <span>استماع وتجربة الأذان الآن</span>
                   </>
                 )}
               </button>
