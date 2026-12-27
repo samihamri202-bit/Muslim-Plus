@@ -116,14 +116,14 @@ const INITIAL_TRACKS: Track[] = [
     cover: DEFAULT_GOLD_BG,
     duration: "03:35",
   },
-  {
+   {
     id: 8,
     titleAr: "يا طيبة (بأصوات الأطفال)",
     titleEn: "Ya Taibah (Children Vocals)",
     artistAr: "مختارات إنشادية",
     artistEn: "Nasheed Selection",
     category: "takbirat",
-    src: safeAudioSrc("أطفال نازحون بالخيام ينشدون يا طيبة _128k.mp3"),
+    src: AUDIO_DIR + "ya_taibah_kids.mp3",
     cover: DEFAULT_GOLD_BG,
     duration: "03:10",
   },
