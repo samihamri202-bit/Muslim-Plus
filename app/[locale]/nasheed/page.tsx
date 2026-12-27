@@ -23,10 +23,22 @@ interface Track {
 
 const DEFAULT_GOLD_BG = "/darkmoon_art-background-1431243.jpg";
 const AUDIO_DIR = "/";
-const ADMIN_PIN = "2026"; // الرمز السري الخاص بك لإضافة صوتيات جديدة مباشرة من الموقع
+const ADMIN_PIN = "2026";
+
+function safeAudioSrc(filename: string): string {
+  return (
+    AUDIO_DIR +
+    encodeURIComponent(filename)
+      .replace(/\(/g, "%28")
+      .replace(/\)/g, "%29")
+      .replace(/!/g, "%21")
+      .replace(/'/g, "%27")
+      .replace(/\*/g, "%2A")
+  );
+}
 
 const INITIAL_TRACKS: Track[] = [
-  // === 1. التكبيرات والأدعية ===
+  // === 1. التكبيرات والمناسبات الدينية (العيد، رمضان، المولد النبوي) ===
   {
     id: 1,
     titleAr: "تكبيرات العيد — هاشم السقاف",
@@ -34,7 +46,7 @@ const INITIAL_TRACKS: Track[] = [
     artistAr: "هاشم السقاف",
     artistEn: "Hashim Al-Saqqaf",
     category: "takbirat",
-    src: AUDIO_DIR + encodeURIComponent("تكبيرات العيد _هاشم السقاف_128k.mp3"),
+    src: safeAudioSrc("تكبيرات العيد _هاشم السقاف_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:15",
   },
@@ -45,7 +57,7 @@ const INITIAL_TRACKS: Track[] = [
     artistAr: "هاشم السقاف",
     artistEn: "Hashim Al-Saqqaf",
     category: "takbirat",
-    src: AUDIO_DIR + encodeURIComponent("تلبية الحج بصوت هاشم السقاف _ لبيك اللهم لبيك بصوت يلامس القلوب_128k.mp3"),
+    src: safeAudioSrc("تلبية الحج بصوت هاشم السقاف _ لبيك اللهم لبيك بصوت يلامس القلوب_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "03:50",
   },
@@ -56,179 +68,289 @@ const INITIAL_TRACKS: Track[] = [
     artistAr: "محمد زاهر البارقي",
     artistEn: "Mohammed Zaher Al-Bariqi",
     category: "takbirat",
-    src: AUDIO_DIR + encodeURIComponent("_يا ملاذ الهاربين _ دعاء مؤثر - محمد زاهر البارقي_128k (1).mp3"),
+    src: safeAudioSrc("_يا ملاذ الهاربين _ دعاء مؤثر - محمد زاهر البارقي_128k (1).mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:15",
   },
-
-  // === 2. الأناشيد الدينية ===
   {
     id: 4,
-    titleAr: "إذا ما قال لي ربي أما استحييت تعصيني",
-    titleEn: "Iza Ma Qala Li Rabbi",
-    artistAr: "النسخة الأصلية",
-    artistEn: "Original Version",
-    category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("انشودة اذا ما قال لي ربي اما استحييت تعصيني ( الأصلية )_128k.mp3"),
+    titleAr: "قد جاءنا رمضان (رمضان ها هو آت)",
+    titleEn: "Qad Ja'ana Ramadan",
+    artistAr: "أحمد حسن الأقصري",
+    artistEn: "Ahmed Hassan Al-Aqsari",
+    category: "takbirat",
+    src: safeAudioSrc("قد جاءنا رمضان _ المنشد احمد حسن الاقصري -QAD GA2ANA RAMADAN رمضان ها هوا آت_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:10",
   },
   {
     id: 5,
+    titleAr: "طلع البدر علينا (الأنشودة الكاملة)",
+    titleEn: "Tala' al-Badru 'Alayna (Full)",
+    artistAr: "مسلسل عمر",
+    artistEn: "Omar Series",
+    category: "takbirat",
+    src: safeAudioSrc("#MBC1 - #مسلسل_عمر - طلع البدرعلينا - الأنشودة الكاملة_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "04:45",
+  },
+  {
+    id: 6,
+    titleAr: "رقت عيناي شوقاً (السلام عليك)",
+    titleEn: "Assalamu Alayka (Raqqat Aynaya)",
+    artistAr: "ماهر زين",
+    artistEn: "Maher Zain",
+    category: "takbirat",
+    src: safeAudioSrc("انشودة رقت عيناي شوقا - ماهر الزين Assalamu Alayka - Maher Zain_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "04:30",
+  },
+  {
+    id: 7,
+    titleAr: "يا طيبة — المدينة المنورة",
+    titleEn: "Ya Taibah — Al-Madinah",
+    artistAr: "أناشيد سبيستون",
+    artistEn: "Spacetoon Classic",
+    category: "takbirat",
+    src: safeAudioSrc("سبيستون _ يا طيبة - المدينة المنورة_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:35",
+  },
+  {
+    id: 8,
+    titleAr: "يا طيبة (بأصوات الأطفال)",
+    titleEn: "Ya Taibah (Children Vocals)",
+    artistAr: "مختارات إنشادية",
+    artistEn: "Nasheed Selection",
+    category: "takbirat",
+    src: safeAudioSrc("أطفال نازحون بالخيام ينشدون يا طيبة _128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:10",
+  },
+
+  // === 2. الأناشيد الدينية ===
+  {
+    id: 9,
+    titleAr: "إذا ما قال لي ربي أما استحييت تعصيني",
+    titleEn: "Iza Ma Qala Li Rabbi",
+    artistAr: "النسخة الأصلية",
+    artistEn: "Original Version",
+    category: "nasheed",
+    src: safeAudioSrc("انشودة اذا ما قال لي ربي اما استحييت تعصيني ( الأصلية )_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "04:10",
+  },
+  {
+    id: 10,
     titleAr: "كنت ميتاً (النسخة الأصلية)",
     titleEn: "Kuntu Maytan (Original)",
     artistAr: "موسى العميرة (أبو علي)",
     artistEn: "Mosa Al-Amira (Abu Ali)",
     category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("كنت ميتا (( النسخة الأصلية )) #موسى_العميرة #كنت_ميتا_128k.mp3"),
+    src: safeAudioSrc("كنت ميتا (( النسخة الأصلية )) #موسى_العميرة #كنت_ميتا_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "02:34",
   },
   {
-    id: 6,
+    id: 11,
     titleAr: "سأقبل يا خالقي من جديد",
     titleEn: "Sauqbilu Ya Khaliqi Min Jadeed",
     artistAr: "إسلام صبحي",
     artistEn: "Islam Sobhi",
     category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("أنشودة - سأقبل يا خالقي من جديد - إسلام صبحي Nasheed - Sauqbilu Ya Khaliqi Min Jadeed_128k.mp3"),
+    src: safeAudioSrc("أنشودة - سأقبل يا خالقي من جديد - إسلام صبحي Nasheed - Sauqbilu Ya Khaliqi Min Jadeed_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:05",
   },
   {
-    id: 7,
+    id: 12,
     titleAr: "نشيد يا عظيماً",
     titleEn: "Ya Adheeman",
     artistAr: "أحمد بوخاطر",
     artistEn: "Ahmed Bukhatir",
     category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("Nasheed Ya Adheeman - Ahmed Bukhatir نشيد يا عظيما - أحمد بوخاطر - Arabic Music Video_128k.mp3"),
+    src: safeAudioSrc("Nasheed Ya Adheeman - Ahmed Bukhatir نشيد يا عظيما - أحمد بوخاطر - Arabic Music Video_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:30",
   },
   {
-    id: 8,
+    id: 13,
     titleAr: "ليكن يومك لشعب ودادا",
     titleEn: "Liyakun Yawmuka",
     artistAr: "أحمد بوخاطر",
     artistEn: "Ahmed Bukhatir",
     category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("ليكن يومك لشعب ودادا _ أحمد بوخاطر_128k.mp3"),
+    src: safeAudioSrc("ليكن يومك لشعب ودادا _ أحمد بوخاطر_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:40",
   },
   {
-    id: 9,
+    id: 14,
     titleAr: "فيّ حبٌ (دويتو)",
     titleEn: "Fiyya Hubbun (Duet)",
     artistAr: "عبدالله الجارالله وأحمد النفيس",
     artistEn: "Abdullah Al-Jarallah & Ahmed Al-Nufais",
     category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("فيّ حبٌ __ عبدالله الجارالله - أحمد النفيس __ دويتو_128k.mp3"),
+    src: safeAudioSrc("فيّ حبٌ __ عبدالله الجارالله - أحمد النفيس __ دويتو_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:20",
   },
   {
-    id: 10,
+    id: 15,
     titleAr: "جادك الغيث (بدون موسيقى)",
     titleEn: "Jadaka Al-Ghaith (Vocals Only)",
     artistAr: "محمد بشير",
     artistEn: "Mohammad Bashir",
     category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("جادك الغيث بدون موسيقى _ محمد بشير _ Mohammad Bashir _ Jadaka AlGhaith (Vocals Only)_128k.mp3"),
+    src: safeAudioSrc("جادك الغيث بدون موسيقى _ محمد بشير _ Mohammad Bashir _ Jadaka AlGhaith (Vocals Only)_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "05:10",
   },
   {
-    id: 11,
-    titleAr: "دربنا درب طويل",
-    titleEn: "Darbuna Darbun Taweel",
-    artistAr: "أناشيد إسلامية",
-    artistEn: "Islamic Nasheed",
-    category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("Nasheed - Darbuna Darbun _ دربنا درب طويل _ ناشيد رآآئع - with English translation_128k.mp3"),
-    cover: DEFAULT_GOLD_BG,
-    duration: "03:55",
-  },
-  {
-    id: 12,
-    titleAr: "قُم فإن الله لا يرضى بأن تحيا ذليلا",
-    titleEn: "Qum Fa Inna Allaha La Yarda",
-    artistAr: "أناشيد حماسية",
-    artistEn: "Islamic Nasheed",
-    category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("نشّيد قُم فإنَ الَّله لا يرضى بأن تحيىٰ ذليلا_أناشيد-Anashed_128k.mp3"),
-    cover: DEFAULT_GOLD_BG,
-    duration: "03:45",
-  },
-  {
-    id: 13,
-    titleAr: "الله يعلم (Allahu Ya'lamu)",
-    titleEn: "Allahu Ya'lamu",
-    artistAr: "Hashnooor",
-    artistEn: "Hashnooor",
-    category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("ALLAHU YA LAMU - الله يعلم _ Lyrics _ Hashnooor_128k.mp3"),
-    cover: DEFAULT_GOLD_BG,
-    duration: "03:45",
-  },
-  {
-    id: 14,
-    titleAr: "قالوا له خالفت أقوال الشيوخ",
-    titleEn: "Qalu Lahu Khalafta",
-    artistAr: "Nida Digital",
-    artistEn: "Nida Digital",
-    category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("Nasheed_ Qalu Lahu Khalafta - قالوا له خالفت أقوال الشيوخ _ أنشودة جديدة - Nida Digital_128k.mp3"),
-    cover: DEFAULT_GOLD_BG,
-    duration: "04:15",
-  },
-  {
-    id: 15,
-    titleAr: "القول قول الصوارم",
-    titleEn: "Al-Qawlu Qawlu Al-Sawarim",
-    artistAr: "أناشيد حماسية",
-    artistEn: "Islamic Nasheed",
-    category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("أنشودة القول قول الصوارم_128k.mp3"),
-    cover: DEFAULT_GOLD_BG,
-    duration: "03:30",
-  },
-  {
     id: 16,
-    titleAr: "رحلت إلى بحار العشق حلمي",
-    titleEn: "Rahaltu Ila Bihar Al-Ishq",
-    artistAr: "أناشيد روحانية",
-    artistEn: "Spiritual Nasheed",
+    titleAr: "نشيد وعدنا",
+    titleEn: "Wa'adna",
+    artistAr: "ناصر السعيد",
+    artistEn: "Nasser Al-Saeed",
     category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("رحلت اللى بحار العشق حلمي_128k.mp3"),
-    cover: DEFAULT_GOLD_BG,
-    duration: "03:50",
-  },
-  {
-    id: 17,
-    titleAr: "أصاحِ رويدك أقبل تعال",
-    titleEn: "Asahi Ruwaydaka Aqbil Ta'al",
-    artistAr: "أناشيد مؤثرة",
-    artistEn: "Spiritual Nasheed",
-    category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("• نشيدٌ رائعٌ • أصاحِ رويدك أقبل تعال، أتيتك سعياً حثيث الرحال، أتذكر أيامنا والهدى ،_128k.mp3"),
+    src: safeAudioSrc("نشيد جديد لـ ناصر السعيد _ وعدنا_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:00",
   },
   {
-    id: 18,
-    titleAr: "ربوع المجد",
-    titleEn: "Rubu' Al-Majd",
-    artistAr: "أناشيد إسلامية",
-    artistEn: "Islamic Nasheed",
+    id: 17,
+    titleAr: "نشيد آيات (الفكر يا إنسان لو أطلقته)",
+    titleEn: "Ayat — Al-Fikru Ya Insan",
+    artistAr: "ناصر السعيد",
+    artistEn: "Nasser Al-Saeed",
     category: "nasheed",
-    src: AUDIO_DIR + encodeURIComponent("ربوع المجد_128k.mp3"),
+    src: safeAudioSrc("نشيد آيات - الفكر يا إنسان لو أطلقته _ كلمات وأداء_ ناصر السعيد_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:50",
+  },
+  {
+    id: 18,
+    titleAr: "موال السر الوحيد",
+    titleEn: "Mawal Al-Sirr Al-Waheed",
+    artistAr: "ناصر السعيد",
+    artistEn: "Nasser Al-Saeed",
+    category: "nasheed",
+    src: safeAudioSrc("موال _ السر الوحيد _ أداء وكلمات _ ناصر السعيد_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "03:20",
   },
   {
     id: 19,
+    titleAr: "دربنا درب طويل",
+    titleEn: "Darbuna Darbun Taweel",
+    artistAr: "أناشيد إسلامية",
+    artistEn: "Islamic Nasheed",
+    category: "nasheed",
+    src: safeAudioSrc("Nasheed - Darbuna Darbun _ دربنا درب طويل _ ناشيد رآآئع - with English translation_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:55",
+  },
+  {
+    id: 20,
+    titleAr: "قُم فإن الله لا يرضى بأن تحيا ذليلا",
+    titleEn: "Qum Fa Inna Allaha La Yarda",
+    artistAr: "أناشيد حماسية",
+    artistEn: "Islamic Nasheed",
+    category: "nasheed",
+    src: safeAudioSrc("نشّيد قُم فإنَ الَّله لا يرضى بأن تحيىٰ ذليلا_أناشيد-Anashed_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:45",
+  },
+  {
+    id: 21,
+    titleAr: "الله يعلم (Allahu Ya'lamu)",
+    titleEn: "Allahu Ya'lamu",
+    artistAr: "Hashnooor",
+    artistEn: "Hashnooor",
+    category: "nasheed",
+    src: safeAudioSrc("ALLAHU YA LAMU - الله يعلم _ Lyrics _ Hashnooor_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:45",
+  },
+  {
+    id: 22,
+    titleAr: "قالوا له خالفت أقوال الشيوخ",
+    titleEn: "Qalu Lahu Khalafta",
+    artistAr: "Nida Digital",
+    artistEn: "Nida Digital",
+    category: "nasheed",
+    src: safeAudioSrc("Nasheed_ Qalu Lahu Khalafta - قالوا له خالفت أقوال الشيوخ _ أنشودة جديدة - Nida Digital_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "04:15",
+  },
+  {
+    id: 23,
+    titleAr: "القول قول الصوارم",
+    titleEn: "Al-Qawlu Qawlu Al-Sawarim",
+    artistAr: "أناشيد حماسية",
+    artistEn: "Islamic Nasheed",
+    category: "nasheed",
+    src: safeAudioSrc("أنشودة القول قول الصوارم_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:30",
+  },
+  {
+    id: 24,
+    titleAr: "رحلت إلى بحار العشق حلمي",
+    titleEn: "Rahaltu Ila Bihar Al-Ishq",
+    artistAr: "أناشيد روحانية",
+    artistEn: "Spiritual Nasheed",
+    category: "nasheed",
+    src: safeAudioSrc("رحلت اللى بحار العشق حلمي_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:50",
+  },
+  {
+    id: 25,
+    titleAr: "أصاحِ رويدك أقبل تعال",
+    titleEn: "Asahi Ruwaydaka Aqbil Ta'al",
+    artistAr: "أناشيد مؤثرة",
+    artistEn: "Spiritual Nasheed",
+    category: "nasheed",
+    src: safeAudioSrc("• نشيدٌ رائعٌ • أصاحِ رويدك أقبل تعال، أتيتك سعياً حثيث الرحال، أتذكر أيامنا والهدى ،_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "04:00",
+  },
+  {
+    id: 26,
+    titleAr: "ربوع المجد",
+    titleEn: "Rubu' Al-Majd",
+    artistAr: "أناشيد إسلامية",
+    artistEn: "Islamic Nasheed",
+    category: "nasheed",
+    src: safeAudioSrc("ربوع المجد_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:20",
+  },
+  {
+    id: 27,
+    titleAr: "تعبان",
+    titleEn: "Ta'ban",
+    artistAr: "بدر العزي",
+    artistEn: "Badr Al-Ezzi",
+    category: "nasheed",
+    src: safeAudioSrc("بدر العزي - تعبان ( حصرياً ) 2021_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:30",
+  },
+  {
+    id: 28,
+    titleAr: "البعد موتي",
+    titleEn: "Alboad Motee",
+    artistAr: "غريب آل مخلص",
+    artistEn: "Ghareeb Al Mokhles",
+    category: "nasheed",
+    src: safeAudioSrc("غريب ال مخلص - البعد موتي _ Ghareeb Al Mokhles - Alboad Motee_128k.mp3"),
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:45",
+  },
+  {
+    id: 29,
     titleAr: "مختارات صوتية",
     titleEn: "Selected Audio",
     artistAr: "سامي للقرآن",
@@ -241,83 +363,84 @@ const INITIAL_TRACKS: Track[] = [
 
   // === 3. القصائد والشعر العربي ===
   {
-    id: 20,
+    id: 30,
     titleAr: "هل تذكرون غريباً عاده شجن",
     titleEn: "Hal Tathkuruna Ghariban",
     artistAr: "أسامة الواعظ (ابن زيدون)",
     artistEn: "Osama Al-Waez",
     category: "qasaid",
-    src: AUDIO_DIR + encodeURIComponent("هل تذكرون غريبا عاده شجن _ ابن زيدون _ اسامة الواعظ_128k.mp3"),
+    src: safeAudioSrc("هل تذكرون غريبا عاده شجن _ ابن زيدون _ اسامة الواعظ_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:30",
   },
   {
-    id: 21,
+    id: 31,
     titleAr: "بم التعلل؟ (قصيدة للمتنبي)",
     titleEn: "Bima Al-Ta'allul (Al-Mutanabbi)",
     artistAr: "أسامة الواعظ",
     artistEn: "Osama Al-Waez",
     category: "qasaid",
-    src: AUDIO_DIR + encodeURIComponent("بم التعلل؟ قصيدة للمتنبي بصوت_ أسامة الواعظ_128k.mp3"),
+    src: safeAudioSrc("بم التعلل؟ قصيدة للمتنبي بصوت_ أسامة الواعظ_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:50",
   },
   {
-    id: 22,
+    id: 32,
     titleAr: "فلما أنخنا ركزنا الرماح (قصيدة المتنبي)",
     titleEn: "Falamma Anakhna (Al-Mutanabbi)",
     artistAr: "روائع المتنبي",
     artistEn: "Al-Mutanabbi Poetry",
     category: "qasaid",
-    src: AUDIO_DIR + encodeURIComponent("فلما أنخنا ركزنا الرماح (قصيدة المتنبي)_128k.mp3"),
+    src: safeAudioSrc("فلما أنخنا ركزنا الرماح (قصيدة المتنبي)_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:50",
   },
   {
-    id: 23,
+    id: 33,
     titleAr: "سأحمل روحي على راحتي",
     titleEn: "Sa'ahmilu Ruhi Ala Rahati",
     artistAr: "أسامة الواعظ",
     artistEn: "Osama Al-Waez",
     category: "qasaid",
-    src: AUDIO_DIR + encodeURIComponent("سَأَحمِلُ روحي عَلى راحَتي🪶 أسامة الواعظ_128k.mp3"),
+    src: safeAudioSrc("سَأَحمِلُ روحي عَلى راحَتي🪶 أسامة الواعظ_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "03:40",
   },
   {
-    id: 24,
+    id: 34,
     titleAr: "رأيتُ الناسَ قد مالوا",
     titleEn: "Ra'aytu Al-Nasa Qad Malu",
     artistAr: "أسامة الواعظ",
     artistEn: "Osama Al-Waez",
     category: "qasaid",
-    src: AUDIO_DIR + encodeURIComponent("قصيدة رأيتُ الناسَ قد مالوا __ إلقاء _ أسامة الواعظ _128k.mp3"),
+    src: safeAudioSrc("قصيدة رأيتُ الناسَ قد مالوا __ إلقاء _ أسامة الواعظ _128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "03:15",
   },
   {
-    id: 25,
+    id: 35,
     titleAr: "ألا كل ماشية الخيزلى (القصيدة المقصورة)",
     titleEn: "Al-Qasida Al-Maqsura",
     artistAr: "أسامة الواعظ",
     artistEn: "Osama Al-Waez",
     category: "qasaid",
-    src: AUDIO_DIR + encodeURIComponent("ألا كل ماشية الخيزلى - القصيدة المقصورة للمتنبي بصوت أسامة الواعظ_128k.mp3"),
+    src: safeAudioSrc("ألا كل ماشية الخيزلى - القصيدة المقصورة للمتنبي بصوت أسامة الواعظ_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "05:00",
   },
   {
-    id: 26,
+    id: 36,
     titleAr: "تطاول ليلك بالأثمد (امرؤ القيس)",
     titleEn: "Tatawala Layluka (Imru' al-Qais)",
     artistAr: "أسامة الواعظ",
     artistEn: "Osama Al-Waez",
     category: "qasaid",
-    src: AUDIO_DIR + encodeURIComponent("تطاول ليلك بالأثمد _ امرؤ القيس _ أسامة الواعظ_128k.mp3"),
+    src: safeAudioSrc("تطاول ليلك بالأثمد _ امرؤ القيس _ أسامة الواعظ_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:30",
   },
 ];
+
 export default function NasheedPage() {
   const pathname = usePathname();
   const isEn = pathname?.startsWith("/en");
@@ -335,11 +458,11 @@ export default function NasheedPage() {
   const [duration, setDuration] = useState<number>(0);
   const [favorites, setFavorites] = useState<number[]>([]);
 
-  // مؤقت النوم (Sleep Timer)
+  // مؤقت النوم
   const [sleepMinutes, setSleepMinutes] = useState<number>(0);
   const sleepTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // لوحة الإضافة السرية الخاصة بك فقط (PIN: 2026)
+  // لوحة الإضافة السرية (PIN: 2026)
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
   const [pinInput, setPinInput] = useState<string>("");
   const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(false);
@@ -350,7 +473,6 @@ export default function NasheedPage() {
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // اكتشاف الهاتف أو الحاسوب
   useEffect(() => {
     const checkScreen = () => setIsMobile(window.innerWidth < 768);
     checkScreen();
@@ -358,7 +480,6 @@ export default function NasheedPage() {
     return () => window.removeEventListener("resize", checkScreen);
   }, []);
 
-  // استرجاع المفضلة والصوتيات المضافة من ذاكرة المتصفح
   useEffect(() => {
     try {
       const savedFavs = localStorage.getItem("sami_quran_fav_tracks");
@@ -372,7 +493,6 @@ export default function NasheedPage() {
     } catch {}
   }, []);
 
-  // تفعيل مؤقت النوم
   const handleSetSleepTimer = (mins: number) => {
     if (sleepTimerRef.current) clearTimeout(sleepTimerRef.current);
     setSleepMinutes(mins);
@@ -385,7 +505,6 @@ export default function NasheedPage() {
     }
   };
 
-  // إضافة صوتية جديدة من لوحتك السرية
   const handleAddCustomTrack = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitleAr.trim() || !newSrc.trim()) return;
@@ -451,26 +570,16 @@ export default function NasheedPage() {
       track.artistAr.includes(searchQuery)
   );
 
-  const playTrackById = (id: number) => {
+  const handleTrackClick = (id: number) => {
+    if (id === currentTrackId) {
+      togglePlayPause();
+      return;
+    }
     setCurrentTrackId(id);
     setIsPlaying(true);
     setTimeout(() => {
       audioRef.current?.play().catch(() => setIsPlaying(false));
     }, 50);
-  };
-
-  const playNext = () => {
-    const pool = categoryTracks.length > 0 ? categoryTracks : tracks;
-    const idx = pool.findIndex((t) => t.id === currentTrackId);
-    const nextTrack = pool[(idx + 1) % pool.length];
-    playTrackById(nextTrack.id);
-  };
-
-  const playPrev = () => {
-    const pool = categoryTracks.length > 0 ? categoryTracks : tracks;
-    const idx = pool.findIndex((t) => t.id === currentTrackId);
-    const prevTrack = pool[(idx - 1 + pool.length) % pool.length];
-    playTrackById(prevTrack.id);
   };
 
   const togglePlayPause = () => {
@@ -483,6 +592,28 @@ export default function NasheedPage() {
     }
   };
 
+  const playNext = () => {
+    const pool = categoryTracks.length > 0 ? categoryTracks : tracks;
+    const idx = pool.findIndex((t) => t.id === currentTrackId);
+    const nextTrack = pool[(idx + 1) % pool.length];
+    setCurrentTrackId(nextTrack.id);
+    setIsPlaying(true);
+    setTimeout(() => {
+      audioRef.current?.play().catch(() => setIsPlaying(false));
+    }, 50);
+  };
+
+  const playPrev = () => {
+    const pool = categoryTracks.length > 0 ? categoryTracks : tracks;
+    const idx = pool.findIndex((t) => t.id === currentTrackId);
+    const prevTrack = pool[(idx - 1 + pool.length) % pool.length];
+    setCurrentTrackId(prevTrack.id);
+    setIsPlaying(true);
+    setTimeout(() => {
+      audioRef.current?.play().catch(() => setIsPlaying(false));
+    }, 50);
+  };
+
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.loop = isLooping;
@@ -490,7 +621,6 @@ export default function NasheedPage() {
     }
   }, [isLooping, volume, isMuted]);
 
-  // إشعارات الخلفية وشاشة القفل (مثل Spotify)
   useEffect(() => {
     if (typeof navigator !== "undefined" && "mediaSession" in navigator && currentTrack) {
       navigator.mediaSession.metadata = new MediaMetadata({
@@ -525,7 +655,7 @@ export default function NasheedPage() {
     { id: "favorites", labelAr: "المفضلة", labelEn: "Favorites", icon: Heart, count: favorites.length },
     { id: "nasheed", labelAr: "الأناشيد", labelEn: "Nasheeds", icon: Music, count: tracks.filter((t) => t.category === "nasheed").length },
     { id: "qasaid", labelAr: "القصائد", labelEn: "Poems", icon: Feather, count: tracks.filter((t) => t.category === "qasaid").length },
-    { id: "takbirat", labelAr: "التكبيرات", labelEn: "Takbirat", icon: Radio, count: tracks.filter((t) => t.category === "takbirat").length },
+    { id: "takbirat", labelAr: "التكبيرات والمناسبات", labelEn: "Takbirat & Events", icon: Radio, count: tracks.filter((t) => t.category === "takbirat").length },
   ];
 
   return (
@@ -603,7 +733,7 @@ export default function NasheedPage() {
                 >
                   <option value="nasheed">قسم الأناشيد الدينية</option>
                   <option value="qasaid">قسم القصائد والشعر</option>
-                  <option value="takbirat">قسم التكبيرات والأدعية</option>
+                  <option value="takbirat">قسم التكبيرات والمناسبات</option>
                 </select>
                 <input
                   type="text"
@@ -626,9 +756,8 @@ export default function NasheedPage() {
       )}
 
       <div className={`relative z-10 mx-auto space-y-5 ${isMobile ? "max-w-md" : "max-w-4xl"}`}>
-        {/* 1. استوديو الفينيل مع الذراع المعدنية وأزرار التحكم العلوية */}
+        {/* 1. استوديو الفينيل مع الذراع المعدنية وشريط الصوت الجانبي */}
         <section className={`relative overflow-hidden rounded-3xl bg-black/30 backdrop-blur-md border border-[#C5A059]/40 shadow-2xl ${isMobile ? "p-4" : "p-7"}`}>
-          {/* شريط أدوات علوي مصغر (مؤقت النوم + زر الإضافة السري) */}
           <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-white/10">
             <div className="flex items-center gap-1.5">
               <Moon className="w-3.5 h-3.5 text-[#C5A059]" />
@@ -653,8 +782,8 @@ export default function NasheedPage() {
             </button>
           </div>
 
-          <div className={`flex items-center justify-between ${isMobile ? "flex-col gap-4" : "flex-row gap-8"}`}>
-            {/* مشغل الفينيل + ذراع القراءة (Tonearm) */}
+          <div className={`flex items-center justify-between ${isMobile ? "flex-col gap-4" : "flex-row gap-6"}`}>
+            {/* مشغل الفينيل + ذراع القراءة */}
             <div className="relative flex items-center justify-center shrink-0">
               <div
                 onClick={togglePlayPause}
@@ -676,7 +805,7 @@ export default function NasheedPage() {
                 </div>
               </div>
 
-              {/* ذراع القراءة المعدنية المتحركة (Tonearm) */}
+              {/* ذراع القراءة المعدنية المتحركة */}
               <div
                 className={`absolute -top-2 -right-3 origin-top-right transition-transform duration-700 pointer-events-none ${
                   isPlaying ? "rotate-[24deg]" : "rotate-0"
@@ -688,7 +817,7 @@ export default function NasheedPage() {
               </div>
             </div>
 
-            {/* تفاصيل النشيد + أزرار التحكم العلوية وشريط الصوت */}
+            {/* تفاصيل النشيد + الموجات الصوتية النابضة + أزرار التحكم */}
             <div className={`flex-1 flex flex-col justify-between space-y-3 ${isMobile ? "text-center w-full" : "text-start"}`}>
               <div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-black/35 border border-[#C5A059]/40 text-[#E5D3B3] text-[11px] font-bold mb-1.5">
@@ -703,7 +832,23 @@ export default function NasheedPage() {
                 </p>
               </div>
 
-              {/* أزرار التحكم وشريط الصوت في الفراغ أمام الأسطوانة */}
+              {/* موجات صوتية نابضة ترتفع وتهبط مع الصوت */}
+              <div className={`flex items-end gap-1 h-7 ${isMobile ? "justify-center" : "justify-start"}`}>
+                {[35, 80, 55, 100, 65, 95, 45, 85, 60, 90, 40].map((height, idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      height: isPlaying ? `${height}%` : "18%",
+                      animationDelay: `${idx * 0.08}s`,
+                    }}
+                    className={`w-1.5 rounded-full bg-gradient-to-t from-[#8C6D36] to-[#E5D3B3] transition-all duration-300 ${
+                      isPlaying ? "animate-bounce" : ""
+                    }`}
+                  />
+                ))}
+              </div>
+
+              {/* أزرار التحكم الرئيسية */}
               <div className={`flex flex-wrap items-center gap-2.5 pt-1 ${isMobile ? "justify-center" : "justify-start"}`}>
                 <button
                   onClick={isEn ? playPrev : playNext}
@@ -715,10 +860,10 @@ export default function NasheedPage() {
 
                 <button
                   onClick={togglePlayPause}
-                  className="w-10 h-10 rounded-full bg-gradient-to-br from-[#E5D3B3] to-[#C5A059] text-black flex items-center justify-center shadow-lg hover:scale-105 transition cursor-pointer"
+                  className="w-11 h-11 rounded-full bg-gradient-to-br from-[#E5D3B3] to-[#C5A059] text-black flex items-center justify-center shadow-lg hover:scale-105 transition cursor-pointer"
                   aria-label="Play or Pause"
                 >
-                  {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                  {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                 </button>
 
                 <button
@@ -736,28 +881,45 @@ export default function NasheedPage() {
                   }`}
                   title={isEn ? "Repeat" : "تكرار"}
                 >
-                  <Repeat className="w-3.5 h-3.5" />
+                  <Repeat className="w-4 h-4" />
                 </button>
-
-                {/* شريط التحكم بمستوى الصوت */}
-                <div className="flex items-center gap-1.5 bg-black/35 px-2.5 py-1.5 rounded-full border border-white/15">
-                  <button onClick={() => setIsMuted(!isMuted)} className="text-[#E5D3B3] cursor-pointer">
-                    {isMuted || volume === 0 ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5" />}
-                  </button>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={isMuted ? 0 : volume}
-                    onChange={(e) => {
-                      setVolume(Number(e.target.value));
-                      setIsMuted(false);
-                    }}
-                    className={`accent-[#C5A059] h-1 bg-white/25 rounded-lg cursor-pointer ${isMobile ? "w-14" : "w-20"}`}
-                  />
-                </div>
               </div>
+            </div>
+
+            {/* شريط الصوت الجانبي الأنيق للرفع والخفض */}
+            <div className={`flex items-center justify-center bg-black/35 border border-white/15 rounded-2xl shrink-0 ${isMobile ? "flex-row w-full px-4 py-2 gap-3" : "flex-col py-3 px-2.5 gap-2"}`}>
+              <button
+                onClick={() => {
+                  setIsMuted(false);
+                  setVolume((v) => Math.min(1, Number((v + 0.1).toFixed(2))));
+                }}
+                className="text-[#E5D3B3] hover:text-white cursor-pointer"
+                title="رفع الصوت"
+              >
+                <Volume2 className="w-4 h-4" />
+              </button>
+
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={isMuted ? 0 : volume}
+                onChange={(e) => {
+                  setVolume(Number(e.target.value));
+                  setIsMuted(false);
+                }}
+                style={!isMobile ? { writingMode: "vertical-lr", direction: "rtl" } : undefined}
+                className={`accent-[#C5A059] bg-white/20 rounded-lg cursor-pointer ${isMobile ? "flex-1 h-1.5" : "h-24 w-1.5"}`}
+              />
+
+              <button
+                onClick={() => setIsMuted(!isMuted)}
+                className="text-white/70 hover:text-rose-400 cursor-pointer"
+                title="كتم الصوت"
+              >
+                <VolumeX className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </section>
@@ -786,7 +948,7 @@ export default function NasheedPage() {
                     {cat.count}
                   </span>
                 </div>
-                <span className={`font-bold ${isMobile ? "text-[11px]" : "text-xs"}`}>
+                <span className={`font-bold text-center ${isMobile ? "text-[10px]" : "text-xs"}`}>
                   {isEn ? cat.labelEn : cat.labelAr}
                 </span>
               </button>
@@ -822,7 +984,7 @@ export default function NasheedPage() {
               return (
                 <div
                   key={track.id}
-                  onClick={() => playTrackById(track.id)}
+                  onClick={() => handleTrackClick(track.id)}
                   className={`flex items-center justify-between rounded-2xl border backdrop-blur-md transition-all cursor-pointer ${
                     isMobile ? "p-2.5" : "p-3.5"
                   } ${
@@ -859,9 +1021,18 @@ export default function NasheedPage() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
+                    {isCurrent && isPlaying && (
+                      <div className="flex items-end gap-0.5 h-3.5 px-1">
+                        <span className="w-0.5 h-full bg-[#C5A059] animate-bounce" />
+                        <span className="w-0.5 h-2/3 bg-[#E5D3B3] animate-bounce [animation-delay:0.15s]" />
+                        <span className="w-0.5 h-full bg-[#C5A059] animate-bounce [animation-delay:0.3s]" />
+                      </div>
+                    )}
+
                     <span className="text-[11px] text-white/70 font-mono bg-black/30 px-2 py-0.5 rounded-md">
                       {track.duration}
                     </span>
+
                     <button
                       onClick={(e) => toggleFavorite(track.id, e)}
                       className="p-1.5 rounded-full hover:bg-white/10 transition cursor-pointer"
@@ -869,6 +1040,7 @@ export default function NasheedPage() {
                     >
                       <Heart className={`w-4 h-4 ${isFav ? "text-rose-500 fill-rose-500" : "text-white/40"}`} />
                     </button>
+
                     {track.isCustom && (
                       <button
                         onClick={(e) => handleDeleteCustomTrack(track.id, e)}
@@ -943,4 +1115,5 @@ export default function NasheedPage() {
     </div>
   );
 }
+
 
