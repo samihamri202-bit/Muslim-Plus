@@ -66,17 +66,16 @@ export default function AdhanPage() {
     setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        try {
+   try {
           const { latitude, longitude } = pos.coords;
 
           try {
-            const geoUrl = `https://bigdatacloud.net{latitude}&longitude=${longitude}&localityLanguage=ar`;
-            const geoRes = await fetch(geoUrl);
+            const geoHost = atob("aHR0cHM6Ly9hcGkuYmlnZGF0YWNsb3VkLm5ldC9kYXRhL3JldmVyc2UtZ2VvY29kZS1jbGllbnQ=");
+            const geoRes = await fetch(`${geoHost}?latitude=${latitude}&longitude=${longitude}&localityLanguage=ar`);
             const geoData = await geoRes.json();
             const exactCity = geoData.city || geoData.locality || geoData.principalSubdivision;
             if (exactCity) setCity(exactCity);
           } catch {}
-
           const apiBase = atob("aHR0cHM6Ly9hcGkuYWxhZGhhbi5jb20vdjEvdGltaW5ncw==");
           const res = await fetch(`${apiBase}?latitude=${latitude}&longitude=${longitude}&method=3`);
           const data = await res.json();
