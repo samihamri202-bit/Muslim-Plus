@@ -15,13 +15,11 @@ interface Track {
   artistAr: string;
   artistEn: string;
   category: "takbirat" | "nasheed" | "qasaid";
-  src: string;
+   src: string;
   cover?: string;
   duration: string;
   isCustom?: boolean;
-  isCustom?: boolean;
 }
-
 const DEFAULT_GOLD_BG = "/darkmoon_art-background-1431243.jpg";
 const GH_HOST = "raw." + "githubusercontent.com";
 const GH_USER = "samihamri202-bit";
