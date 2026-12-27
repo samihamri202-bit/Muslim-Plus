@@ -82,6 +82,17 @@ const INITIAL_TRACKS: Track[] = [
     src: safeAudioSrc("قد جاءنا رمضان _ المنشد احمد حسن الاقصري -QAD GA2ANA RAMADAN رمضان ها هوا آت_128k.mp3"),
     cover: DEFAULT_GOLD_BG,
     duration: "04:10",
+   },
+   {
+    id: 37,
+    titleAr: "أتظن أنك عندما أحرقتني",
+    titleEn: "Atadhunnu Annaka Indama Ahraqtani",
+    artistAr: "مهذل الصقور",
+    artistEn: "Muhadhal Al-Suqoor",
+    category: "qasaid",
+    src: "https://githubusercontent.com",
+    cover: DEFAULT_GOLD_BG,
+    duration: "03:35",
   },
   {
     id: 5,
