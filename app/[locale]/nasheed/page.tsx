@@ -398,6 +398,7 @@ export default function NasheedPage() {
               { id: "nasheed", label: "الأناشيد" },
               { id: "qasida", label: "القصائد" },
               { id: "takbirat", label: "التكبيرات" },
+              { id: "dua", label: "الأدعية" },
             ].map(t => (
               <button
                 key={t.id}
@@ -500,6 +501,7 @@ export default function NasheedPage() {
                   <option value="nasheed">الأناشيد</option>
                   <option value="qasida">القصائد</option>
                   <option value="takbirat">التكبيرات</option>
+                   <option value="dua">الأدعية</option>
                 </select>
                 <input type="url" value={nUrl} onChange={e => setNUrl(e.target.value)} placeholder="رابط الصوت المباشر (.mp3)" className="w-full p-2.5 bg-black/70 border border-amber-400/30 rounded-xl text-sm text-amber-100" />
                 <input type="url" value={nYt} onChange={e => setNYt(e.target.value)} placeholder="رابط يوتيوب للصورة" className="w-full p-2.5 bg-black/70 border border-amber-400/30 rounded-xl text-sm text-amber-100" />
